@@ -1,29 +1,12 @@
 import IWS.Core.State
 set_option linter.style.header false
 
-/-!
-# Préconditionneur : `Q(τ)` et ses propriétés spectrales
-
-Formalisation d'Annexe A, §« Préconditionneur : formule et bornes spectrales » — première
-moitié : la matrice `Q(τ)`, avant l'application de la formule de Sherman--Morrison pour obtenir
-`M(τ) = Q(τ)⁻¹`, qui fera l'objet d'un incrément séparé (`IWS/Core/ShermanMorrison.lean` est déjà
-disponible pour cette suite).
-
-On représente `τ` par `Fin d → ℝ` (et non `InternalVec d = EuclideanSpace ℝ (Fin d)`), et l'on
-travaille directement avec la somme de carrés `∑ k, τ k ^ 2` plutôt qu'avec `‖τ‖^2` : la norme
-par défaut sur `Fin d → ℝ` est la norme `sup` (et non la norme euclidienne), ce qui rendrait la
-notation `‖τ‖` ambiguë ou trompeuse ici. Ce choix ne change rien au contenu mathématique du
-.tex, qui ne manipule que `‖τ‖^2 = τ^\top τ = ∑_k τ_k^2`, et permet d'interfacer directement `Q`
-et `M` (une fois construite) avec le lemme `sherman_morrison` de
-`IWS/Core/ShermanMorrison.lean`, qui travaille sur `Matrix (Fin d) (Fin d) ℝ` agissant sur
-`Fin d → ℝ` par `mulVec`.
--/
-
 namespace IWS
+
+open scoped Matrix
 
 variable {d : ℕ}
 
-/-- Annexe A, §« Préconditionneur » : `Q(τ) = I_d + (λ/(1+‖τ‖²)) τ τᵀ`, avec `λ ≥ 0`. -/
 noncomputable def Qmat (lam : ℝ) (tau : Fin d → ℝ) : Matrix (Fin d) (Fin d) ℝ :=
   1 + (lam / (1 + ∑ k, tau k ^ 2)) • Matrix.of (fun i j => tau i * tau j)
 
@@ -125,16 +108,17 @@ lemma Qmat_posDef (lam : ℝ) (tau : Fin d → ℝ) (hlam : 0 ≤ lam)
     congr 1
     exact Finset.sum_congr rfl fun i _ => by ring
   rw [hsum]
-  have hSS : (∑ j, tau j * z j) * (∑ i, tau i * z i) = (∑ j, tau j * z j) ^ 2 := by ring
-  rw [hSS]
   have hpos1 : 0 < ∑ i, z i ^ 2 := by
     obtain ⟨i, hi⟩ := Function.ne_iff.mp hz
     exact Finset.sum_pos' (fun i _ => sq_nonneg _) ⟨i, Finset.mem_univ i, sq_pos_iff.mpr hi⟩
   have hcpos : 0 ≤ lam / (1 + ∑ k, tau k ^ 2) := by
     have hp : (0 : ℝ) < 1 + ∑ k, tau k ^ 2 := by positivity
     exact div_nonneg hlam hp.le
-  have hpos2 : 0 ≤ (lam / (1 + ∑ k, tau k ^ 2)) * (∑ j, tau j * z j) ^ 2 :=
-    mul_nonneg hcpos (sq_nonneg _)
-  linarith
+  -- Le terme croisé du membre de droite de `hsum` est `(c * S) * S'`, où `S` et `S'` sont
+  -- syntaxiquement le même terme (`∑ j, tau j * z j` et `∑ i, tau i * z i` ne diffèrent que
+  -- par le nom de la variable muette). `nlinarith` normalise ce produit lui-même : on lui
+  -- fournit juste `0 ≤ c * S^2` comme fait auxiliaire, plus sûr qu'un `rw` qui exigerait une
+  -- correspondance syntaxique exacte avec l'associativité du terme.
+  nlinarith [hpos1, mul_nonneg hcpos (sq_nonneg (∑ j, tau j * z j))]
 
 end IWS
