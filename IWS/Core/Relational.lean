@@ -1,4 +1,5 @@
 import IWS.Core.State
+import IWS.Core.ShermanMorrison
 set_option linter.style.header false
 
 namespace IWS
@@ -63,13 +64,10 @@ theorem normalizedAdjacencyMatrix_rowStochastic (G : Graph N) :
   constructor
   · intro i j
     simp [normalizedAdjacencyMatrix, inverseDegMatrix]
-
     have hpos : 0 < rowSums (adjPlusIdentity G) i :=
       rowSums_adjPlusIdentity_pos G i
-
     have hinv : 0 ≤ (rowSums (adjPlusIdentity G) i)⁻¹ := by
       positivity
-
     have hentry : 0 ≤ adjPlusIdentity G i j := by
       by_cases h : i = j
       · subst j
@@ -77,7 +75,6 @@ theorem normalizedAdjacencyMatrix_rowStochastic (G : Graph N) :
       · by_cases hAdj : G.Adj i j
         · simp [adjPlusIdentity, adjacencyMatrix, h, hAdj]
         · simp [adjPlusIdentity, adjacencyMatrix, h, hAdj]
-
     exact mul_nonneg hinv hentry
   · intro i
     simp [normalizedAdjacencyMatrix, inverseDegMatrix]
