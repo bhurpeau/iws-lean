@@ -179,4 +179,98 @@ theorem norm_tanh_matMul_sub_le (G : Graph N) (H K : Fin N → InternalVec d) :
   dsimp [vecTanh, Pi.sub_apply]
   linarith
 
+-- Solution and bound for the trace
+
+lemma norm_blockTanh_le_sqrt (y : InternalVec d) :
+    ‖blockTanh y‖ ≤ Real.sqrt d := by
+  have hpt : ∀ k : Fin d, (blockTanh y) k = Real.tanh (y k) := fun _ => rfl
+  have hsq : ∀ k : Fin d, ‖(blockTanh y) k‖ ^ 2 ≤ 1 := by
+    intro k
+    rw [hpt k, Real.norm_eq_abs, sq_abs]
+    exact (Real.tanh_sq_lt_one (y k)).le
+  have hsum : ∑ k : Fin d, ‖(blockTanh y) k‖ ^ 2 ≤ (d : ℝ) := by
+    calc ∑ k : Fin d, ‖(blockTanh y) k‖ ^ 2 ≤ ∑ _k : Fin d, (1 : ℝ) :=
+          Finset.sum_le_sum fun k _ => hsq k
+      _ = (d : ℝ) := by simp
+  rw [EuclideanSpace.norm_eq (blockTanh y)]
+  exact Real.sqrt_le_sqrt hsum
+
+theorem norm_tau_le_max_of_variationOfConstants
+    {t0 t β α : ℝ} (hβ : 0 < β) (hα : 0 ≤ α) (ht : t0 ≤ t)
+    (tau Hi : ℝ → InternalVec d)
+    (hrep : tau t = Real.exp (-β * (t - t0)) • tau t0
+        + α • ∫ s in t0..t, Real.exp (-β * (t - s)) • blockTanh (Hi s)) :
+    ‖tau t‖ ≤ max ‖tau t0‖ (α * Real.sqrt d / β) := by
+  have hderiv_phi : ∀ s : ℝ,
+      HasDerivAt (fun s => Real.exp (-β * (t - s)) / β) (Real.exp (-β * (t - s))) s := by
+    intro s
+    have h1 : HasDerivAt (fun x => t - x) (-1 : ℝ) s := (hasDerivAt_id s).const_sub t
+    have h2 : HasDerivAt (fun x => -β * (t - x)) (-β * (-1)) s := h1.const_mul (-β)
+    have h2' : HasDerivAt (fun x => -β * (t - x)) β s := by
+      have heq : (-β * (-1) : ℝ) = β := by ring
+      rwa [heq] at h2
+    have h3 : HasDerivAt (fun x => Real.exp (-β * (t - x))) (Real.exp (-β * (t - s)) * β) s :=
+      h2'.exp
+    have h4 := h3.div_const β
+    have heq2 : Real.exp (-β * (t - s)) * β / β = Real.exp (-β * (t - s)) :=
+      mul_div_cancel_right₀ _ hβ.ne'
+    rwa [heq2] at h4
+  have hcont_exp : Continuous (fun s : ℝ => Real.exp (-β * (t - s))) :=
+    Real.continuous_exp.comp (continuous_const.mul (continuous_const.sub continuous_id))
+  have hcont_g : Continuous (fun s : ℝ => Real.exp (-β * (t - s)) * Real.sqrt d) :=
+    hcont_exp.mul continuous_const
+  have hint_exp : (∫ s in t0..t, Real.exp (-β * (t - s)))
+      = 1 / β - Real.exp (-β * (t - t0)) / β := by
+    have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt
+      (f := fun s => Real.exp (-β * (t - s)) / β)
+      (f' := fun s => Real.exp (-β * (t - s)))
+      (a := t0) (b := t)
+      (fun s _ => hderiv_phi s) (hcont_exp.intervalIntegrable t0 t)
+    rw [hFTC, sub_self, mul_zero, Real.exp_zero]
+  have hbound_pt : ∀ s : ℝ,
+      ‖Real.exp (-β * (t - s)) • blockTanh (Hi s)‖ ≤ Real.exp (-β * (t - s)) * Real.sqrt d := by
+    intro s
+    rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (Real.exp_pos _).le]
+    exact mul_le_mul_of_nonneg_left (norm_blockTanh_le_sqrt (Hi s)) (Real.exp_pos _).le
+  have hnorm_int : ‖∫ s in t0..t, Real.exp (-β * (t - s)) • blockTanh (Hi s)‖
+      ≤ ∫ s in t0..t, Real.exp (-β * (t - s)) * Real.sqrt d :=
+    intervalIntegral.norm_integral_le_of_norm_le ht
+      (Filter.Eventually.of_forall fun s _ => hbound_pt s) (hcont_g.intervalIntegrable t0 t)
+  have hint_g : (∫ s in t0..t, Real.exp (-β * (t - s)) * Real.sqrt d)
+      = (1 / β - Real.exp (-β * (t - t0)) / β) * Real.sqrt d := by
+    rw [intervalIntegral.integral_mul_const, hint_exp]
+  have hstep : ‖tau t‖ ≤ Real.exp (-β * (t - t0)) * ‖tau t0‖
+      + α * ((1 / β - Real.exp (-β * (t - t0)) / β) * Real.sqrt d) := by
+    have htri : ‖tau t‖ ≤ ‖Real.exp (-β * (t - t0)) • tau t0‖
+        + ‖α • ∫ s in t0..t, Real.exp (-β * (t - s)) • blockTanh (Hi s)‖ := by
+      rw [hrep]; exact norm_add_le _ _
+    have hterm1 : ‖Real.exp (-β * (t - t0)) • tau t0‖ = Real.exp (-β * (t - t0)) * ‖tau t0‖ := by
+      rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (Real.exp_pos _).le]
+    have hterm2 : ‖α • ∫ s in t0..t, Real.exp (-β * (t - s)) • blockTanh (Hi s)‖
+        = α * ‖∫ s in t0..t, Real.exp (-β * (t - s)) • blockTanh (Hi s)‖ := by
+      rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg hα]
+    have hterm3 : α * ‖∫ s in t0..t, Real.exp (-β * (t - s)) • blockTanh (Hi s)‖
+        ≤ α * ((1 / β - Real.exp (-β * (t - t0)) / β) * Real.sqrt d) :=
+      mul_le_mul_of_nonneg_left (hnorm_int.trans_eq hint_g) hα
+    linarith [htri, hterm1, hterm2, hterm3]
+  have hc0 : 0 ≤ Real.exp (-β * (t - t0)) := (Real.exp_pos _).le
+  have hc1 : Real.exp (-β * (t - t0)) ≤ 1 := by
+    rw [← Real.exp_zero]
+    apply Real.exp_le_exp.mpr
+    nlinarith [mul_nonneg hβ.le (sub_nonneg.mpr ht)]
+  set c := Real.exp (-β * (t - t0))
+  have hrhs_eq : c * ‖tau t0‖ + α * ((1 / β - c / β) * Real.sqrt d)
+      = c * ‖tau t0‖ + (1 - c) * (α * Real.sqrt d / β) := by ring
+  rw [hrhs_eq] at hstep
+  have hle1 : ‖tau t0‖ ≤ max ‖tau t0‖ (α * Real.sqrt d / β) := le_max_left _ _
+  have hle2 : α * Real.sqrt d / β ≤ max ‖tau t0‖ (α * Real.sqrt d / β) := le_max_right _ _
+  have e1 : c * ‖tau t0‖ ≤ c * max ‖tau t0‖ (α * Real.sqrt d / β) :=
+    mul_le_mul_of_nonneg_left hle1 hc0
+  have e2 : (1 - c) * (α * Real.sqrt d / β) ≤ (1 - c) * max ‖tau t0‖ (α * Real.sqrt d / β) :=
+    mul_le_mul_of_nonneg_left hle2 (by linarith)
+  have hsum_eq : c * max ‖tau t0‖ (α * Real.sqrt d / β)
+      + (1 - c) * max ‖tau t0‖ (α * Real.sqrt d / β) = max ‖tau t0‖ (α * Real.sqrt d / β) := by
+    ring
+  linarith [hstep, e1, e2, hsum_eq]
+
 end IWS
