@@ -1,5 +1,6 @@
 import IWS.Core.State
 import IWS.Core.ShermanMorrison
+import Mathlib.Analysis.Calculus.Deriv.Prod
 set_option linter.style.header false
 
 namespace IWS
@@ -764,5 +765,379 @@ theorem hasDerivAt_Mmat_entry (lam : ℝ) (tau h : InternalVec d) (hlam : 0 ≤ 
     ring
   rw [heqval]
   exact hsub
+
+/- ===================================================================
+   Régularité et dérivée de M — Incrément 2 : borne ‖DM(τ)[h]‖_op ≤ L_M(λ)‖h‖
+
+   Annexe A : en notant c := 1+λ et en décomposant DM(τ)[h] en ses deux termes
+   (celui en ττᵀ et celui en hτᵀ+τhᵀ), on majore chaque terme séparément :
+     - terme en hτᵀ+τhᵀ : via `sup_{r≥0} r/(1+cr²) = 1/(2√c)` (AM-GM) ;
+     - terme en ττᵀ : via le changement de variable `y=√c·r` qui ramène au calcul
+       de `sup_{y≥0} y³/(1+y²)² = 3√3/16` (maximum atteint en `y=√3`).
+   On formalise la borne d'opérateur, comme pour `Mmat_mulVec_norm_le`, sous forme
+   d'une borne sur l'action de `DM(τ)[h]` sur un vecteur `w` quelconque :
+   `‖DM(τ)[h]w‖ ≤ L_M(λ)‖h‖‖w‖`.
+   =================================================================== -/
+
+/-- Action de la matrice `hτᵀ+τhᵀ` sur un vecteur quelconque : `(hτᵀ+τhᵀ)z = (τ·z)h + (h·z)τ`.
+Analogue de `outer_mulVec` pour la partie « croisée » de `DM(τ)[h]`. -/
+lemma outer_sum_mulVec (tau h z : Fin d → ℝ) :
+    (Matrix.of (fun i j : Fin d => h i * tau j + tau i * h j)) *ᵥ z
+      = (∑ j, tau j * z j) • h + (∑ j, h j * z j) • tau := by
+  funext i
+  rw [Matrix.mulVec_apply_eq_sum]
+  simp only [Matrix.of_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+  rw [Finset.sum_mul, Finset.sum_mul, ← Finset.sum_add_distrib]
+  exact Finset.sum_congr rfl fun j _ => by ring
+
+/-- **DM(τ)[h]**, sous forme matricielle assemblée. Coefficient par coefficient, cette matrice
+coïncide avec la dérivée directionnelle calculée dans l'Incrément 1 (voir
+`hasDerivAt_Mmat_entry_eq_DMmat` ci-dessous). Formule du .tex :
+`DM(τ)[h] = (2λ(1+λ)(τ·h)/(1+(1+λ)‖τ‖²)²) ττᵀ - a(τ)(hτᵀ+τhᵀ)`, `a(τ) := λ/(1+(1+λ)‖τ‖²)`. -/
+noncomputable def DMmat (lam : ℝ) (tau h : InternalVec d) : Matrix (Fin d) (Fin d) ℝ :=
+  (2 * lam * (1 + lam) * (∑ k, tau k * h k) / (1 + (1 + lam) * ‖tau‖ ^ 2) ^ 2)
+      • Matrix.of (fun i j => tau i * tau j)
+    - (lam / (1 + (1 + lam) * ‖tau‖ ^ 2)) • Matrix.of (fun i j => h i * tau j + tau i * h j)
+
+/-- Coefficient `(i,j)` de `DMmat lam tau h`, sous forme explicite. -/
+lemma DMmat_apply (lam : ℝ) (tau h : InternalVec d) (i j : Fin d) :
+    DMmat lam tau h i j
+      = (2 * lam * (1 + lam) * (∑ k, tau k * h k) / (1 + (1 + lam) * ‖tau‖ ^ 2) ^ 2)
+          * (tau i * tau j)
+        - (lam / (1 + (1 + lam) * ‖tau‖ ^ 2)) * (h i * tau j + tau i * h j) := by
+  unfold DMmat
+  simp only [Matrix.sub_apply, Matrix.smul_apply, Matrix.of_apply, smul_eq_mul]
+
+/-- Pont avec l'Incrément 1 : `DMmat lam tau h` est bien, coefficient par coefficient, la
+dérivée directionnelle `HasDerivAt` de `t ↦ M(τ+th)` en `t=0` calculée précédemment. -/
+theorem hasDerivAt_Mmat_entry_eq_DMmat (lam : ℝ) (tau h : InternalVec d) (hlam : 0 ≤ lam)
+    (i j : Fin d) :
+    HasDerivAt (fun t : ℝ => Mmat lam (tau + t • h) i j) (DMmat lam tau h i j) 0 := by
+  rw [DMmat_apply]
+  exact hasDerivAt_Mmat_entry lam tau h hlam i j
+
+/-- Action de `DMmat lam tau h` sur un vecteur `w` quelconque, sous forme explicite (obtenue en
+réutilisant `outer_mulVec` et `outer_sum_mulVec`, exactement comme `Mmat_mulVec` réutilise
+`outer_mulVec`). -/
+lemma DMmat_mulVec (lam : ℝ) (tau h w : InternalVec d) :
+    (DMmat lam tau h) *ᵥ (⇑w : Fin d → ℝ)
+      = (2 * lam * (1 + lam) * (∑ k, tau k * h k) / (1 + (1 + lam) * ‖tau‖ ^ 2) ^ 2)
+          • ((∑ j, tau j * w j) • (⇑tau : Fin d → ℝ))
+        - (lam / (1 + (1 + lam) * ‖tau‖ ^ 2))
+          • ((∑ j, tau j * w j) • (⇑h : Fin d → ℝ) + (∑ j, h j * w j) • (⇑tau : Fin d → ℝ)) := by
+  unfold DMmat
+  rw [Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.smul_mulVec, outer_mulVec, outer_sum_mulVec]
+
+/-! ### Inégalité de Cauchy-Schwarz discrète (sans passer par l'API `InnerProductSpace`) -/
+
+/-- `|∑ x_k y_k| ≤ ‖x‖‖y‖` (Cauchy-Schwarz), obtenue directement via l'inégalité de
+Cauchy-Schwarz discrète `Finset.sum_mul_sq_le_sq_mul_sq` (purement algébrique, sans passer par
+l'API `⟪·,·⟫` d'`InnerProductSpace`, pour éviter tout conflit d'instance analogue à celui déjà
+rencontré dans l'Incrément 1). -/
+lemma abs_sum_mul_le (x y : InternalVec d) :
+    |∑ k, x k * y k| ≤ ‖x‖ * ‖y‖ := by
+  have hsq : (∑ k, x k * y k) ^ 2
+      ≤ (∑ k, (⇑x : Fin d → ℝ) k ^ 2) * (∑ k, (⇑y : Fin d → ℝ) k ^ 2) :=
+    Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (⇑x : Fin d → ℝ) (⇑y : Fin d → ℝ)
+  have hxnorm : ‖x‖ ^ 2 = ∑ k, x k ^ 2 := EuclideanSpace.real_norm_sq_eq x
+  have hynorm : ‖y‖ ^ 2 = ∑ k, y k ^ 2 := EuclideanSpace.real_norm_sq_eq y
+  have hrhs0 : 0 ≤ ‖x‖ * ‖y‖ := mul_nonneg (norm_nonneg _) (norm_nonneg _)
+  apply abs_le_of_sq_le_sq _ hrhs0
+  rw [mul_pow, hxnorm, hynorm]
+  exact hsq
+
+/-! ### Les deux bornes réelles élémentaires (Annexe A) -/
+
+/-- AM-GM, forme polynomiale : `2√c·r ≤ 1+c·r²` pour `c>0`, `r≥0`, i.e. le maximum de
+`r/(1+cr²)` sur `r≥0` vaut `1/(2√c)`. Utilisée pour majorer le terme `hτᵀ+τhᵀ` de `DM(τ)[h]`. -/
+lemma two_sqrt_mul_le_one_add_mul_sq (c r : ℝ) (hc : 0 < c) (_hr : 0 ≤ r) :
+    2 * Real.sqrt c * r ≤ 1 + c * r ^ 2 := by
+  have hsq : Real.sqrt c ^ 2 = c := Real.sq_sqrt hc.le
+  have hexpand : (Real.sqrt c * r - 1) ^ 2 = c * r ^ 2 - 2 * Real.sqrt c * r + 1 := by
+    linear_combination r ^ 2 * hsq
+  nlinarith [sq_nonneg (Real.sqrt c * r - 1), hexpand]
+
+/-- `16y³ ≤ 3√3(1+y²)²` pour `y≥0`, i.e. le maximum de `y³/(1+y²)²` sur `y≥0` vaut `3√3/16`
+(atteint en `y=√3`). Certificat SOS : en posant `s:=√3`,
+`9s·(3s(1+y²)²-16y³) = (y-s)²·((9y+s)²+24)`, vérifié via `linear_combination` puis positivité.
+Utilisée, après le changement de variable `y=√(1+λ)·‖τ‖`, pour majorer le terme `ττᵀ`
+de `DM(τ)[h]`. -/
+lemma y_cubed_poly_le (y : ℝ) (hy : 0 ≤ y) :
+    16 * y ^ 3 ≤ 3 * Real.sqrt 3 * (1 + y ^ 2) ^ 2 := by
+  have hs2 : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  have hspos : 0 < Real.sqrt 3 := Real.sqrt_pos.mpr (by norm_num)
+  have hident : 9 * Real.sqrt 3 * (3 * Real.sqrt 3 * (1 + y ^ 2) ^ 2 - 16 * y ^ 3)
+      = (y - Real.sqrt 3) ^ 2 * ((9 * y + Real.sqrt 3) ^ 2 + 24) := by
+    linear_combination
+      (-(Real.sqrt 3) ^ 2 - 16 * Real.sqrt 3 * y + 27 * y ^ 4 + 8 * y ^ 2) * hs2
+  have hrhs_nonneg : 0 ≤ (y - Real.sqrt 3) ^ 2 * ((9 * y + Real.sqrt 3) ^ 2 + 24) :=
+    mul_nonneg (sq_nonneg _) (by positivity)
+  have hE_nonneg : 0 ≤ 3 * Real.sqrt 3 * (1 + y ^ 2) ^ 2 - 16 * y ^ 3 := by
+    nlinarith [hident, hrhs_nonneg, mul_pos (by norm_num : (0:ℝ) < 9) hspos]
+  linarith [hE_nonneg]
+
+/-- Constante de Lipschitz `L_M(λ)` de `DM(τ)[·]`, uniforme en `τ` : `L_M(λ) = (λ/√(1+λ))(1+3√3/8)`
+(Annexe A), obtenue en combinant les deux bornes ci-dessus. -/
+noncomputable def L_M (lam : ℝ) : ℝ :=
+  (lam / Real.sqrt (1 + lam)) * (1 + 3 * Real.sqrt 3 / 8)
+
+/-- **Borne de l'Incrément 2** : `‖DM(τ)[h]‖_op ≤ L_M(λ)‖h‖`, formalisée comme pour
+`Mmat_mulVec_norm_le` par l'action sur un vecteur `w` quelconque. -/
+theorem DMmat_mulVec_norm_le (lam : ℝ) (tau h w : InternalVec d) (hlam : 0 ≤ lam) :
+    ‖(EuclideanSpace.equiv (Fin d) ℝ).symm (DMmat lam tau h *ᵥ (⇑w : Fin d → ℝ))‖
+      ≤ L_M lam * ‖h‖ * ‖w‖ := by
+  have h1lam : (0:ℝ) < 1 + lam := by linarith
+  set c1 : ℝ := 2 * lam * (1 + lam) * (∑ k, tau k * h k) / (1 + (1 + lam) * ‖tau‖ ^ 2) ^ 2
+    with hc1_def
+  set c2 : ℝ := lam / (1 + (1 + lam) * ‖tau‖ ^ 2) with hc2_def
+  set V : InternalVec d :=
+      c1 • ((∑ j, tau j * w j) • tau)
+        - c2 • ((∑ j, tau j * w j) • h + (∑ j, h j * w j) • tau) with hV_def
+  -- Étape 1 : `(equiv).symm (DMmat *ᵥ w) = V`, par identification coefficient par coefficient.
+  have hVeq : (EuclideanSpace.equiv (Fin d) ℝ).symm (DMmat lam tau h *ᵥ (⇑w : Fin d → ℝ)) = V := by
+    have hmv := DMmat_mulVec lam tau h w
+    have hcoe : (⇑((EuclideanSpace.equiv (Fin d) ℝ).symm (DMmat lam tau h *ᵥ (⇑w : Fin d → ℝ)))
+        : Fin d → ℝ) = DMmat lam tau h *ᵥ (⇑w : Fin d → ℝ) := rfl
+    ext i
+    rw [hcoe, hmv]
+    simp only [hV_def, hc1_def, hc2_def, PiLp.sub_apply, PiLp.add_apply, PiLp.smul_apply,
+      smul_eq_mul, Pi.sub_apply, Pi.add_apply, Pi.smul_apply]
+  rw [hVeq]
+  -- Étape 2 : majoration triangulaire de `‖V‖` via Cauchy-Schwarz.
+  have hCS_tw : |∑ j, tau j * w j| ≤ ‖tau‖ * ‖w‖ := abs_sum_mul_le tau w
+  have hCS_hw : |∑ j, h j * w j| ≤ ‖h‖ * ‖w‖ := abs_sum_mul_le h w
+  have hCS_th : |∑ k, tau k * h k| ≤ ‖tau‖ * ‖h‖ := abs_sum_mul_le tau h
+  have hc2_nonneg : 0 ≤ c2 := by rw [hc2_def]; positivity
+  have hVbound : ‖V‖
+      ≤ |c1| * (‖tau‖ * ‖w‖ * ‖tau‖) + c2 * (‖tau‖ * ‖w‖ * ‖h‖ + ‖h‖ * ‖w‖ * ‖tau‖) := by
+    have hstep1 : ‖V‖
+        ≤ ‖c1 • ((∑ j, tau j * w j) • tau)‖
+          + ‖c2 • ((∑ j, tau j * w j) • h + (∑ j, h j * w j) • tau)‖ := by
+      rw [hV_def]; exact norm_sub_le _ _
+    have hstep2 : ‖c1 • ((∑ j, tau j * w j) • tau)‖ = |c1| * (|∑ j, tau j * w j| * ‖tau‖) := by
+      rw [norm_smul, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs]
+    have hstep3 : ‖c2 • ((∑ j, tau j * w j) • h + (∑ j, h j * w j) • tau)‖
+        ≤ c2 * (|∑ j, tau j * w j| * ‖h‖ + |∑ j, h j * w j| * ‖tau‖) := by
+      have heq2 : ‖c2 • ((∑ j, tau j * w j) • h + (∑ j, h j * w j) • tau)‖
+          = c2 * ‖(∑ j, tau j * w j) • h + (∑ j, h j * w j) • tau‖ := by
+        rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg hc2_nonneg]
+      rw [heq2]
+      apply mul_le_mul_of_nonneg_left _ hc2_nonneg
+      calc ‖(∑ j, tau j * w j) • h + (∑ j, h j * w j) • tau‖
+          ≤ ‖(∑ j, tau j * w j) • h‖ + ‖(∑ j, h j * w j) • tau‖ := norm_add_le _ _
+        _ = |∑ j, tau j * w j| * ‖h‖ + |∑ j, h j * w j| * ‖tau‖ := by
+            rw [norm_smul, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs]
+    have hbound1 : |c1| * (|∑ j, tau j * w j| * ‖tau‖) ≤ |c1| * (‖tau‖ * ‖w‖ * ‖tau‖) := by
+      apply mul_le_mul_of_nonneg_left _ (abs_nonneg c1)
+      exact mul_le_mul_of_nonneg_right hCS_tw (norm_nonneg _)
+    have hbound2 : c2 * (|∑ j, tau j * w j| * ‖h‖ + |∑ j, h j * w j| * ‖tau‖)
+        ≤ c2 * (‖tau‖ * ‖w‖ * ‖h‖ + ‖h‖ * ‖w‖ * ‖tau‖) := by
+      apply mul_le_mul_of_nonneg_left _ hc2_nonneg
+      exact add_le_add (mul_le_mul_of_nonneg_right hCS_tw (norm_nonneg _))
+        (mul_le_mul_of_nonneg_right hCS_hw (norm_nonneg _))
+    calc ‖V‖
+        ≤ ‖c1 • ((∑ j, tau j * w j) • tau)‖
+            + ‖c2 • ((∑ j, tau j * w j) • h + (∑ j, h j * w j) • tau)‖ := hstep1
+      _ ≤ |c1| * (|∑ j, tau j * w j| * ‖tau‖)
+            + c2 * (|∑ j, tau j * w j| * ‖h‖ + |∑ j, h j * w j| * ‖tau‖) := by
+          rw [hstep2]; exact add_le_add (le_refl _) hstep3
+      _ ≤ |c1| * (‖tau‖ * ‖w‖ * ‖tau‖) + c2 * (‖tau‖ * ‖w‖ * ‖h‖ + ‖h‖ * ‖w‖ * ‖tau‖) :=
+          add_le_add hbound1 hbound2
+  have hVbound3 : ‖V‖ ≤ (|c1| * ‖tau‖ ^ 2) * ‖w‖ + (2 * c2 * ‖tau‖ * ‖h‖) * ‖w‖ := by
+    calc ‖V‖ ≤ |c1| * (‖tau‖ * ‖w‖ * ‖tau‖) + c2 * (‖tau‖ * ‖w‖ * ‖h‖ + ‖h‖ * ‖w‖ * ‖tau‖) :=
+          hVbound
+      _ = (|c1| * ‖tau‖ ^ 2) * ‖w‖ + (2 * c2 * ‖tau‖ * ‖h‖) * ‖w‖ := by ring
+  -- Étape 3 : borne sur `|c1|` via Cauchy-Schwarz (`τ·h`).
+  have hA_nonneg : 0 ≤ 2 * lam * (1 + lam) := by positivity
+  have hc1abs : |c1| ≤ 2 * lam * (1 + lam) * (‖tau‖ * ‖h‖) / (1 + (1 + lam) * ‖tau‖ ^ 2) ^ 2 := by
+    rw [hc1_def, abs_div, abs_of_pos (by positivity : (0:ℝ) < (1 + (1 + lam) * ‖tau‖ ^ 2) ^ 2)]
+    apply div_le_div_of_nonneg_right _ (by positivity)
+    rw [abs_mul, abs_of_nonneg hA_nonneg]
+    exact mul_le_mul_of_nonneg_left hCS_th hA_nonneg
+  -- Étape 4 : borne sur le terme en `ττᵀ`, via le changement de variable `y=√(1+λ)‖τ‖`.
+  have hterm1 : |c1| * ‖tau‖ ^ 2
+      ≤ lam * ((3 * Real.sqrt 3 / 8) / Real.sqrt (1 + lam)) * ‖h‖ := by
+    have hstep : |c1| * ‖tau‖ ^ 2
+        ≤ (2 * lam * (1 + lam) * ‖tau‖ ^ 3 / (1 + (1 + lam) * ‖tau‖ ^ 2) ^ 2) * ‖h‖ := by
+      have hmul := mul_le_mul_of_nonneg_right hc1abs (sq_nonneg ‖tau‖)
+      calc |c1| * ‖tau‖ ^ 2
+          ≤ (2 * lam * (1 + lam) * (‖tau‖ * ‖h‖) / (1 + (1 + lam) * ‖tau‖ ^ 2) ^ 2) * ‖tau‖ ^ 2 :=
+            hmul
+        _ = (2 * lam * (1 + lam) * ‖tau‖ ^ 3 / (1 + (1 + lam) * ‖tau‖ ^ 2) ^ 2) * ‖h‖ := by ring
+    have hcore : 2 * (1 + lam) * ‖tau‖ ^ 3 / (1 + (1 + lam) * ‖tau‖ ^ 2) ^ 2
+        ≤ (3 * Real.sqrt 3 / 8) / Real.sqrt (1 + lam) := by
+      have hspos : 0 < Real.sqrt (1 + lam) := Real.sqrt_pos.mpr h1lam
+      rw [div_le_div_iff₀ (by positivity) hspos]
+      have hs2 : Real.sqrt (1 + lam) ^ 2 = 1 + lam := Real.sq_sqrt h1lam.le
+      have hnum_eq : 2 * (1 + lam) * ‖tau‖ ^ 3 * Real.sqrt (1 + lam)
+          = 2 * (Real.sqrt (1 + lam) * ‖tau‖) ^ 3 := by
+        linear_combination (-2 * ‖tau‖ ^ 3 * Real.sqrt (1 + lam)) * hs2
+      have hden_eq : (1 + (1 + lam) * ‖tau‖ ^ 2) ^ 2
+          = (1 + (Real.sqrt (1 + lam) * ‖tau‖) ^ 2) ^ 2 := by
+        linear_combination
+          (-‖tau‖ ^ 2 * ((1 + (1 + lam) * ‖tau‖ ^ 2) + (1 + (Real.sqrt (1 + lam) * ‖tau‖) ^ 2)))
+            * hs2
+      rw [hnum_eq, hden_eq]
+      have hcube := y_cubed_poly_le (Real.sqrt (1 + lam) * ‖tau‖)
+        (mul_nonneg hspos.le (norm_nonneg _))
+      linarith [hcube]
+    calc |c1| * ‖tau‖ ^ 2
+        ≤ (2 * lam * (1 + lam) * ‖tau‖ ^ 3 / (1 + (1 + lam) * ‖tau‖ ^ 2) ^ 2) * ‖h‖ := hstep
+      _ = lam * (2 * (1 + lam) * ‖tau‖ ^ 3 / (1 + (1 + lam) * ‖tau‖ ^ 2) ^ 2) * ‖h‖ := by ring
+      _ ≤ lam * ((3 * Real.sqrt 3 / 8) / Real.sqrt (1 + lam)) * ‖h‖ := by
+          apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+          exact mul_le_mul_of_nonneg_left hcore hlam
+  -- Étape 5 : borne sur le terme en `hτᵀ+τhᵀ` (AM-GM).
+  have hterm2 : 2 * c2 * ‖tau‖ ≤ lam / Real.sqrt (1 + lam) := by
+    have hspos : 0 < Real.sqrt (1 + lam) := Real.sqrt_pos.mpr h1lam
+    have hLHS_eq : 2 * c2 * ‖tau‖ = (2 * lam * ‖tau‖) / (1 + (1 + lam) * ‖tau‖ ^ 2) := by
+      rw [hc2_def]; ring
+    rw [hLHS_eq, div_le_div_iff₀ (by positivity) hspos]
+    have hpoly := two_sqrt_mul_le_one_add_mul_sq (1 + lam) ‖tau‖ h1lam (norm_nonneg _)
+    nlinarith [mul_le_mul_of_nonneg_left hpoly hlam]
+  -- Étape 6 : assemblage final.
+  calc ‖V‖
+      ≤ (|c1| * ‖tau‖ ^ 2) * ‖w‖ + (2 * c2 * ‖tau‖ * ‖h‖) * ‖w‖ := hVbound3
+    _ ≤ (lam * ((3 * Real.sqrt 3 / 8) / Real.sqrt (1 + lam)) * ‖h‖) * ‖w‖
+          + ((lam / Real.sqrt (1 + lam)) * ‖h‖) * ‖w‖ := by
+        apply add_le_add
+        · exact mul_le_mul_of_nonneg_right hterm1 (norm_nonneg _)
+        · exact mul_le_mul_of_nonneg_right
+            (mul_le_mul_of_nonneg_right hterm2 (norm_nonneg _)) (norm_nonneg _)
+    _ = L_M lam * ‖h‖ * ‖w‖ := by unfold L_M; ring
+
+
+/- ===================================================================
+   Régularité et dérivée de M — Incrément 3 : M(τ) est L_M(λ)-lipschitzienne
+
+   Annexe A : « Cette borne [sur DM(τ)[h]] est conservative, mais elle montre que M est
+   globalement lipschitzienne. » On formalise cet énoncé via le théorème des accroissements
+   finis (forme vectorielle `norm_image_sub_le_of_norm_deriv_right_le_segment`), appliqué le
+   long du segment t ↦ σ+t(τ-σ), t∈[0,1], en réutilisant en chaque point du segment la borne
+   uniforme de l'Incrément 2 (`DMmat_mulVec_norm_le`).
+   =================================================================== -/
+
+/-- Généralisation de `hasDerivAt_Mmat_entry_eq_DMmat` (Incréments 1-2, énoncée en `t=0`) à un
+point de base `t=t₀` quelconque, par un simple changement de variable (translation) le long de
+la droite `t ↦ σ+th` : si `s ↦ M(τ₀+sh) ij` a pour dérivée `DM(τ₀)[h] ij` en `s=0` pour
+`τ₀:=σ+t₀h` (fait déjà établi), alors `t ↦ M(σ+th) ij` a pour dérivée `DM(σ+t₀h)[h] ij` en
+`t=t₀`, puisque `σ+th = τ₀+(t-t₀)h`. -/
+lemma hasDerivAt_Mmat_entry_general (lam : ℝ) (sigma h0 : InternalVec d) (hlam : 0 ≤ lam)
+    (i j : Fin d) (t0 : ℝ) :
+    HasDerivAt (fun t : ℝ => Mmat lam (sigma + t • h0) i j)
+      (DMmat lam (sigma + t0 • h0) h0 i j) t0 := by
+  have hbase := hasDerivAt_Mmat_entry_eq_DMmat lam (sigma + t0 • h0) h0 hlam i j
+  have hbase' : HasDerivAt (fun s : ℝ => Mmat lam ((sigma + t0 • h0) + s • h0) i j)
+      (DMmat lam (sigma + t0 • h0) h0 i j) (t0 - t0) := by
+    rw [sub_self]; exact hbase
+  have hshift := hbase'.comp_sub_const t0 t0
+  have heqfun : (fun x : ℝ => Mmat lam ((sigma + t0 • h0) + (x - t0) • h0) i j)
+      = fun t : ℝ => Mmat lam (sigma + t • h0) i j := by
+    funext x
+    have hscalar : t0 + (x - t0) = x := by ring
+    rw [add_assoc, ← add_smul, hscalar]
+  rw [heqfun] at hshift
+  exact hshift
+
+/-- Dérivée d'une coordonnée de `t ↦ M(σ+th)y`, en un point `t=t₀` quelconque. -/
+lemma hasDerivAt_Mmat_mulVec_apply (lam : ℝ) (sigma h0 y : InternalVec d) (hlam : 0 ≤ lam)
+    (t0 : ℝ) (i : Fin d) :
+    HasDerivAt (fun t : ℝ => (Mmat lam (sigma + t • h0) *ᵥ (⇑y : Fin d → ℝ)) i)
+      ((DMmat lam (sigma + t0 • h0) h0 *ᵥ (⇑y : Fin d → ℝ)) i) t0 := by
+  show HasDerivAt (fun t : ℝ => ∑ j, Mmat lam (sigma + t • h0) i j * y j)
+    (∑ j, DMmat lam (sigma + t0 • h0) h0 i j * y j) t0
+  exact HasDerivAt.fun_sum fun j _ =>
+    (hasDerivAt_Mmat_entry_general lam sigma h0 hlam i j t0).mul_const (y j)
+
+/-- Dérivée, à valeurs dans `Fin d → ℝ` (pas encore ré-identifiée à `InternalVec d`), de
+`t ↦ M(σ+th)y`, obtenue en assemblant `hasDerivAt_Mmat_mulVec_apply` coordonnée par coordonnée
+via `hasDerivAt_pi`. -/
+lemma hasDerivAt_Mmat_mulVec_raw (lam : ℝ) (sigma h0 y : InternalVec d) (hlam : 0 ≤ lam)
+    (t0 : ℝ) :
+    HasDerivAt (fun t : ℝ => (Mmat lam (sigma + t • h0) *ᵥ (⇑y : Fin d → ℝ) : Fin d → ℝ))
+      (DMmat lam (sigma + t0 • h0) h0 *ᵥ (⇑y : Fin d → ℝ)) t0 :=
+  hasDerivAt_pi.mpr fun i => hasDerivAt_Mmat_mulVec_apply lam sigma h0 y hlam t0 i
+
+/-- Dérivée, à valeurs dans `InternalVec d` (norme euclidienne), de `t ↦ M(σ+th)y`, obtenue en
+composant `hasDerivAt_Mmat_mulVec_raw` avec l'application linéaire continue
+`(EuclideanSpace.equiv (Fin d) ℝ).symm` (dont la propre dérivée, en tout point, est elle-même). -/
+lemma hasDerivAt_Mmat_mulVec_equiv (lam : ℝ) (sigma h0 y : InternalVec d) (hlam : 0 ≤ lam)
+    (t0 : ℝ) :
+    HasDerivAt
+      (fun t : ℝ => (EuclideanSpace.equiv (Fin d) ℝ).symm
+        (Mmat lam (sigma + t • h0) *ᵥ (⇑y : Fin d → ℝ)))
+      ((EuclideanSpace.equiv (Fin d) ℝ).symm
+        (DMmat lam (sigma + t0 • h0) h0 *ᵥ (⇑y : Fin d → ℝ))) t0 :=
+  ((EuclideanSpace.equiv (Fin d) ℝ).symm.hasFDerivAt).comp_hasDerivAt t0
+    (hasDerivAt_Mmat_mulVec_raw lam sigma h0 y hlam t0)
+
+/-- **`M` est globalement `L_M(λ)`-lipschitzienne** (Annexe A : « elle montre que M est
+globalement lipschitzienne »), sous la forme de son action sur un vecteur `y` quelconque —
+exactement comme pour `Mmat_mulVec_norm_le` et `DMmat_mulVec_norm_le`. Preuve par le théorème
+des accroissements finis le long du segment `t ↦ σ+t(τ-σ)`, `t∈[0,1]`, en réutilisant en chaque
+point du segment la borne uniforme de l'Incrément 2 (`DMmat_mulVec_norm_le`). -/
+theorem Mmat_mulVec_sub_norm_le (lam : ℝ) (tau sigma y : InternalVec d) (hlam : 0 ≤ lam) :
+    ‖(EuclideanSpace.equiv (Fin d) ℝ).symm (Mmat lam tau *ᵥ (⇑y : Fin d → ℝ))
+        - (EuclideanSpace.equiv (Fin d) ℝ).symm (Mmat lam sigma *ᵥ (⇑y : Fin d → ℝ))‖
+      ≤ L_M lam * ‖tau - sigma‖ * ‖y‖ := by
+  set h0 : InternalVec d := tau - sigma with hh0_def
+  set f : ℝ → InternalVec d := fun t =>
+    (EuclideanSpace.equiv (Fin d) ℝ).symm (Mmat lam (sigma + t • h0) *ᵥ (⇑y : Fin d → ℝ))
+    with hf_def
+  have hderiv : ∀ t : ℝ, HasDerivAt f
+      ((EuclideanSpace.equiv (Fin d) ℝ).symm (DMmat lam (sigma + t • h0) h0 *ᵥ (⇑y : Fin d → ℝ)))
+      t := by
+    intro t
+    rw [hf_def]
+    exact hasDerivAt_Mmat_mulVec_equiv lam sigma h0 y hlam t
+  have hbound : ∀ t : ℝ,
+      ‖(EuclideanSpace.equiv (Fin d) ℝ).symm (DMmat lam (sigma + t • h0) h0 *ᵥ (⇑y : Fin d → ℝ))‖
+        ≤ L_M lam * ‖h0‖ * ‖y‖ :=
+    fun t => DMmat_mulVec_norm_le lam (sigma + t • h0) h0 y hlam
+  have hcont : ContinuousOn f (Set.Icc (0 : ℝ) 1) :=
+    fun t _ => (hderiv t).continuousAt.continuousWithinAt
+  have hf' : ∀ t ∈ Set.Ico (0 : ℝ) 1, HasDerivWithinAt f
+      ((EuclideanSpace.equiv (Fin d) ℝ).symm (DMmat lam (sigma + t • h0) h0 *ᵥ (⇑y : Fin d → ℝ)))
+      (Set.Ici t) t :=
+    fun t _ => (hderiv t).hasDerivWithinAt
+  have hMVT := norm_image_sub_le_of_norm_deriv_right_le_segment hcont hf'
+    (fun t _ => hbound t) 1 (Set.mem_Icc.mpr ⟨zero_le_one, le_refl 1⟩)
+  have hf1 : f 1 = (EuclideanSpace.equiv (Fin d) ℝ).symm (Mmat lam tau *ᵥ (⇑y : Fin d → ℝ)) := by
+    have harg : sigma + (1 : ℝ) • h0 = tau := by
+      rw [hh0_def, one_smul]; abel
+    simp only [hf_def, harg]
+  have hf0 : f 0 = (EuclideanSpace.equiv (Fin d) ℝ).symm (Mmat lam sigma *ᵥ (⇑y : Fin d → ℝ)) := by
+    have harg : sigma + (0 : ℝ) • h0 = sigma := by
+      rw [zero_smul, add_zero]
+    simp only [hf_def, harg]
+  rw [hf1, hf0] at hMVT
+  have hval : L_M lam * ‖h0‖ * ‖y‖ * (1 - 0) = L_M lam * ‖h0‖ * ‖y‖ := by ring
+  rw [hval] at hMVT
+  exact hMVT
+
+/-- **Corollaire (constante `μ`)** : Annexe A, juste après la borne globale sur `DM` — « Comme
+`‖τ̇_i‖₂≤α√d+βτ̄`, elle donne aussi `‖Ṁ(τ_i)‖_op≤L_M(λ)(α√d+βτ̄)` » (c'est la constante notée `μ`
+dans l'annexe consacrée à l'énergie). Version algébrique directe, fidèle à la substitution que
+fait le .tex à cet endroit : corollaire immédiat de `DMmat_mulVec_norm_le` (Incrément 2) par
+substitution de `h` et monotonie, SANS invoquer une trajectoire `τ(t)` réelle ni l'EDO de `τ̇`
+(`IWS/Core/Relational.lean`) — cette dernière étape (relier `Ṁ(τ_i)` à la vraie dérivée en temps
+le long de l'EDO) est laissée aux sections ultérieures, qui en auront besoin explicitement. -/
+theorem DMmat_mulVec_norm_le_of_le (lam alpha beta taubar : ℝ) (tau h y : InternalVec d)
+    (hlam : 0 ≤ lam) (_halpha : 0 ≤ alpha) (_hbeta : 0 ≤ beta) (_htaubar : 0 ≤ taubar)
+    (hh : ‖h‖ ≤ alpha * Real.sqrt d + beta * taubar) :
+    ‖(EuclideanSpace.equiv (Fin d) ℝ).symm (DMmat lam tau h *ᵥ (⇑y : Fin d → ℝ))‖
+      ≤ L_M lam * (alpha * Real.sqrt d + beta * taubar) * ‖y‖ := by
+  have hbase := DMmat_mulVec_norm_le lam tau h y hlam
+  have hLM : 0 ≤ L_M lam := by
+    have h1 : 0 ≤ Real.sqrt (1 + lam) := Real.sqrt_nonneg _
+    have h3 : 0 ≤ lam / Real.sqrt (1 + lam) := div_nonneg hlam h1
+    have h2 : (0:ℝ) ≤ 1 + 3 * Real.sqrt 3 / 8 := by positivity
+    show 0 ≤ (lam / Real.sqrt (1 + lam)) * (1 + 3 * Real.sqrt 3 / 8)
+    exact mul_nonneg h3 h2
+  have hy : 0 ≤ ‖y‖ := norm_nonneg _
+  calc ‖(EuclideanSpace.equiv (Fin d) ℝ).symm (DMmat lam tau h *ᵥ (⇑y : Fin d → ℝ))‖
+      ≤ L_M lam * ‖h‖ * ‖y‖ := hbase
+    _ ≤ L_M lam * (alpha * Real.sqrt d + beta * taubar) * ‖y‖ :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hh hLM) hy
 
 end IWS
