@@ -144,17 +144,21 @@ theorem Mmat_eq_inv_Qmat (lam : ℝ) (tau : Fin d → ℝ) (hlam : 0 ≤ lam) :
     rw [hc_def]; exact div_nonneg hlam hp.le
   have hA1 : IsUnit (1 : Matrix (Fin d) (Fin d) ℝ).det := by
     rw [Matrix.det_one]; exact isUnit_one
-  have hmulvec : (1 : Matrix (Fin d) (Fin d) ℝ)⁻¹.mulVec u = u := by
-    rw [inv_one, Matrix.one_mulVec]
-  have hscalar :
-      (∑ i, tau i * ((1 : Matrix (Fin d) (Fin d) ℝ)⁻¹.mulVec u) i) = c * ∑ k, tau k ^ 2 := by
-    rw [hmulvec]
+  -- Forme "nue" (sans `⁻¹`) de la somme `∑ i, v i * (A⁻¹.mulVec u) i`, valable une fois `A⁻¹`
+  -- simplifié en `1` via `inv_one`. Utile deux fois : pour `h1` (exigé par
+  -- `sherman_morrison`, après avoir simplifié son `A⁻¹` avec `inv_one`), et pour simplifier
+  -- la conclusion `hBinv` plus bas — `sherman_morrison` produit `A⁻¹` littéralement (donc
+  -- `(1 : Matrix _ _ ℝ)⁻¹`, jamais réduit automatiquement à `1`), pas seulement dans ce
+  -- scalaire mais aussi dans les sommes ligne/colonne `∑ k, A⁻¹ i k * u k` etc.
+  have hscalar_bare :
+      (∑ i, tau i * ((1 : Matrix (Fin d) (Fin d) ℝ).mulVec u) i) = c * ∑ k, tau k ^ 2 := by
+    rw [Matrix.one_mulVec]
     have hpt : ∀ i, tau i * u i = c * tau i ^ 2 := by intro i; rw [hu_def]; ring
     calc (∑ i, tau i * u i) = ∑ i, c * tau i ^ 2 := Finset.sum_congr rfl fun i _ => hpt i
       _ = c * ∑ k, tau k ^ 2 := (Finset.mul_sum _ _ _).symm
   have h1 :
       1 + (∑ i, tau i * ((1 : Matrix (Fin d) (Fin d) ℝ)⁻¹.mulVec u) i) ≠ 0 := by
-    rw [hscalar]
+    rw [inv_one, hscalar_bare]
     have : (0 : ℝ) < 1 + c * ∑ k, tau k ^ 2 := by nlinarith [mul_nonneg hcpos hnum]
     exact this.ne'
   obtain ⟨hBunit, hBinv⟩ := sherman_morrison (1 : Matrix (Fin d) (Fin d) ℝ) u tau hA1 h1
@@ -163,6 +167,7 @@ theorem Mmat_eq_inv_Qmat (lam : ℝ) (tau : Fin d → ℝ) (hlam : 0 ≤ lam) :
         = c • Matrix.of (fun i j : Fin d => tau i * tau j) := by
     funext i j
     simp only [Matrix.smul_apply, Matrix.of_apply, smul_eq_mul, hu_def]
+    ring
   have hB_eq : (1 : Matrix (Fin d) (Fin d) ℝ) + Matrix.of (fun i j => u i * tau j)
       = Qmat lam tau := by
     rw [houter_smul]
@@ -184,7 +189,11 @@ theorem Mmat_eq_inv_Qmat (lam : ℝ) (tau : Fin d → ℝ) (hlam : 0 ≤ lam) :
     congr 1
     funext i j
     rw [hrow i, hcol j]
-  rw [hscalar, hB_eq, houter, houter_smul, smul_smul] at hBinv
+  -- `inv_one` d'abord : `sherman_morrison` produit `A⁻¹` littéralement (donc `(1 : ...)⁻¹`),
+  -- jamais réduit automatiquement à `1`, dans les trois occurrences (le terme isolé, le
+  -- scalaire, et les sommes ligne/colonne) ; on les simplifie toutes en une fois avant de
+  -- pouvoir faire correspondre `hscalar_bare`/`houter`, énoncés avec `1` nu.
+  rw [inv_one, hscalar_bare, hB_eq, houter, houter_smul, smul_smul] at hBinv
   have hstep : (1 : ℝ) + c * ∑ k, tau k ^ 2
       = (1 + (1 + lam) * ∑ k, tau k ^ 2) / (1 + ∑ k, tau k ^ 2) := by
     rw [hc_def]
