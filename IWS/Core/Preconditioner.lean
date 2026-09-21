@@ -1,4 +1,5 @@
 import IWS.Core.State
+import IWS.Core.ShermanMorrison
 set_option linter.style.header false
 
 namespace IWS
