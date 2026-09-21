@@ -121,4 +121,133 @@ lemma Qmat_posDef (lam : ℝ) (tau : Fin d → ℝ) (hlam : 0 ≤ lam)
   -- correspondance syntaxique exacte avec l'associativité du terme.
   nlinarith [hpos1, mul_nonneg hcpos (sq_nonneg (∑ j, tau j * z j))]
 
+/-! ## De `Q(τ)` à `M(τ) = Q(τ)⁻¹` par la formule de Sherman--Morrison -/
+
+/-- Annexe A, formule encadrée : `M(τ) = I_d - (λ/(1+(1+λ)‖τ‖²)) τ τᵀ`. -/
+noncomputable def Mmat (lam : ℝ) (tau : Fin d → ℝ) : Matrix (Fin d) (Fin d) ℝ :=
+  1 - (lam / (1 + (1 + lam) * ∑ k, tau k ^ 2)) • Matrix.of (fun i j => tau i * tau j)
+
+/-- Annexe A : « En appliquant la formule de Sherman--Morrison, on obtient `M(τ) = Q(τ)⁻¹` ».
+On applique le lemme `sherman_morrison` de `IWS/Core/ShermanMorrison.lean` à
+`Q(τ) = I_d + u τᵀ` avec `u = c τ`, `c = λ/(1+‖τ‖²)` (voir `hB_eq` ci-dessous), exactement la
+mise en forme utilisée par PART_I.tex, §« Calcul de `M(τ)` ». -/
+theorem Mmat_eq_inv_Qmat (lam : ℝ) (tau : Fin d → ℝ) (hlam : 0 ≤ lam) :
+    Mmat lam tau = (Qmat lam tau)⁻¹ := by
+  set c : ℝ := lam / (1 + ∑ k, tau k ^ 2) with hc_def
+  set u : Fin d → ℝ := fun i => c * tau i with hu_def
+  have hp : (0 : ℝ) < 1 + ∑ k, tau k ^ 2 := by positivity
+  have hnum : (0 : ℝ) ≤ ∑ k, tau k ^ 2 := Finset.sum_nonneg fun k _ => sq_nonneg _
+  have hp2 : (0 : ℝ) < 1 + (1 + lam) * ∑ k, tau k ^ 2 := by
+    nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ 1 + lam) hnum]
+  have hcpos : 0 ≤ c := by
+    rw [hc_def]; exact div_nonneg hlam hp.le
+  have hA1 : IsUnit (1 : Matrix (Fin d) (Fin d) ℝ).det := by
+    rw [Matrix.det_one]; exact isUnit_one
+  have hmulvec : (1 : Matrix (Fin d) (Fin d) ℝ)⁻¹.mulVec u = u := by
+    rw [inv_one, Matrix.one_mulVec]
+  have hscalar :
+      (∑ i, tau i * ((1 : Matrix (Fin d) (Fin d) ℝ)⁻¹.mulVec u) i) = c * ∑ k, tau k ^ 2 := by
+    rw [hmulvec]
+    have hpt : ∀ i, tau i * u i = c * tau i ^ 2 := by intro i; rw [hu_def]; ring
+    calc (∑ i, tau i * u i) = ∑ i, c * tau i ^ 2 := Finset.sum_congr rfl fun i _ => hpt i
+      _ = c * ∑ k, tau k ^ 2 := (Finset.mul_sum _ _ _).symm
+  have h1 :
+      1 + (∑ i, tau i * ((1 : Matrix (Fin d) (Fin d) ℝ)⁻¹.mulVec u) i) ≠ 0 := by
+    rw [hscalar]
+    have : (0 : ℝ) < 1 + c * ∑ k, tau k ^ 2 := by nlinarith [mul_nonneg hcpos hnum]
+    exact this.ne'
+  obtain ⟨hBunit, hBinv⟩ := sherman_morrison (1 : Matrix (Fin d) (Fin d) ℝ) u tau hA1 h1
+  have houter_smul :
+      Matrix.of (fun i j : Fin d => u i * tau j)
+        = c • Matrix.of (fun i j : Fin d => tau i * tau j) := by
+    funext i j
+    simp only [Matrix.smul_apply, Matrix.of_apply, smul_eq_mul, hu_def]
+  have hB_eq : (1 : Matrix (Fin d) (Fin d) ℝ) + Matrix.of (fun i j => u i * tau j)
+      = Qmat lam tau := by
+    rw [houter_smul]
+    unfold Qmat
+    rw [hc_def]
+  have hrow : ∀ i, (∑ k, (1 : Matrix (Fin d) (Fin d) ℝ) i k * u k) = u i := by
+    intro i
+    have h := congrFun (Matrix.one_mulVec u) i
+    rwa [Matrix.mulVec_apply_eq_sum] at h
+  have hcol : ∀ j, (∑ l, tau l * (1 : Matrix (Fin d) (Fin d) ℝ) l j) = tau j := by
+    intro j
+    have h := congrFun (Matrix.vecMul_one tau) j
+    rwa [Matrix.vecMul_apply_eq_sum] at h
+  have houter :
+      Matrix.of (fun i j : Fin d =>
+          (∑ k, (1 : Matrix (Fin d) (Fin d) ℝ) i k * u k)
+            * (∑ l, tau l * (1 : Matrix (Fin d) (Fin d) ℝ) l j))
+        = Matrix.of (fun i j : Fin d => u i * tau j) := by
+    congr 1
+    funext i j
+    rw [hrow i, hcol j]
+  rw [hscalar, hB_eq, houter, houter_smul, smul_smul] at hBinv
+  have hstep : (1 : ℝ) + c * ∑ k, tau k ^ 2
+      = (1 + (1 + lam) * ∑ k, tau k ^ 2) / (1 + ∑ k, tau k ^ 2) := by
+    rw [hc_def]
+    field_simp
+    ring
+  have hfinal : (1 + c * ∑ k, tau k ^ 2)⁻¹ * c = lam / (1 + (1 + lam) * ∑ k, tau k ^ 2) := by
+    rw [hstep, hc_def]
+    field_simp
+  unfold Mmat
+  rw [hBinv, hfinal]
+
+/-! ## Action de `M(τ)`, valeurs propres et bornes -/
+
+/-- Action de `M(τ)` sur un vecteur quelconque, sous forme explicite. -/
+lemma Mmat_mulVec (lam : ℝ) (tau z : Fin d → ℝ) :
+    (Mmat lam tau) *ᵥ z
+      = z - (lam / (1 + (1 + lam) * ∑ k, tau k ^ 2)) • ((∑ j, tau j * z j) • tau) := by
+  unfold Mmat
+  rw [Matrix.sub_mulVec, Matrix.one_mulVec, Matrix.smul_mulVec, outer_mulVec]
+
+/-- Annexe A : « Les valeurs propres de `M(τ)` sont `1` dans les directions orthogonales à
+`τ` ... » : si `z ⊥ τ`, alors `M(τ)z = z`. -/
+lemma Mmat_mulVec_orth (lam : ℝ) (tau z : Fin d → ℝ) (hz : ∑ j, tau j * z j = 0) :
+    (Mmat lam tau) *ᵥ z = z := by
+  rw [Mmat_mulVec, hz]
+  simp
+
+/-- Annexe A : « ... et `m∥(τ) = (1+‖τ‖²)/(1+(1+λ)‖τ‖²)` dans la direction de `τ` ». -/
+lemma Mmat_mulVec_tau (lam : ℝ) (tau : Fin d → ℝ) (hlam : 0 ≤ lam) :
+    (Mmat lam tau) *ᵥ tau
+      = ((1 + ∑ k, tau k ^ 2) / (1 + (1 + lam) * ∑ k, tau k ^ 2)) • tau := by
+  have hdot : (∑ j, tau j * tau j) = ∑ k, tau k ^ 2 :=
+    Finset.sum_congr rfl fun j _ => by ring
+  have hnum : (0 : ℝ) ≤ ∑ k, tau k ^ 2 := Finset.sum_nonneg fun k _ => sq_nonneg _
+  have hp2 : (0 : ℝ) < 1 + (1 + lam) * ∑ k, tau k ^ 2 := by
+    nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ 1 + lam) hnum]
+  rw [Mmat_mulVec, hdot, smul_smul]
+  have hcoef :
+      (1 : ℝ) - lam / (1 + (1 + lam) * ∑ k, tau k ^ 2) * (∑ k, tau k ^ 2)
+        = (1 + ∑ k, tau k ^ 2) / (1 + (1 + lam) * ∑ k, tau k ^ 2) := by
+    field_simp
+    ring
+  calc tau - (lam / (1 + (1 + lam) * ∑ k, tau k ^ 2) * ∑ k, tau k ^ 2) • tau
+      = (1 - lam / (1 + (1 + lam) * ∑ k, tau k ^ 2) * (∑ k, tau k ^ 2)) • tau := by
+        rw [sub_smul, one_smul]
+    _ = ((1 + ∑ k, tau k ^ 2) / (1 + (1 + lam) * ∑ k, tau k ^ 2)) • tau := by rw [hcoef]
+
+/-- Annexe A : « Comme `1/(1+λ) ≤ m∥(τ) ≤ 1` » — borne inférieure `m₀ := 1/(1+λ)`. -/
+lemma one_div_one_add_lam_le_mpar (lam : ℝ) (tau : Fin d → ℝ) (hlam : 0 ≤ lam) :
+    1 / (1 + lam) ≤ (1 + ∑ k, tau k ^ 2) / (1 + (1 + lam) * ∑ k, tau k ^ 2) := by
+  have hnum : (0 : ℝ) ≤ ∑ k, tau k ^ 2 := Finset.sum_nonneg fun k _ => sq_nonneg _
+  have hp2 : (0 : ℝ) < 1 + (1 + lam) * ∑ k, tau k ^ 2 := by
+    nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ 1 + lam) hnum]
+  have hplam : (0 : ℝ) < 1 + lam := by linarith
+  rw [div_le_div_iff₀ hplam hp2]
+  nlinarith [mul_nonneg hlam hnum]
+
+/-- Annexe A : « ... ≤ 1 » — borne supérieure. -/
+lemma mpar_le_one (lam : ℝ) (tau : Fin d → ℝ) (hlam : 0 ≤ lam) :
+    (1 + ∑ k, tau k ^ 2) / (1 + (1 + lam) * ∑ k, tau k ^ 2) ≤ 1 := by
+  have hnum : (0 : ℝ) ≤ ∑ k, tau k ^ 2 := Finset.sum_nonneg fun k _ => sq_nonneg _
+  have hp2 : (0 : ℝ) < 1 + (1 + lam) * ∑ k, tau k ^ 2 := by
+    nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ 1 + lam) hnum]
+  rw [div_le_one hp2]
+  nlinarith [mul_nonneg hlam hnum]
+
 end IWS
