@@ -143,6 +143,26 @@ lemma Qmat_posDef (lam : ℝ) (tau : InternalVec d) (hlam : 0 ≤ lam)
 noncomputable def Mmat (lam : ℝ) (tau : InternalVec d) : Matrix (Fin d) (Fin d) ℝ :=
   1 - (lam / (1 + (1 + lam) * ‖tau‖ ^ 2)) • Matrix.of (fun i j => tau i * tau j)
 
+/-- Action « propre » de `M(τ)` sur un vecteur `y : InternalVec d` (même espace, norme
+euclidienne), sans le mélange explicite de coercions
+`(EuclideanSpace.equiv (Fin d) ℝ).symm (Mmat lam tau *ᵥ (⇑y : Fin d → ℝ))` répété partout
+ci-dessous. Introduit pour l'écriture du champ de vecteurs `F_A` (`IWS/Core/VectorField.lean`) ;
+les énoncés déjà établis (`Mmat_mulVec_norm_le`, etc.) restent sous leur forme originelle, `rfl`
+faisant le pont avec cette nouvelle notation si besoin. -/
+noncomputable def Mmat_apply (lam : ℝ) (tau y : InternalVec d) : InternalVec d :=
+  (EuclideanSpace.equiv (Fin d) ℝ).symm (Mmat lam tau *ᵥ (⇑y : Fin d → ℝ))
+
+/-- `Mmat_apply` est linéaire en son second argument (le vecteur) : `M(τ)H-M(τ)K=M(τ)(H-K)`.
+Utilisé pour décomposer `M(τ)H-M(σ)K` (§annexe-existence-lipschitz, `IWS/Core/VectorField.lean`)
+en `M(τ)(H-K) + (M(τ)K-M(σ)K)`. -/
+lemma Mmat_apply_sub (lam : ℝ) (tau H K : InternalVec d) :
+    Mmat_apply lam tau H - Mmat_apply lam tau K = Mmat_apply lam tau (H - K) := by
+  ext i
+  show (∑ j, Mmat lam tau i j * H j) - (∑ j, Mmat lam tau i j * K j)
+    = ∑ j, Mmat lam tau i j * (H j - K j)
+  rw [← Finset.sum_sub_distrib]
+  exact Finset.sum_congr rfl (fun j _ => by ring)
+
 /-- Annexe A : « En appliquant la formule de Sherman--Morrison, on obtient `M(τ) = Q(τ)⁻¹` ».
 On applique le lemme `sherman_morrison` de `IWS/Core/ShermanMorrison.lean` à
 `Q(τ) = I_d + u τᵀ` avec `u = c τ`, `c = λ/(1+‖τ‖²)` (voir `hB_eq` ci-dessous), exactement la
@@ -1139,5 +1159,31 @@ theorem DMmat_mulVec_norm_le_of_le (lam alpha beta taubar : ℝ) (tau h y : Inte
       ≤ L_M lam * ‖h‖ * ‖y‖ := hbase
     _ ≤ L_M lam * (alpha * Real.sqrt d + beta * taubar) * ‖y‖ :=
         mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hh hLM) hy
+
+/- ===================================================================
+   Régularité de la friction (Annexe A, §annexe-existence-friction)
+
+   La friction Γ(τ)=γ₀+γ₁‖τ‖₂ est globalement lipschitzienne, par l'inégalité triangulaire
+   inverse |‖τ‖₂-‖σ‖₂| ≤ ‖τ-σ‖₂ (`abs_norm_sub_norm_le`). Le .tex note aussi que Γ n'est pas
+   différentiable en τ=0 lorsque γ₁>0, mais précise explicitement que la différentiabilité n'est
+   pas nécessaire à l'existence et à l'unicité des solutions — cette remarque négative n'est donc
+   pas formalisée : rien en aval ne s'appuie dessus.
+   =================================================================== -/
+
+/-- La friction `Γ(τ)=γ₀+γ₁‖τ‖₂` (Annexe A, §annexe-existence-friction). -/
+noncomputable def Gamma (gamma0 gamma1 : ℝ) (tau : InternalVec d) : ℝ :=
+  gamma0 + gamma1 * ‖tau‖
+
+/-- **`Γ` est globalement lipschitzienne** : `|Γ(τ)-Γ(σ)| ≤ γ₁‖τ-σ‖₂`, par l'inégalité
+triangulaire inverse sur la norme euclidienne. -/
+theorem abs_Gamma_sub_le (gamma0 gamma1 : ℝ) (tau sigma : InternalVec d)
+    (hgamma1 : 0 ≤ gamma1) :
+    |Gamma gamma0 gamma1 tau - Gamma gamma0 gamma1 sigma| ≤ gamma1 * ‖tau - sigma‖ := by
+  have heq : Gamma gamma0 gamma1 tau - Gamma gamma0 gamma1 sigma
+      = gamma1 * (‖tau‖ - ‖sigma‖) := by
+    show (gamma0 + gamma1 * ‖tau‖) - (gamma0 + gamma1 * ‖sigma‖) = gamma1 * (‖tau‖ - ‖sigma‖)
+    ring
+  rw [heq, abs_mul, abs_of_nonneg hgamma1]
+  exact mul_le_mul_of_nonneg_left (abs_norm_sub_norm_le tau sigma) hgamma1
 
 end IWS
