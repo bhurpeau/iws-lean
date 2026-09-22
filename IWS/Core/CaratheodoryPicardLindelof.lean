@@ -50,6 +50,7 @@ structure IsCaratheodoryPicardLindelof (f : ℝ → E → E) (t₀ : Icc tmin tm
   /-- Intervalle de temps de validité (identique à `IsPicardLindelof.mul_max_le`). -/
   mul_max_le : L * max (tmax - t₀) (t₀ - tmin) ≤ a - r
 
+omit [NormedSpace ℝ E] in
 /-- L'intégrande du futur opérateur de Picard restreint en boule est intégrable sur tout segment :
 l'analogue Carathéodory de `intervalIntegrable_comp_compProj` (mathlib), qui utilise
 `ContinuousOn.intervalIntegrable` — invalide ici puisque `f` n'est que mesurable en `t`. On
