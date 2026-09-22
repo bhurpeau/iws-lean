@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Moritz Doll, Igor Zubrycki
 -/
 /-
-VENDORED into IWS (Benoit / Claude, "Attaquons la colline", 2026-09-22).
 
 Source: https://github.com/mcdoll/DynamicalSystems
 Branch: `AdoHaha/DynamicalSystems:feat/caratheodory` (PR #69,

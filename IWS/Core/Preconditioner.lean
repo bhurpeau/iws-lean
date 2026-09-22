@@ -1,6 +1,8 @@
 import IWS.Core.State
 import IWS.Core.ShermanMorrison
 import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Topology.Instances.Matrix
+import Mathlib.Analysis.Normed.Group.Continuity
 set_option linter.style.header false
 
 namespace IWS
@@ -1185,5 +1187,60 @@ theorem abs_Gamma_sub_le (gamma0 gamma1 : ℝ) (tau sigma : InternalVec d)
     ring
   rw [heq, abs_mul, abs_of_nonneg hgamma1]
   exact mul_le_mul_of_nonneg_left (abs_norm_sub_norm_le tau sigma) hgamma1
+
+/-! ## Continuité globale (brique pour la théorie de Carathéodory, §annexe-existence-locale)
+
+Les bornes de type Lipschitz ci-dessus (`abs_Gamma_sub_le`, et celles de
+`IWS/Core/VectorField.lean` pour `Mmat_apply`) ne sont valables que sur des boules (la
+« constante » y croît avec le rayon) : c'est précisément pourquoi l'existence-unicité de la
+trajectoire est *locale* (§annexe-existence-locale du .tex), pas globale. La CONTINUITÉ, en
+revanche, est globale — `Gamma`, `Mmat`, `Mmat_apply` sont des compositions de fonctions
+continues sur tout l'espace (le dénominateur de `Mmat` ne s'annule jamais pour `λ≥0`). C'est
+cette continuité globale qu'exploite `IsCaratheodory.comp_continuous`
+(`IWS/Vendor/Caratheodory.lean`) pour la mesurabilité en `t` de `t↦f(t,γ(t))`. -/
+
+/-- `Γ` est continue en `τ` (composition affine de la norme, continue). -/
+theorem continuous_Gamma (gamma0 gamma1 : ℝ) :
+    Continuous (fun tau : InternalVec d => Gamma gamma0 gamma1 tau) := by
+  show Continuous (fun tau : InternalVec d => gamma0 + gamma1 * ‖tau‖)
+  exact continuous_const.add (continuous_const.mul continuous_norm)
+
+/-- `M(τ)` est continue en `τ`, pour `λ≥0` fixé : le dénominateur `1+(1+λ)‖τ‖²` ne s'annule
+jamais (il est `≥1`). -/
+theorem continuous_Mmat (lam : ℝ) (hlam : 0 ≤ lam) :
+    Continuous (fun tau : InternalVec d => Mmat lam tau) := by
+  have hdenom_pos : ∀ tau : InternalVec d, (0 : ℝ) < 1 + (1 + lam) * ‖tau‖ ^ 2 := by
+    intro tau
+    have h1 : (0 : ℝ) ≤ (1 + lam) * ‖tau‖ ^ 2 := by positivity
+    linarith
+  have hdenom_ne : ∀ tau : InternalVec d, (1 + (1 + lam) * ‖tau‖ ^ 2 : ℝ) ≠ 0 :=
+    fun tau => (hdenom_pos tau).ne'
+  have hdenom_cont : Continuous (fun tau : InternalVec d => (1 : ℝ) + (1 + lam) * ‖tau‖ ^ 2) :=
+    continuous_const.add (continuous_const.mul (continuous_norm.pow 2))
+  have hfrac_cont : Continuous (fun tau : InternalVec d => lam / (1 + (1 + lam) * ‖tau‖ ^ 2)) :=
+    continuous_const.div hdenom_cont hdenom_ne
+  have hmat_cont : Continuous (fun tau : InternalVec d => Matrix.of (fun i j => tau i * tau j)) :=
+    continuous_matrixOf.mpr
+      (continuous_pi fun i => continuous_pi fun j =>
+        (PiLp.continuous_apply (p := (2 : ENNReal)) (β := fun _ : Fin d => ℝ) i).mul
+          (PiLp.continuous_apply (p := (2 : ENNReal)) (β := fun _ : Fin d => ℝ) j))
+  show Continuous (fun tau : InternalVec d =>
+    1 - (lam / (1 + (1 + lam) * ‖tau‖ ^ 2)) • Matrix.of (fun i j => tau i * tau j))
+  exact continuous_const.sub (hfrac_cont.smul hmat_cont)
+
+/-- `M(τ)·y` est continue conjointement en `(τ,y)`, pour `λ≥0` fixé. -/
+theorem continuous_Mmat_apply (lam : ℝ) (hlam : 0 ≤ lam) :
+    Continuous (fun p : InternalVec d × InternalVec d => Mmat_apply lam p.1 p.2) := by
+  have hA : Continuous (fun p : InternalVec d × InternalVec d => Mmat lam p.1) :=
+    (continuous_Mmat lam hlam).comp continuous_fst
+  have hB : Continuous (fun p : InternalVec d × InternalVec d => (⇑p.2 : Fin d → ℝ)) :=
+    continuous_pi fun i =>
+      (PiLp.continuous_apply (p := (2 : ENNReal)) (β := fun _ : Fin d => ℝ) i).comp continuous_snd
+  have hmulVec : Continuous
+      (fun p : InternalVec d × InternalVec d => Mmat lam p.1 *ᵥ (⇑p.2 : Fin d → ℝ)) :=
+    Continuous.matrix_mulVec hA hB
+  show Continuous (fun p : InternalVec d × InternalVec d =>
+    (EuclideanSpace.equiv (Fin d) ℝ).symm (Mmat lam p.1 *ᵥ (⇑p.2 : Fin d → ℝ)))
+  exact (EuclideanSpace.equiv (Fin d) ℝ).symm.continuous.comp hmulVec
 
 end IWS
