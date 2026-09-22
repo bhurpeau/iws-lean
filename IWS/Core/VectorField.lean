@@ -118,10 +118,15 @@ Cinq termes, formalisés un par un, exactement comme le .tex les liste :
 
 /-- **§annexe-existence-lipschitz, exemple `(τ,V)↦Γ(τ)V`** : sur un compact où `‖V‖≤R_V` et
 `‖τ‖,‖σ‖≤R_τ`, `‖Γ(τ)V-Γ(σ)W‖ ≤ Γ_max‖V-W‖+γ₁R_V‖τ-σ‖` avec `Γ_max=γ₀+γ₁R_τ`. Décomposition
-`Γ(τ)V-Γ(σ)W=(Γ(τ)-Γ(σ))V+Γ(σ)(V-W)`, bornée terme à terme via `abs_Gamma_sub_le` (A.8). -/
+`Γ(τ)V-Γ(σ)W=(Γ(τ)-Γ(σ))V+Γ(σ)(V-W)`, bornée terme à terme via `abs_Gamma_sub_le` (A.8).
+
+`Γ_max` est ici calculé via `Gamma gamma0 gamma1 sigma` (borné par `hsigma`) : la preuve de
+CETTE direction précise de l'inégalité n'a donc pas besoin de `‖τ‖≤R_τ`. On garde néanmoins
+`_htau` dans la signature, fidèle à l'hypothèse symétrique du .tex sur le compact
+(`‖τ‖,‖σ‖≤R_τ`), plutôt que de l'amputer pour faire taire le lint « variable inutilisée ». -/
 theorem norm_Gamma_smul_sub_le (gamma0 gamma1 : ℝ) (tau sigma V W : InternalVec d)
     (Rtau RV : ℝ) (hgamma0 : 0 ≤ gamma0) (hgamma1 : 0 ≤ gamma1)
-    (htau : ‖tau‖ ≤ Rtau) (hsigma : ‖sigma‖ ≤ Rtau) (hV : ‖V‖ ≤ RV) :
+    (_htau : ‖tau‖ ≤ Rtau) (hsigma : ‖sigma‖ ≤ Rtau) (hV : ‖V‖ ≤ RV) :
     ‖Gamma gamma0 gamma1 tau • V - Gamma gamma0 gamma1 sigma • W‖
       ≤ (gamma0 + gamma1 * Rtau) * ‖V - W‖ + gamma1 * RV * ‖tau - sigma‖ := by
   have hdecomp : Gamma gamma0 gamma1 tau • V - Gamma gamma0 gamma1 sigma • W
