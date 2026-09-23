@@ -1,5 +1,5 @@
 import IWS.Core.State
-import IWS.Core.ShermanMorrison
+import IWS.Vendor.ShermanMorrison
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Topology.Instances.Matrix
 import Mathlib.Analysis.Normed.Group.Continuity

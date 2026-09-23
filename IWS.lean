@@ -1,6 +1,6 @@
 import IWS.Basic
 import IWS.Core.Relational
-import IWS.Core.ShermanMorrison
+import IWS.Vendor.ShermanMorrison
 import IWS.Core.Preconditioner
 import IWS.Vendor.Caratheodory
 import IWS.Vendor.Caratheodory.Picard
