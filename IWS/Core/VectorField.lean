@@ -215,6 +215,116 @@ theorem abs_F_A_P_sub_le (kappa1 kappa2 kappa3 : ℝ) (H K V W : InternalVec d) 
   rw [heq, abs_le]
   constructor <;> linarith [m1a, m1b, m2a, m2b, m3a, m3b]
 
+/-! ### Composition par composante des points 2-4 pour `τ̇` et `V̇`
+
+Le point 1 (`V↦V`) reste sans lemme dédié, fidèlement au .tex (« pas de lemme dédié »). Le point
+5 (`P`) est directement `abs_F_A_P_sub_le` ci-dessus, déjà énoncé à l'échelle voulue. Il manque
+donc les versions composées, à l'échelle de `F_A_tau`/`F_A_V` eux-mêmes plutôt que de leurs seuls
+ingrédients (`norm_Gamma_smul_sub_le`, `norm_Mmat_apply_sub_le`), pour permettre le regroupement
+à l'échelle `StateVec N d` dans `VectorFieldBundle.lean`. -/
+
+/-- **§annexe-existence-lipschitz, `τ̇`** : combine le point 2 (`H↦tanh(ÃH)`, globalement
+lipschitzien via `norm_blockTanh_sub_le`/`normalizedAdjacencyMatrix_lipschitz`,
+`IWS/Core/Relational.lean`) et le terme linéaire en `τ`. -/
+theorem norm_F_A_tau_sub_le (G : Graph N) (alpha beta : ℝ) (z z' : ContinuousState N d)
+    (i : Fin N) (halpha : 0 ≤ alpha) (hbeta : 0 ≤ beta) :
+    ‖F_A_tau G alpha beta z i - F_A_tau G alpha beta z' i‖
+      ≤ alpha * ‖z.H - z'.H‖ + beta * ‖z.tau i - z'.tau i‖ := by
+  have hrw : F_A_tau G alpha beta z i - F_A_tau G alpha beta z' i
+      = alpha • (blockTanh ((matMul (normalizedAdjacencyMatrix G) z.H) i)
+          - blockTanh ((matMul (normalizedAdjacencyMatrix G) z'.H) i))
+        - beta • (z.tau i - z'.tau i) := by
+    show (alpha • blockTanh ((matMul (normalizedAdjacencyMatrix G) z.H) i) - beta • z.tau i)
+        - (alpha • blockTanh ((matMul (normalizedAdjacencyMatrix G) z'.H) i) - beta • z'.tau i)
+      = alpha • (blockTanh ((matMul (normalizedAdjacencyMatrix G) z.H) i)
+          - blockTanh ((matMul (normalizedAdjacencyMatrix G) z'.H) i))
+        - beta • (z.tau i - z'.tau i)
+    rw [smul_sub, smul_sub]
+    abel
+  rw [hrw]
+  have e1 : ‖alpha • (blockTanh ((matMul (normalizedAdjacencyMatrix G) z.H) i)
+      - blockTanh ((matMul (normalizedAdjacencyMatrix G) z'.H) i))‖ ≤ alpha * ‖z.H - z'.H‖ := by
+    rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg halpha]
+    have h_sub : matMul (normalizedAdjacencyMatrix G) z.H i
+        - matMul (normalizedAdjacencyMatrix G) z'.H i
+        = (matMul (normalizedAdjacencyMatrix G) z.H - matMul (normalizedAdjacencyMatrix G) z'.H)
+          i := rfl
+    have h_matrix : ‖matMul (normalizedAdjacencyMatrix G) z.H i
+        - matMul (normalizedAdjacencyMatrix G) z'.H i‖ ≤ ‖z.H - z'.H‖ := by
+      rw [h_sub]
+      exact (norm_le_pi_norm _ i).trans (normalizedAdjacencyMatrix_lipschitz G z.H z'.H)
+    exact mul_le_mul_of_nonneg_left ((norm_blockTanh_sub_le _ _).trans h_matrix) halpha
+  have e2 : ‖beta • (z.tau i - z'.tau i)‖ ≤ beta * ‖z.tau i - z'.tau i‖ :=
+    le_of_eq (by rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg hbeta])
+  calc ‖alpha • (blockTanh ((matMul (normalizedAdjacencyMatrix G) z.H) i)
+        - blockTanh ((matMul (normalizedAdjacencyMatrix G) z'.H) i))
+      - beta • (z.tau i - z'.tau i)‖
+      ≤ ‖alpha • (blockTanh ((matMul (normalizedAdjacencyMatrix G) z.H) i)
+          - blockTanh ((matMul (normalizedAdjacencyMatrix G) z'.H) i))‖
+        + ‖beta • (z.tau i - z'.tau i)‖ := norm_sub_le _ _
+    _ ≤ alpha * ‖z.H - z'.H‖ + beta * ‖z.tau i - z'.tau i‖ := add_le_add e1 e2
+
+/-- **§annexe-existence-lipschitz, `V̇`** : combine les points 2 (`H↦tanh(ÃH)`), 3
+(`(τ,V)↦Γ(τ)V`, `norm_Gamma_smul_sub_le`) et 4 (`(τ,H)↦M(τ)H`, `norm_Mmat_apply_sub_le`). Le
+terme d'entrée `u_i(t)` s'annule : il est évalué au MÊME `t` pour `z` et `z'`. -/
+theorem norm_F_A_V_sub_le (G : Graph N) (lam gamma0 gamma1 zeta : ℝ)
+    (u : ℝ → Fin N → InternalVec d) (t : ℝ) (z z' : ContinuousState N d) (i : Fin N)
+    (Rtau RV RH : ℝ) (hlam : 0 ≤ lam) (hgamma0 : 0 ≤ gamma0) (hgamma1 : 0 ≤ gamma1)
+    (_htau : ‖z.tau i‖ ≤ Rtau) (hsigma : ‖z'.tau i‖ ≤ Rtau) (hV : ‖z.V i‖ ≤ RV)
+    (hK : ‖z'.H i‖ ≤ RH) :
+    ‖F_A_V G lam gamma0 gamma1 zeta u t z i - F_A_V G lam gamma0 gamma1 zeta u t z' i‖
+      ≤ (gamma0 + gamma1 * Rtau) * ‖z.V i - z'.V i‖ + gamma1 * RV * ‖z.tau i - z'.tau i‖
+        + (‖z.H i - z'.H i‖ + L_M lam * RH * ‖z.tau i - z'.tau i‖)
+        + |zeta| * ‖z.H - z'.H‖ := by
+  have hrw : F_A_V G lam gamma0 gamma1 zeta u t z i - F_A_V G lam gamma0 gamma1 zeta u t z' i
+      = (-(Gamma gamma0 gamma1 (z.tau i) • z.V i - Gamma gamma0 gamma1 (z'.tau i) • z'.V i))
+        + (-(Mmat_apply lam (z.tau i) (z.H i) - Mmat_apply lam (z'.tau i) (z'.H i)))
+        + zeta • (blockTanh ((matMul (normalizedAdjacencyMatrix G) z.H) i)
+            - blockTanh ((matMul (normalizedAdjacencyMatrix G) z'.H) i)) := by
+    show (-(Gamma gamma0 gamma1 (z.tau i)) • z.V i - Mmat_apply lam (z.tau i) (z.H i)
+        + zeta • blockTanh ((matMul (normalizedAdjacencyMatrix G) z.H) i) + u t i)
+      - (-(Gamma gamma0 gamma1 (z'.tau i)) • z'.V i - Mmat_apply lam (z'.tau i) (z'.H i)
+        + zeta • blockTanh ((matMul (normalizedAdjacencyMatrix G) z'.H) i) + u t i)
+      = (-(Gamma gamma0 gamma1 (z.tau i) • z.V i - Gamma gamma0 gamma1 (z'.tau i) • z'.V i))
+        + (-(Mmat_apply lam (z.tau i) (z.H i) - Mmat_apply lam (z'.tau i) (z'.H i)))
+        + zeta • (blockTanh ((matMul (normalizedAdjacencyMatrix G) z.H) i)
+            - blockTanh ((matMul (normalizedAdjacencyMatrix G) z'.H) i))
+    simp only [neg_smul, smul_sub]
+    abel
+  rw [hrw]
+  have e1 : ‖-(Gamma gamma0 gamma1 (z.tau i) • z.V i - Gamma gamma0 gamma1 (z'.tau i) • z'.V i)‖
+      ≤ (gamma0 + gamma1 * Rtau) * ‖z.V i - z'.V i‖ + gamma1 * RV * ‖z.tau i - z'.tau i‖ := by
+    rw [norm_neg]
+    exact norm_Gamma_smul_sub_le gamma0 gamma1 (z.tau i) (z'.tau i) (z.V i) (z'.V i) Rtau RV
+      hgamma0 hgamma1 _htau hsigma hV
+  have e2 : ‖-(Mmat_apply lam (z.tau i) (z.H i) - Mmat_apply lam (z'.tau i) (z'.H i))‖
+      ≤ ‖z.H i - z'.H i‖ + L_M lam * RH * ‖z.tau i - z'.tau i‖ := by
+    rw [norm_neg]
+    exact norm_Mmat_apply_sub_le lam (z.tau i) (z'.tau i) (z.H i) (z'.H i) RH hlam hK
+  have e3 : ‖zeta • (blockTanh ((matMul (normalizedAdjacencyMatrix G) z.H) i)
+      - blockTanh ((matMul (normalizedAdjacencyMatrix G) z'.H) i))‖ ≤ |zeta| * ‖z.H - z'.H‖ := by
+    rw [norm_smul, Real.norm_eq_abs]
+    have h_sub : matMul (normalizedAdjacencyMatrix G) z.H i
+        - matMul (normalizedAdjacencyMatrix G) z'.H i
+        = (matMul (normalizedAdjacencyMatrix G) z.H - matMul (normalizedAdjacencyMatrix G) z'.H)
+          i := rfl
+    have h_matrix : ‖matMul (normalizedAdjacencyMatrix G) z.H i
+        - matMul (normalizedAdjacencyMatrix G) z'.H i‖ ≤ ‖z.H - z'.H‖ := by
+      rw [h_sub]
+      exact (norm_le_pi_norm _ i).trans (normalizedAdjacencyMatrix_lipschitz G z.H z'.H)
+    exact mul_le_mul_of_nonneg_left ((norm_blockTanh_sub_le _ _).trans h_matrix) (abs_nonneg _)
+  calc ‖-(Gamma gamma0 gamma1 (z.tau i) • z.V i - Gamma gamma0 gamma1 (z'.tau i) • z'.V i)
+      + (-(Mmat_apply lam (z.tau i) (z.H i) - Mmat_apply lam (z'.tau i) (z'.H i)))
+      + zeta • (blockTanh ((matMul (normalizedAdjacencyMatrix G) z.H) i)
+          - blockTanh ((matMul (normalizedAdjacencyMatrix G) z'.H) i))‖
+      ≤ ‖-(Gamma gamma0 gamma1 (z.tau i) • z.V i - Gamma gamma0 gamma1 (z'.tau i) • z'.V i)‖
+        + ‖-(Mmat_apply lam (z.tau i) (z.H i) - Mmat_apply lam (z'.tau i) (z'.H i))‖
+        + ‖zeta • (blockTanh ((matMul (normalizedAdjacencyMatrix G) z.H) i)
+            - blockTanh ((matMul (normalizedAdjacencyMatrix G) z'.H) i))‖ := norm_add₃_le
+    _ ≤ (gamma0 + gamma1 * Rtau) * ‖z.V i - z'.V i‖ + gamma1 * RV * ‖z.tau i - z'.tau i‖
+        + (‖z.H i - z'.H i‖ + L_M lam * RH * ‖z.tau i - z'.tau i‖)
+        + |zeta| * ‖z.H - z'.H‖ := add_le_add (add_le_add e1 e2) e3
+
 /-! ## Majoration sur les compacts (§annexe-existence-majoration-compacte)
 
 « Sur tout compact de l'espace des états, les variables `H`, `V`, `τ` et `P` sont bornées. Les

@@ -166,7 +166,7 @@ lemma Mmat_apply_sub (lam : ℝ) (tau H K : InternalVec d) :
   exact Finset.sum_congr rfl (fun j _ => by ring)
 
 /-- Annexe A : « En appliquant la formule de Sherman--Morrison, on obtient `M(τ) = Q(τ)⁻¹` ».
-On applique le lemme `sherman_morrison` de `IWS/Core/ShermanMorrison.lean` à
+On applique le lemme `sherman_morrison` de `IWS/Vendor/ShermanMorrison.lean` à
 `Q(τ) = I_d + u τᵀ` avec `u = c τ`, `c = λ/(1+‖τ‖²)` (voir `hB_eq` ci-dessous), exactement la
 mise en forme utilisée par PART_I.tex, §« Calcul de `M(τ)` ». Toute l'algèbre interne reste en
 forme "somme" (`∑ k, tau k ^ 2`, comme avant le passage à `InternalVec d`) ; le pont
