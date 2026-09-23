@@ -1,0 +1,881 @@
+\section{Purpose and scope of the appendix}
+\label{annexe-H-objet}
+
+This appendix establishes the reduction-to-surviving-content theorem,
+which constitutes the demonstrative core of the threshold mechanics of
+Book III. The central idea is the following: when the fast
+variables and the intermediate clocks have exactly died out before
+the probe, the earlier history can no longer act on the response except through
+the mnesic content that survives it.
+
+The result postulates neither the existence of a single threshold, nor the monotonicity
+of the response, nor that of the writing produced by the prefix. It asserts
+only a factorization of the response through the surviving state. The
+usual threshold equations, the translations of maps and the
+classification of the non-monotone patterns then appear as
+additional consequences, valid under explicit assumptions.
+
+Throughout the appendix, the observation pair $(\mathfrak B,\rho)$ is
+declared. The class $\mathfrak B$ may be minimal: no closure
+under continuation is used. The resolution $\rho$ is assumed
+compatible with the probe considered in the sense of Appendix~G.
+
+\begin{encadre}[title={Guiding result}]
+In the exact-extinction regime, the response to a probe $\mathcal P$
+depends on the past history only through the surviving content
+$\mathbf s_{\mathrm r}$. There therefore exists a map
+\[
+\Omega_{\mathcal P,\rho}
+\]
+such that
+\[
+\mathcal R_X^{\rho}(\mathcal P)
+=
+\Omega_{\mathcal P,\rho}(\mathbf s_{\mathrm r}).
+\]
+The function $\Omega_{\mathcal P,\rho}$ is the response map of the
+bare probe on the space of surviving contents.
+\end{encadre}
+
+\section{Starting state of the probe}
+\label{annexe-H-etat-sonde}
+
+\subsection{Decomposition of the hybrid state}
+\label{annexe-H-decomposition}
+
+We write the complete state in the form
+\[
+X=(y,p,\chi,\theta,\mathbf s),
+\]
+where:
+\begin{itemize}
+\item $y$ gathers the mechanical or geometric variables reset to
+  a canonical seed before the probe;
+\item $p$ denotes the pressure or the residual load;
+\item $\chi$ denotes the fast interface variable;
+\item $\theta$ denotes the intermediate clock or slow phase;
+\item $\mathbf s$ denotes the surviving mnesic content.
+\end{itemize}
+
+This writing is functional. It does not claim that these variables
+constitute the only possible parameterization of the state; it isolates the
+components whose status differs in the reduction. The three
+variables $(p,\chi,\theta)$ must be extinguished, whereas
+$\mathbf s$ is precisely the component allowed to survive.
+
+For a family aligned along a unit direction $\mathbf u_1$, we
+write
+\[
+\mathbf s=s\,\mathbf u_1,
+\qquad s\in I\subseteq\mathbb R.
+\]
+The reduction then becomes scalar.
+
+\subsection{Reseeding as an operation of the protocol}
+\label{annexe-H-regraine}
+
+Reseeding belongs to the experimental history. It is not a silent
+modification of the initial state.
+
+\begin{encadre}[title={A-H1 --- Reseeding belongs to the protocol}]
+Every reseeding used to compare two histories is a declared
+episode of the protocol. Its action on each component of the state is
+specified, and it is concatenated to the history before the probe.
+\end{encadre}
+
+We write $\mathcal G$ for the reseeding episode and assume that it imposes
+a canonical configuration $y_0$ on the mechanical variables:
+\begin{equation}
+\label{eq:annexe-H-regraine}
+\Phi_{\mathcal G}(y,p,\chi,\theta,\mathbf s)
+=
+(y_0,p,\chi,\theta,\mathbf s).
+\end{equation}
+The reseeding must therefore not erase the content one is seeking to
+probe. In the model considered, it resets the position and the
+velocity of the seed, but preserves the inherited internal variables.
+
+This convention is indispensable. Without it, two experiments
+bearing the same probe name could start from different mechanical
+configurations, and the surviving content would not be a sufficient
+summary of their starting state.
+
+\subsection{Exact-extinction regime}
+\label{annexe-H-extinction}
+
+We call \emph{exact-extinction regime} the set of states which,
+at the moment of the reseeding, satisfy
+\begin{equation}
+\label{eq:annexe-H-extinction}
+ p=0,
+ \qquad
+ \chi=0,
+ \qquad
+ \theta=0.
+\end{equation}
+We write it
+\[
+\Sigma_{\mathrm{ext}}
+=
+\left\{
+(y,p,\chi,\theta,\mathbf s)
+\;\middle|\;
+ p=\chi=\theta=0
+\right\}.
+\]
+After application of the reseeding, every state of this regime takes the form
+\begin{equation}
+\label{eq:annexe-H-etat-reduit}
+X_{\mathrm r}(\mathbf s)
+=
+(y_0,0,0,0,\mathbf s).
+\end{equation}
+Two different histories that end at the same $\mathbf s$ therefore give
+the same reduced state at the start of the probe. The behavioral
+conclusion further requires that every omitted internal variable be
+inert under the probe, in accordance with (E3) below.
+
+The word \emph{exact} is essential. The approximate numerical vanishing of the
+residuals leads to a stability problem, treated only in the form
+of a conditional proposition at the end of the appendix.
+
+\section{Reduction assumptions}
+\label{annexe-H-hypotheses}
+
+The theorem uses few assumptions, but their roles must be separated.
+
+\paragraph{O1 --- Determinism of the execution.}
+For every admissible probe $\mathcal P$ and every starting state $X$, there
+exists a unique execution
+\[
+\operatorname{Exec}_{\mathcal P}(X).
+\]
+The readout $\omega_\rho$ applied to this execution is therefore also
+unambiguous.
+
+\paragraph{(E1) --- Canonical reseeding.}
+The reseeding imposes the same mechanical state $y_0$ on all the systems
+compared and preserves the internal variables $(p,\chi,\theta,\mathbf s)$,
+as in \eqref{eq:annexe-H-regraine}.
+
+\paragraph{(E2) --- Extinction of the non-surviving variables.}
+At the start of the probe, the variables $(p,\chi,\theta)$ are zero.
+
+\paragraph{(E3) --- Behavioral sufficiency of the summary.}
+The summary $(y,p,\chi,\theta,\mathbf s)$ is sufficient to determine
+the future evolution under the declared probe: every internal variable not
+included in this summary is either fixed by the protocol or
+behaviorally inert on the class considered.
+
+Assumption (E3) is the Markov form of the reduction. It is to
+be verified model by model: it does not require that two histories
+equalized in $\mathbf s$ literally possess all the same
+internal variables, but that the omitted variables be
+behaviorally inert under the declared probe. In the canonical
+model, the only additional variable, $ssc$, may differ between
+two histories; under the law $\mathcal G_{\mathrm{lin}}$, however, it
+appears in no active equation and is therefore inert,
+as established in the proof of Proposition~\ref{prop:I-etat-lent-aligne}. Under a
+law that reads $ssc$, (E3) would require its inclusion in the summary.
+
+\begin{encadre}[title={What the theorem does not assume}]
+None of the following properties is required:
+\begin{itemize}
+\item monotonicity of $\Omega_{\mathcal P,\rho}$;
+\item existence or uniqueness of a switching;
+\item monotonicity of the writing of the prefix;
+\item linearity of the memory law;
+\item closure of the class of histories under continuation.
+\end{itemize}
+These properties intervene only in certain corollaries.
+\end{encadre}
+
+\section{Reduction to surviving content}
+\label{annexe-H-theoreme}
+
+\resultstep{thm:H-contenu-survivant}
+\begin{encadre}[title={Theorem \theproposition{} --- Reduction to surviving content}]
+Let $\mathcal P$ be an admissible probe and $\rho$ an observation
+resolution. Under O1 and (E1)--(E3), for every system whose state at the moment
+of the reseeding belongs to $\Sigma_{\mathrm{ext}}$, there exists a
+function
+\[
+\Omega_{\mathcal P,\rho}:\mathcal S\longrightarrow\mathcal Y_\rho
+\]
+such that
+\begin{equation}
+\label{eq:annexe-H-theoreme-reduction}
+\boxed{
+\mathcal R_X^{\rho}(\mathcal P)
+=
+\Omega_{\mathcal P,\rho}(\mathbf s_{\mathrm r}),
+}
+\end{equation}
+where $\mathbf s_{\mathrm r}$ is the content surviving the reseeding.
+For an aligned family $\mathbf s=s\mathbf u_1$, the function
+$\Omega_{\mathcal P,\rho}$ reduces to a function of one real
+variable.
+\end{encadre}
+
+\paragraph{Proof.}
+Let $X$ be a system issuing from an arbitrary history and suppose that its
+state at the moment of the reseeding belongs to
+$\Sigma_{\mathrm{ext}}$. By (E2), we have
+\[
+p=\chi=\theta=0.
+\]
+By (E1), the reseeding replaces the mechanical configuration by $y_0$ and
+preserves the surviving content. The complete state at the start of the probe is
+therefore
+\[
+X_{\mathrm r}(\mathbf s_{\mathrm r})
+=
+(y_0,0,0,0,\mathbf s_{\mathrm r}).
+\]
+By (E3), no additional information about the history is required
+in order to determine the future dynamics. By O1, the execution
+\[
+\operatorname{Exec}_{\mathcal P}
+\bigl(X_{\mathrm r}(\mathbf s_{\mathrm r})\bigr)
+\]
+is an unambiguous function of $\mathbf s_{\mathrm r}$. Composing this
+map with the readout $\omega_\rho$, we define
+\begin{equation}
+\label{eq:annexe-H-definition-omega}
+\Omega_{\mathcal P,\rho}(\mathbf s)
+:=
+\omega_\rho\!\left(
+\operatorname{Exec}_{\mathcal P}
+(y_0,0,0,0,\mathbf s)
+\right).
+\end{equation}
+It follows immediately that
+\[
+\mathcal R_X^{\rho}(\mathcal P)
+=
+\Omega_{\mathcal P,\rho}(\mathbf s_{\mathrm r}).
+\]
+In an aligned family, $\mathbf s=s\mathbf u_1$ and the restriction of
+$\Omega_{\mathcal P,\rho}$ to this line is a function of the scalar
+$s$. \hfill$\square$
+
+\subsection{Nature of the function \texorpdfstring{$\Omega$}{Omega}}
+\label{annexe-H-nature-Omega}
+
+The function $\Omega_{\mathcal P,\rho}$ is not a quantity added to the
+model. It is the response map of the bare probe, obtained by
+injecting a content directly into a canonical extinguished system and then
+applying the probe:
+\[
+\mathbf s
+\longmapsto
+(y_0,0,0,0,\mathbf s)
+\longmapsto
+\operatorname{Exec}_{\mathcal P}
+\longmapsto
+\mathcal Y_\rho.
+\]
+It may be computed analytically, measured numerically or estimated
+experimentally. The theorem asserts that this bare map then suffices
+to predict every prefixed experiment that reaches the extinction regime.
+
+For a binary appropriation readout, one may write
+\[
+\Omega_{\mathcal P,\rho}(\mathbf s)
+=
+\mathbf 1_{A_{\mathcal P,\rho}}(\mathbf s),
+\]
+where
+\[
+A_{\mathcal P,\rho}
+=
+\left\{
+\mathbf s\in\mathcal S
+\;\middle|\;
+\Omega_{\mathcal P,\rho}(\mathbf s)=1
+\right\}
+\]
+is the appropriation set of the probe on the extinguished section. Its
+boundary
+\[
+\partial A_{\mathcal P,\rho}
+\]
+may possess several components. Theorem~\ref{thm:H-contenu-survivant} assumes it neither
+connected nor reduced to a point.
+
+\section{Extinguished prefixes and total writing map}
+\label{annexe-H-prefixes}
+
+\subsection{Writing produced by a prefix}
+\label{annexe-H-ecriture}
+
+Throughout this section, unless the decomposition is made explicit, $\mathcal A$
+denotes the complete prefix protocol: active episodes, extinction
+delay and declared reseeding. When these three pieces must
+be distinguished, we write $\mathcal A_{\mathrm{act}}\cdot\mathcal D\cdot\mathcal G$.
+
+Consider a family of aligned initial states
+\[
+X_0(s_0)=(y_{\mathrm{init}},p_{\mathrm{init}},
+\chi_{\mathrm{init}},\theta_{\mathrm{init}},s_0\mathbf u_1)
+\]
+and a prefix $\mathcal A$ followed by an extinction delay and a
+reseeding. When the protocol reaches $\Sigma_{\mathrm{ext}}$, it
+induces a map
+\[
+S_{\mathcal A}:I\longrightarrow\mathbb R,
+\]
+called the \emph{total writing map}, such that
+\begin{equation}
+\label{eq:annexe-H-carte-ecriture}
+\mathbf s_{\mathrm r}
+=
+S_{\mathcal A}(s_0)\,\mathbf u_1.
+\end{equation}
+
+When one wishes to isolate the contribution of the prefix, one writes
+\begin{equation}
+\label{eq:annexe-H-delta}
+S_{\mathcal A}(s_0)
+=
+s_0+\delta_{\mathcal A}(s_0).
+\end{equation}
+The quantity $\delta_{\mathcal A}$ is the net writing relative to the
+initial content. The relevant dynamical object nevertheless remains the total
+map $S_{\mathcal A}$. In particular, a monotonicity property of
+$\delta_{\mathcal A}$ must not be confused with a monotonicity property
+of $S_{\mathcal A}$.
+
+This distinction avoids a frequent error: the passage from an initial
+pattern to a final pattern depends on
+\[
+\Omega_{\mathcal P,\rho}\circ S_{\mathcal A},
+\]
+and not on $\delta_{\mathcal A}$ taken in isolation.
+
+\subsection{Composition formula}
+\label{annexe-H-formule-composition}
+
+Theorem~\ref{thm:H-contenu-survivant} immediately gives the following formula.
+
+\resultstep{cor:H-prediction-prefixe}
+\begin{encadre}[title={Corollary \theproposition{} --- Prediction of a probe after an extinguished prefix}]
+Under the assumptions of Theorem~\ref{thm:H-contenu-survivant}, for a readout compatible with the
+declared segmentation in the sense of Appendix~G, if the complete prefix
+$\mathcal A$ leads to the content
+$S_{\mathcal A}(s_0)\mathbf u_1$, then
+\begin{equation}
+\label{eq:annexe-H-composition}
+\boxed{
+\mathcal R_{X_0(s_0)}^{\rho}
+(\mathcal A\cdot\mathcal P)
+=
+\Omega_{\mathcal P,\rho}
+\bigl(S_{\mathcal A}(s_0)\bigr).
+}
+\end{equation}
+When $S_{\mathcal A}(s_0)=s_0+\delta_{\mathcal A}(s_0)$,
+\[
+\mathcal R_{X_0(s_0)}^{\rho}
+(\mathcal A\cdot\mathcal P)
+=
+\Omega_{\mathcal P,\rho}
+\bigl(s_0+\delta_{\mathcal A}(s_0)\bigr).
+\]
+\end{encadre}
+
+\paragraph{Proof.}
+After the prefix, the delay and the reseeding, the complete state is
+\[
+(y_0,0,0,0,S_{\mathcal A}(s_0)\mathbf u_1).
+\]
+Applying Theorem~\ref{thm:H-contenu-survivant} to this state gives directly
+\eqref{eq:annexe-H-composition}. \hfill$\square$
+
+This formula is predictive: once the bare map
+$\Omega_{\mathcal P,\rho}$ and the writing map
+$S_{\mathcal A}$ have been measured separately, no new simulation of the prefixed system is
+necessary in order to determine its response.
+
+\section{Single-switching case and threshold equation}
+\label{annexe-H-seuil}
+
+\subsection{Local assumption of single switching}
+\label{annexe-H-commutation-unique}
+
+Suppose the readout binary and consider an interval $J$ of
+contents traversed by $S_{\mathcal A}$. We say that the probe possesses a
+single switching on $J$ if there exists $s^{\star}\in J$ such that, up to
+orientation,
+\begin{equation}
+\label{eq:annexe-H-omega-seuil}
+\Omega_{\mathcal P,\rho}(s)
+=
+\mathbf 1_{[s^{\star},+\infty)}(s)
+\qquad
+\text{for }s\in J.
+\end{equation}
+This assumption is local: the same probe may have other
+switchings outside $J$.
+
+\resultstep{cor:H-equation-seuil}
+\begin{encadre}[title={Corollary \theproposition{} --- Threshold equation}]
+Under the single-switching assumption
+\eqref{eq:annexe-H-omega-seuil}, the switch points $b$ of the prefixed
+family are the solutions of
+\begin{equation}
+\label{eq:annexe-H-seuil-general}
+\boxed{
+S_{\mathcal A}(b)=s^{\star},
+\qquad
+b+\delta_{\mathcal A}(b)=s^{\star}.
+}
+\end{equation}
+If, moreover, the writing is constant over the family,
+$\delta_{\mathcal A}(s_0)=\delta$, then $\delta$ is an invariant of the
+complete prefix and the equation takes its historical form
+\begin{equation}
+\label{eq:annexe-H-seuil-translation}
+\boxed{
+b+\delta=s^{\star}.
+}
+\end{equation}
+\end{encadre}
+
+\paragraph{Proof.}
+By Corollary~\ref{cor:H-prediction-prefixe}, the prefixed response equals
+$\Omega_{\mathcal P,\rho}(S_{\mathcal A}(s_0))$. In the range where
+\eqref{eq:annexe-H-omega-seuil} is valid, the value of the response
+changes exactly when the argument of $\Omega$ crosses
+$s^{\star}$. The switch points are therefore the preimages of
+$s^{\star}$ under $S_{\mathcal A}$. The constant case gives
+\eqref{eq:annexe-H-seuil-translation}. \hfill$\square$
+
+The equation $b+\delta=s^{\star}$ is therefore not the fundamental result.
+It is the particular form of
+\[
+\Omega\circ S
+\]
+when the boundary of the probe is a single point over the range studied and
+the writing of the prefix is a translation.
+
+\subsection{Number of thresholds of the prefixed family}
+\label{annexe-H-nombre-seuils}
+
+Even if $\Omega$ possesses a single switching, the equation
+$S_{\mathcal A}(s_0)=s^{\star}$ may have several solutions when
+$S_{\mathcal A}$ is not injective. Conversely, even if
+$S_{\mathcal A}$ is strictly monotone, several components of the
+boundary of $A_{\mathcal P,\rho}$ may generate several
+switchings of the prefixed family.
+
+Thus, uniqueness of the final threshold requires at least two distinct checks:
+\begin{itemize}
+\item the structure of the boundary of the bare probe over the range reached;
+\item the geometry of the total writing map of the prefix.
+\end{itemize}
+
+\section{Proposition~\ref{prop:t3-compression-sous-critique} as a case of compression}
+\label{annexe-H-compression-sous-critique}
+
+Proposition~\ref{prop:t3-compression-sous-critique} concerns subcritical histories separated by
+delays long enough to bring the non-mnesic variables back to their
+base value. In this class, the dynamics of the content is linear and the
+residuals of the episodes superpose with their recency weights.
+
+Let there be a history
+\[
+\mathcal H
+=
+E_1\cdot D_1\cdot E_2\cdots D_{n-1}\cdot E_n
+\]
+that does not change basin, whose reseeding brings the systems
+compared back to the same autonomous state, and for which, before the probe,
+\[
+p=\chi=\theta=0.
+\]
+Suppose in addition that the evolution law of $\mathbf s$ is linear
+on this class and that the current episode acts on the source of the
+content only through its own parameters. There then exist
+elementary residuals $\mathbf r_i$ and recency weights $w_i$ such
+that
+\begin{equation}
+\label{eq:annexe-H-superposition}
+\mathbf s_{\mathrm r}(\mathcal H)
+=
+\sum_{i=1}^{n}w_i\mathbf r_i.
+\end{equation}
+
+\resultstep{cor:H-compression-sous-critique}
+\begin{encadre}[title={Corollary \theproposition{} --- Subcritical compression, Proposition~\ref{prop:t3-compression-sous-critique}}]
+In the preceding class, two histories $\mathcal H$ and
+$\mathcal H'$ that produce the same surviving content satisfy, for
+every admissible probe $\mathcal P$ placed after extinction and reseeding,
+\begin{equation}
+\label{eq:annexe-H-compression-equivalence}
+\mathbf s_{\mathrm r}(\mathcal H)
+=
+\mathbf s_{\mathrm r}(\mathcal H')
+\quad\Longrightarrow\quad
+\mathcal R^{\rho}_{X_0}
+(\mathcal H\cdot\mathcal P)
+=
+\mathcal R^{\rho}_{X_0}
+(\mathcal H'\cdot\mathcal P).
+\end{equation}
+In particular, injecting the content
+$\mathbf s_{\mathrm r}(\mathcal H)$ into a canonical extinguished system
+reproduces the response of the complete history.
+\end{encadre}
+
+\paragraph{Proof.}
+The assumptions of subcriticality and separation ensure that the
+two histories reach the extinction regime. By assumption, the
+reseeding brings them back to the same autonomous state and their surviving contents are
+equal. Their complete states at the start of the probe therefore coincide.
+Theorem~\ref{thm:H-contenu-survivant} gives the equality of the responses. Formula
+\eqref{eq:annexe-H-superposition} moreover provides an explicit computation of the
+summary, but it is not necessary for the implication
+\eqref{eq:annexe-H-compression-equivalence}. \hfill$\square$
+
+This corollary makes precise the scope of \ref{prop:t3-compression-sous-critique}. Linearity explains how
+to compute the surviving content; the behavioral sufficiency of that
+content comes from Theorem~\ref{thm:H-contenu-survivant}. As soon as an episode changes basin, the
+delays leave a phase or a pressure alive, or another
+internal variable is active, the reduction to $\mathbf s$ alone is no longer
+guaranteed.
+
+\section{General structure of the patterns}
+\label{annexe-H-motifs}
+
+\subsection{Decomposition of the sources of non-monotonicity}
+\label{annexe-H-nonmonotonie}
+
+In the scalar family, the prefixed response is exactly
+\[
+f(s_0)
+=
+\Omega_{\mathcal P,\rho}
+\bigl(S_{\mathcal A}(s_0)\bigr).
+\]
+Every alternation of the response is therefore produced by the intersection of
+the curve $S_{\mathcal A}(I)$ with the boundary of the set
+$A_{\mathcal P,\rho}$.
+
+For a binary readout, two mechanisms suffice to generate complex
+patterns:
+\begin{enumerate}
+\item the boundary of the bare probe possesses several components over the
+  range reached;
+\item the total writing map returns several times to the same
+  boundary component, for example because it is not
+  monotone.
+\end{enumerate}
+
+This dichotomy must be understood at the level of the composition
+$\Omega\circ S$. It does not allow a pattern to be attributed to the
+function $\delta$ alone. An increasing net writing $\delta$ may produce
+an increasing total map $S=s_0+\delta(s_0)$, and the response may
+nevertheless be anti-monotone if $\Omega$ possesses a rest island or an
+appropriation island. Conversely, a monotone bare probe may give
+several switches if $S$ crosses its threshold several times.
+
+\resultstep{cor:H-localisation-bascules}
+\begin{encadre}[title={Corollary \theproposition{} --- Exhaustive localization of the switches}]
+Under the assumptions of Theorem~\ref{thm:H-contenu-survivant}, the set of switch points
+of the prefixed family is contained in
+\begin{equation}
+\label{eq:annexe-H-preimage-frontiere}
+S_{\mathcal A}^{-1}
+\bigl(\partial A_{\mathcal P,\rho}\bigr).
+\end{equation}
+If $\Omega_{\mathcal P,\rho}$ is locally constant on each
+component of
+$\mathcal S\setminus\partial A_{\mathcal P,\rho}$ and if
+$S_{\mathcal A}$ is continuous, effective changes of response can
+occur only at these preimages.
+\end{encadre}
+
+\paragraph{Proof.}
+If $S_{\mathcal A}(s_0)$ belongs to the interior of a component on
+which $\Omega$ is constant, the continuity of $S_{\mathcal A}$
+guarantees that, in a sufficiently small neighborhood of $s_0$, its image remains
+in that component; the response does not change. Every switch must
+therefore correspond to a point whose image meets the boundary.
+\hfill$\square$
+
+The inclusion may be strict: a tangency to the boundary may fail to
+change the binary value, and certain boundary components may
+be inaccessible to the writing map.
+
+\subsection{Islands of the bare probe}
+\label{annexe-H-iles}
+
+An \emph{appropriation island} is a bounded component of
+$A_{\mathcal P,\rho}$ on the axis or section studied. A \emph{rest
+island} is a bounded component of its complement. These objects
+already belong to the geometry of the bare probe. They are therefore not,
+in general, artifacts produced by the composition with a preconditioning.
+
+The role of the prefix is to determine the path followed in the space of
+contents. A monotone writing map may cross successively
+an entry into and an exit from an island and produce an apparently
+anti-monotone pattern, without any inversion of the writing.
+
+\section{Approximate extinction}
+\label{annexe-H-extinction-approchee}
+
+Theorem~\ref{thm:H-contenu-survivant} is exact on $\Sigma_{\mathrm{ext}}$. In practice, the
+variables $(p,\chi,\theta)$ may only be small. We write
+\[
+z=(p,\chi,\theta,\mathbf s),
+\qquad
+z_0=(0,0,0,\mathbf s),
+\]
+and assume
+\[
+\|(p,\chi,\theta)\|\leq\varepsilon.
+\]
+
+The proximity of the initial states does not on its own imply the equality
+of the binary readouts: near a switching boundary, an
+arbitrarily small perturbation can change the outcome. A correct formulation
+must therefore exclude a neighborhood of the boundary and control the
+continuity of the execution and of the readout before thresholding.
+
+\resultstep{prop:H-extinction-approchee}
+\begin{encadre}[title={Proposition \theproposition{} --- Approximate extinction, conditional statement}]
+Suppose that, on a compact set $K$ of contents, the map associating
+with the initial state a real pre-binary observable is continuous, and that
+the switching boundary is crossed transversally away from the
+points where the schedule changes. Then there exists a function
+$\eta(\varepsilon)\to0$ such that, if
+\[
+\|(p,\chi,\theta)\|\leq\varepsilon,
+\]
+the response of the system coincides with
+$\Omega_{\mathcal P,\rho}(\mathbf s)$ for every content situated at a
+distance greater than $\eta(\varepsilon)$ from the relevant boundary.
+No uniform bound is claimed in the neighborhood of the changes of
+schedule of the probe.
+\end{encadre}
+
+This proposition fixes the expected form of the result, but its quantitative
+proof depends on stability bounds proper to the model and remains
+attached to QO-74. It must not be used as an acquired theorem
+in the body of the manuscript.
+
+\section{Associated numerical checks}
+\label{annexe-H-verifications}
+
+The computations of Book III do not constitute the proof of Theorem~\ref{thm:H-contenu-survivant},
+but they verify its consequences on the reference model.
+
+\subsection{Direct measurement of the bare probe}
+\label{annexe-H-verification-omega}
+
+For the probe of duration $T_2=80$ and the binary basin resolution, the
+direct scan of the canonical family
+\[
+(y_0,0,0,0,s\mathbf u_1)
+\]
+recovers a switching at
+\[
+s_{80}^{\star}\simeq0.01627
+\]
+over the range studied. This value is obtained without any prefix. It
+coincides with the one that had first been inferred from several
+preconditioned histories, which provides an independent check of the
+reduction.
+
+\subsection{Prediction by composition}
+\label{annexe-H-verification-prediction}
+
+For two extinguished prefixes, the writing map
+$S_{\mathcal A}(s_0)$ was measured point by point, then injected into
+the bare map $\Omega_{80,\rho}$. The prediction
+\[
+s_0
+\longmapsto
+\Omega_{80,\rho}
+\bigl(S_{\mathcal A}(s_0)\bigr)
+\]
+coincides cell by cell with the map obtained by simulating
+the complete history. This check distinguishes the reduction from a
+mere a posteriori reformulation: the two constituents are measured
+separately and then recomposed.
+
+\subsection{Multiple switchings}
+\label{annexe-H-verification-iles}
+
+Varying the probe duration shows that the bare map may itself
+possess several components. In the reference computations, one probe
+presents an appropriation island and another an internal rest island.
+The non-monotone response observed after a prefix is then explained by the
+crossing of that island by an increasing total writing map. The
+pointwise predicate
+\[
+\Omega_{\mathcal P,\rho}
+\bigl(S_{\mathcal A}(s_0)\bigr)
+\]
+reproduces all the cells of the control, whereas a single-threshold
+predicate fails on some of them.
+
+The numerical values and reproducibility scripts belong to
+the appendix devoted to the methods. Here, their function is only to
+show that the two abstract mechanisms of the preceding section are
+effectively realized by the model.
+
+\section{Limits of scope}
+\label{annexe-H-limites}
+
+Theorem~\ref{thm:H-contenu-survivant} does not apply as soon as the state at the start of the probe
+is no longer determined by the surviving content alone. The following cases
+in particular fall outside its direct domain.
+
+\paragraph{Short delays.}
+A phase $\theta$, a pressure $p$ or an interface load $\chi$
+may remain active. The relevant summary then becomes at least
+$(p,\chi,\theta,\mathbf s)$.
+
+\paragraph{Conditional histories.}
+An episode may change basin. The mechanical reseeding does not
+necessarily bring the systems back to the same autonomous state, and the basin reached
+must be included in the summary.
+
+\paragraph{Plasticity of the law.}
+If the history modifies a law of action or an additional plastic
+variable $\gamma$, assumption (E3) is false for the reduced state
+used here. The reduction may be restored in an augmented state, but
+it no longer bears on $\mathbf s$ alone.
+
+\paragraph{Integral-history readouts.}
+A readout that counts events produced during the prefix does not
+reduce to the response of the bare probe. The result bears on the readout
+of the probe after reseeding, or on a terminal readout compatible with
+the declared segmentation, in accordance with Appendix~G.
+
+\paragraph{Extinction only numerical.}
+A small residual norm does not guarantee the same outcome in the neighborhood
+of a boundary. Proposition~\ref{prop:H-extinction-approchee} requires additional
+stability assumptions.
+
+\section{Logical dependencies and uses}
+\label{annexe-H-dependances}
+
+The role of the results may be summarized as follows:
+\[
+\begin{array}{c}
+\text{canonical reseeding}
++
+\text{exact extinction}
++
+\text{state closure}
++
+\text{determinism}
+\\[2mm]
+\Downarrow
+\\[2mm]
+\mathcal R(\mathcal P)=\Omega_{\mathcal P,\rho}(\mathbf s_{\mathrm r})
+\qquad\text{(Theorem~\ref{thm:H-contenu-survivant})}
+\\[2mm]
+\Downarrow
+\\[2mm]
+\mathcal R(\mathcal A\cdot\mathcal P)
+=
+\Omega_{\mathcal P,\rho}\circ S_{\mathcal A}
+\\[2mm]
+\Downarrow
+\\[2mm]
+\begin{cases}
+S_{\mathcal A}(b)=s^{\star},
+&\text{if the probe has a single switching},\\
+\text{compression by }\mathbf s,
+&\text{for separated subcritical histories},\\
+S_{\mathcal A}^{-1}(\partial A_{\mathcal P,\rho}),
+&\text{to localize the general switches}.
+\end{cases}
+\end{array}
+\]
+
+Theorem~\ref{thm:H-contenu-survivant} is therefore more general than the threshold equation and more
+fundamental than the linear superposition of the memory. It separates three
+questions that initially tended to be confused:
+\begin{enumerate}
+\item which state survives the prefix;
+\item how the prefix writes that state;
+\item how the probe responds to that state.
+\end{enumerate}
+The first belongs to the extinction regime, the second to the map
+$S_{\mathcal A}$, the third to
+$\Omega_{\mathcal P,\rho}$.
+
+\section{Table of notation}
+\label{annexe-H-notations}
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.25\textwidth}
+                  >{\raggedright\arraybackslash}p{0.67\textwidth}}
+\toprule
+Notation & Meaning \\
+\midrule
+\endfirsthead
+\toprule
+Notation & Meaning \\
+\midrule
+\endhead
+$X=(y,p,\chi,\theta,\mathbf s)$
+& complete state used in the reduction \\
+$y_0$
+& canonical mechanical configuration imposed by the reseeding \\
+$\mathcal G$
+& reseeding episode, belonging to the protocol \\
+$\Sigma_{\mathrm{ext}}$
+& exact-extinction regime $p=\chi=\theta=0$ \\
+$\mathbf s_{\mathrm r}$
+& content surviving at the start of the probe \\
+$\mathcal P$
+& probe applied after extinction and reseeding \\
+$\Omega_{\mathcal P,\rho}$
+& response map of the bare probe at the resolution $\rho$ \\
+$A_{\mathcal P,\rho}$
+& set of contents giving appropriation for the bare probe \\
+$\partial A_{\mathcal P,\rho}$
+& switching boundary on the space of contents \\
+$\mathcal A$
+& history prefix studied before the probe \\
+$S_{\mathcal A}$
+& total writing map produced by the prefix \\
+$\delta_{\mathcal A}$
+& net writing defined by $S_{\mathcal A}(s_0)=s_0+\delta_{\mathcal A}(s_0)$ \\
+$s^{\star}$
+& switching of the bare probe over a range where it is unique \\
+$\eta(\varepsilon)$
+& expected exclusion width around the boundary under approximate extinction \\
+\bottomrule
+\end{longtable}
+
+\section{Conclusion}
+\label{annexe-H-conclusion}
+
+The reduction to surviving content rests on an equality of states, not
+on a phenomenological approximation. Once the non-surviving
+variables have been extinguished and the mechanical configuration reseeded, two
+histories that leave the same content give the same complete state at the
+start of the probe; determinism then imposes the same response.
+
+The general mechanics reduces to the composition
+\[
+\boxed{
+\text{prefixed response}
+=
+\text{bare-probe map}
+\circ
+\text{total writing map of the prefix}.
+}
+\]
+Single thresholds, translations, islands and anti-monotone
+patterns are different geometries of this same composition.
+The result thus prepares the next step: replacing the extinguished
+section, parameterized by $\mathbf s$, by the complete slow state
+$(p,\chi,\theta,\mathbf s)$ and studying the appropriation boundary that
+unfolds there.

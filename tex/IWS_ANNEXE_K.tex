@@ -1,0 +1,486 @@
+\section{Purpose and scope of the appendix}
+\label{annexe-K-objet}
+
+This appendix formalizes the presentation equivalence for plasticity.
+It answers a difficulty of principle: an apparent modification of
+the law of action can always, within a declared causal and Markov
+class, be represented as the evolution of an additional state
+variable read by a fixed law. Observation of the executions can
+then detect that a state summary is incomplete, but it cannot
+settle the ontological location of the missing variable.
+
+The result is relative to a class of histories $\mathfrak B$, to a
+resolution $\rho$ and to a realizable domain. It does not say that every
+memory is finite-dimensional, nor that every history dependence is
+Markovianizable. Its exact boundary is the causal and Markov
+realizability of the plasticity considered.
+
+\begin{encadre}[title={Guiding result}]
+Consider a plastic-law presentation in which an internal variable $\gamma$ modifies the law of action. If $\gamma$ possesses a causal, Markov and realizable dynamics, then this presentation is equivalent, for every observation founded on the executions, to a
+presentation where $\gamma$ is promoted to a state coordinate and the law of action is frozen. The two presentations generate the same executions; they are therefore response-equivalent for \((\mathfrak B,\rho)\).
+\end{encadre}
+
+\section{Two presentations of one and the same mechanism}
+\label{annexe-K-deux-presentations}
+
+\subsection{Plastic-law presentation}
+
+We consider a base state $x\in X$ and an internal variable
+$\gamma\in\Gamma$. In the so-called \emph{plastic} presentation, the law
+of action depends on $\gamma$:
+\[
+\dot x=F_{\gamma}(x,u),
+\qquad
+x^+=J_{\gamma,e}(x),
+\]
+where $u$ is the causal input and $e$ the event type. The typing of the
+events --- loaded or empty in the canonical instance --- is
+itself a declared function of the state and of the input, identical in
+the two presentations. The variable $\gamma$ evolves according to
+\[
+\dot\gamma=G(\gamma,x,u),
+\qquad
+\gamma^+=K_e(\gamma,x).
+\]
+The expression ``the law changes'' designates here the convention by which
+$\gamma$ is placed on the side of the law rather than in the declared state.
+
+\subsection{Frozen-law presentation}
+
+We define the augmented state
+\[
+\widetilde x=(x,\gamma)\in \widetilde X:=X\times\Gamma.
+\]
+The frozen law on $\widetilde X$ is
+\[
+\widetilde F((x,\gamma),u)
+=
+\bigl(F_{\gamma}(x,u),G(\gamma,x,u)\bigr),
+\]
+and, for each event $e$,
+\[
+\widetilde J_e(x,\gamma)
+=
+\bigl(J_{\gamma,e}(x),K_e(\gamma,x)\bigr).
+\]
+The symbol of the law no longer varies: all the variation is carried by
+the state coordinate $\gamma$.
+
+\begin{encadre}[title={Presentation convention}]
+The terms \emph{plastic law} and \emph{frozen law with augmented state} do not
+designate two different dynamics. They designate two partitions
+of the same mechanism between ``state'' and ``law''. The equivalence below
+bears precisely on this renaming.
+\end{encadre}
+
+\section{Assumptions of the equivalence}
+\label{annexe-K-hypotheses}
+
+Let $D\subseteq X\times\Gamma$ be the realizable domain of the initial
+conditions and protocol parameters. We assume:
+
+\begin{description}
+\item[(P1) Causality.] The flows, events and updates of $\gamma$
+depend only on the current state, on the past and present input and
+on the parameters declared before the execution.
+
+\item[(P2) Markov closure.] The pair $(x,\gamma)$ determines
+the future evolution under every admissible protocol. No additional
+history information is required.
+
+\item[(P3) Realizability.] The states and transitions considered are
+reachable in the declared domain; the two presentations use
+the same initial set and the same protocols.
+
+\item[(P4) Determinism or common coupling.] For a given initial condition
+and history, the two presentations define one and the same
+deterministic execution. In a stochastic extension, they must
+be coupled by the same realization of the noise.
+
+\item[(P5) Observation through the executions.] The readout
+$\omega_\rho$ and the response $\mathcal R^{\mathfrak B,\rho}$ depend on
+the execution produced, not on the label ``state'' or ``law'' attached to
+its coordinates.
+
+\item[(P6) Local finiteness of the events.] Every admissible execution
+contains only a finite number of events on each compact time
+interval; Zeno-type accumulations are excluded from the domain of the
+theorem.
+\end{description}
+
+(P5) is the observation axiom already used in Appendices G and H.
+The new assumptions are mainly (P1)--(P3). They isolate the exact
+limit of the result.
+
+\section{Trajectory correspondence}
+\label{annexe-K-correspondance}
+
+For an admissible history $\mathcal H\in\mathfrak B$, write
+\[
+\operatorname{Exec}_{\mathrm{pl}}(x_0,\gamma_0;\mathcal H)
+\]
+for the execution of the plastic presentation and
+\[
+\operatorname{Exec}_{\mathrm{fig}}((x_0,\gamma_0);\mathcal H)
+\]
+for that of the frozen-law presentation.
+
+\resultstep{lem:K-identite-executions}
+\begin{encadre}[title={Lemma \theproposition{} --- Identity of the executions}]
+Under (P1)--(P4) and (P6), for every realizable initial condition and every
+admissible history,
+\[
+\operatorname{Exec}_{\mathrm{pl}}(x_0,\gamma_0;\mathcal H)
+=
+\operatorname{Exec}_{\mathrm{fig}}((x_0,\gamma_0);\mathcal H),
+\]
+after the canonical identification of the internal variable $\gamma$ with the
+additional coordinate of the augmented state.
+\end{encadre}
+
+\paragraph{Proof.}
+Between two events, the two presentations satisfy by construction
+the same coupled system
+\[
+(\dot x,\dot\gamma)
+=
+\bigl(F_{\gamma}(x,u),G(\gamma,x,u)\bigr)
+\]
+with the same initial condition and the same input. Local uniqueness gives
+the same portion of trajectory up to the next event. Since the event
+predicate is evaluated on the same variables, the next event
+occurs at the same instant and carries the same type. The two updates
+are then identical:
+\[
+(x^+,\gamma^+)
+=
+\bigl(J_{\gamma,e}(x),K_e(\gamma,x)\bigr).
+\]
+By (P6), an induction on the events encountered on any compact
+interval gives the identity of the execution on that interval, and then on
+the entire execution by exhaustion of time. \hfill$\square$
+
+\section{Presentation equivalence theorem}
+\label{annexe-K-theoreme}
+
+\resultstep{thm:K-equivalence-plasticite}
+\begin{encadre}[title={Theorem \theproposition{} --- Presentation equivalence for plasticity}]
+Under (P1)--(P6), the plastic presentation
+\[
+(\Psi,\mathcal G_{\mathrm{pl}})
+\]
+and the augmented-state, frozen-law presentation
+\[
+(\Psi\oplus\gamma,\mathcal G_{\mathrm{fig}})
+\]
+are $\mathcal R$-equivalent for every class of histories
+$\mathfrak B$ and every resolution $\rho$ compatible with the declared
+domain:
+\[
+(\Psi,\mathcal G_{\mathrm{pl}})
+\sim_{\mathfrak B,\rho}
+(\Psi\oplus\gamma,\mathcal G_{\mathrm{fig}}).
+\]
+More precisely, for every $\mathcal H\in\mathfrak B$,
+\[
+\mathcal R_{\mathrm{pl}}^{\rho}(\mathcal H)
+=
+\mathcal R_{\mathrm{fig}}^{\rho}(\mathcal H).
+\]
+\end{encadre}
+
+\paragraph{Proof.}
+Lemma~\ref{lem:K-identite-executions} gives the identity of the executions for every
+admissible history. By (P5), the readout at resolution $\rho$ therefore takes the same
+value in the two presentations. The equality holds point by point on
+$\mathfrak B$, so the response maps and the observation quotients
+coincide. \hfill$\square$
+
+\begin{encadre}[title={What the theorem does not assume}]
+The theorem assumes neither that $\gamma$ is scalar, nor that it is
+slow, nor that its dynamics is linear, nor that the output is binary.
+Nor does it assume that $\gamma$ is directly observable. It
+requires only that it can be included in a realizable causal and
+Markov state and that the observation bear on the executions.
+\end{encadre}
+
+\section{Detection of plasticity and underdetermination of its support}
+\label{annexe-K-detection}
+
+Presentation equivalence does not prevent the detection of an additional
+active variable. It leaves underdetermined only whether that
+variable ``belongs to the law'' or ``belongs to the state''.
+
+Let $z_4=(p,\chi,\theta,s)$ be the slow summary of Appendix I and
+\[
+z_5=(p,\chi,\theta,s,\gamma)
+\]
+its plastic extension. Suppose that there exist two histories
+$\mathcal H_1,\mathcal H_2$ such that
+\[
+z_4(\mathcal H_1)=z_4(\mathcal H_2),
+\qquad
+\gamma(\mathcal H_1)\neq\gamma(\mathcal H_2),
+\]
+and a probe $\mathcal P$ for which
+\[
+\widehat\Omega_{\mathcal P,\rho}
+\bigl(z_4,\gamma(\mathcal H_1)\bigr)
+\neq
+\widehat\Omega_{\mathcal P,\rho}
+\bigl(z_4,\gamma(\mathcal H_2)\bigr).
+\]
+Then $z_4$ is not a sufficient summary for this family and this
+resolution. The experiment detects the activity of a missing coordinate.
+By contrast, Theorem~\ref{thm:K-equivalence-plasticite} shows that the support of plasticity is
+underdetermined by observation: no experiment founded on the executions can
+determine whether this coordinate is described as a plastic parameter of the
+law or as a state variable.
+
+\resultstep{cor:K-horloge-ontologie}
+\begin{encadre}[title={Corollary \theproposition{} --- Detectable as an active clock, ontologically underdetermined}]
+At fixed $(\mathfrak B,\rho)$, observation can establish:
+\begin{enumerate}
+\item the insufficiency of a declared summary;
+\item the decisional activity of an additional coordinate;
+\item possibly its law of use and its time scale.
+\end{enumerate}
+It cannot determine, from the executions alone, whether this
+coordinate belongs intrinsically to the law or to the state: its ontological
+status is underdetermined.
+\end{encadre}
+
+\section{Closure of the extended summary}
+\label{annexe-K-fermeture}
+
+Under the assumptions of Appendix I applied to the augmented state, there
+exists a map
+\[
+\widehat\Omega^{(5)}_{\mathcal P,\rho}:
+Z_5\longrightarrow\mathcal Y_\rho,
+\qquad
+Z_5\subseteq\mathbb R^5,
+\]
+such that
+\[
+\mathcal R^{\rho}_{z_5}(\mathcal P)
+=
+\widehat\Omega^{(5)}_{\mathcal P,\rho}(p,\chi,\theta,s,\gamma).
+\]
+The four-coordinate summary is the projection
+\[
+\pi_4:Z_5\to Z_4,
+\qquad
+\pi_4(p,\chi,\theta,s,\gamma)=(p,\chi,\theta,s).
+\]
+It is sufficient if and only if the response map factors through
+$\pi_4$ on the domain considered:
+\[
+\widehat\Omega^{(5)}_{\mathcal P,\rho}
+=
+\widehat\Omega^{(4)}_{\mathcal P,\rho}\circ\pi_4.
+\]
+A control pair with the same $z_4$ and different outcomes refutes exactly
+this factorization.
+
+\resultstep{prop:K-cinquieme-coordonnee}
+\begin{encadre}[title={Proposition \theproposition{} --- Criterion of necessity of the fifth coordinate}]
+If two realizable states $z_5,z_5'$ satisfy
+\[
+\pi_4(z_5)=\pi_4(z_5')
+\quad\text{and}\quad
+\widehat\Omega^{(5)}_{\mathcal P,\rho}(z_5)\neq
+\widehat\Omega^{(5)}_{\mathcal P,\rho}(z_5'),
+\]
+then no map defined only on $Z_4$ can reproduce the
+response on the domain containing these two states.
+\end{encadre}
+
+\paragraph{Proof.}
+If such a map existed, the two states would have the same image because
+they have the same projection under $\pi_4$, in contradiction with the
+observed outcomes. \hfill$\square$
+
+\section{Response boundaries under plastic-law presentation}
+\label{annexe-K-frontieres}
+
+For a binary output, set
+\[
+A^{(5)}_{\mathcal P,\rho}
+=
+\{z_5\in Z_5:\widehat\Omega^{(5)}_{\mathcal P,\rho}(z_5)=1\},
+\qquad
+\Sigma^{(5)}_{\mathcal P,\rho}
+=
+\partial_{Z_5}A^{(5)}_{\mathcal P,\rho}.
+\]
+At fixed $\gamma$, the section
+\[
+\Sigma_{\mathcal P,\rho}^{\gamma}
+=
+\Sigma^{(5)}_{\mathcal P,\rho}
+\cap\{\gamma=\mathrm{constant}\}
+\]
+describes the boundary seen by a system whose plastic coordinate is
+held at that value during the probe. If the probe itself modifies
+$\gamma$, the response must be computed in the complete space $Z_5$: the
+frozen section is then only a counterfactual control.
+
+Two histories may deposit the same $z_4$ but different values
+of $\gamma$. They then interrogate different sections of
+$\Sigma^{(5)}$. The residual displacement of the boundary at equal $z_4$ is
+a proof of activity of $\gamma$, not a proof of its location on the
+side of the law.
+
+\resultstep{cor:K-invariance-frontiere}
+\begin{encadre}[title={Corollary \theproposition{} --- Invariance of the complete boundary}]
+The two presentations of Theorem~\ref{thm:K-equivalence-plasticite} induce the same appropriation
+set and the same boundary in the augmented state $Z_5$. What
+changes is only the way of naming the coordinate $\gamma$.
+\end{encadre}
+
+\section{Modeling decision: the species/individual boundary}
+\label{annexe-K-espece-individu}
+
+\begin{encadre}[title={D-08 --- A declarative boundary}]
+The distinction between a plastic species law and an individual endowed
+with an additional slow state is relative to the declared presentation.
+This convention is constrained by dynamical equivalence: it is a
+choice of factorization, never a licence to modify the executions.
+It does not constitute an invariant of $\mathcal R^{\mathfrak B,\rho}$.
+The invariant accessible through the protocol is the structure of the active
+coordinates necessary for the closure of the behavior on the domain and at
+the resolution considered.
+\end{encadre}
+
+D-08 does not suppress the earlier conventions; it makes their
+scope precise. One may continue to say that a history modifies the law within a
+given presentation, provided that this convention is not turned
+into an absolute ontological conclusion.
+
+\section{Active-clock spectrum}
+\label{annexe-K-spectre}
+
+The positive content left by the theorem is the \emph{active-clock spectrum}. At a still programmatic level, it gathers:
+\begin{enumerate}
+\item the minimal number of coordinates necessary to close the response
+map on the declared domain;
+\item their characteristic time scales;
+\item their laws of recharge, fatigue, forgetting or recovery;
+\item their level of pointwise, local or global activity in the sense of
+Appendix I.
+\end{enumerate}
+This spectrum is relative to $(\mathfrak B,\rho)$: a coordinate inactive
+for a poor class of probes may become necessary when the
+budget or the resolution increase. Proving the existence and
+uniqueness of a minimal spectrum exceeds the scope of the present appendix.
+
+\section{Canonical five-clock instance}
+\label{annexe-K-instance}
+
+The canonical extension introduces a plastic gain $\gamma$ into the law
+of action, with fatigue at loaded events and slow recovery:
+\[
+\gamma^+=\gamma(1-r_\gamma),
+\qquad
+\dot\gamma=\varepsilon_\gamma(1-\gamma).
+\]
+The temporal hierarchy becomes
+\[
+p<\chi<\theta<s<\gamma.
+\]
+In this instance, two histories of unequal use may be equalized
+in $(p,\chi,\theta,s)$ while leaving distinct values of
+$\gamma$. A subsequent difference of probe map establishes that
+$z_4$ no longer closes the behavior, whereas injecting
+$z_5=(p,\chi,\theta,s,\gamma)$ reproduces the response.
+
+This numerical validation is a control for Corollary~\ref{cor:K-horloge-ontologie} and
+Proposition~\ref{prop:K-cinquieme-coordonnee}. It does not enter into the proof of Theorem~\ref{thm:K-equivalence-plasticite},
+which rests solely on the identity of the executions.
+
+\section{Limits of scope}
+\label{annexe-K-limites}
+
+\paragraph{Non-Markov memory.}
+If the law depends on a functional of the whole history that possesses
+no state realization in the admitted class, the augmented-state
+construction is not available. An infinite-dimensional realization
+may sometimes exist, but it changes the category of spaces considered.
+
+\paragraph{Non-causal dependence.}
+A law reading future information cannot be replaced by a
+causal state variable without modifying the protocol. The theorem does not cover
+this case.
+
+\paragraph{Non-realizable domains.}
+A formal equivalence defined on unreachable states has no
+empirical scope. All comparisons must be restricted to the
+common realizable domain.
+
+\paragraph{Noise and probability laws.}
+In a stochastic system, trajectory identity requires a common
+coupling. Without coupling, the relevant statement becomes the equality of the
+execution laws, and then of the response laws.
+
+\paragraph{Presentation-dependent observations.}
+A readout that accessed the internal label ``law parameter''
+directly would violate (P5). It would no longer be an observation of the system
+through its executions, but an inspection of the code or of the modeling
+convention.
+
+\paragraph{Minimality of the summary.}
+The theorem constructs a realization, not a minimal realization. Several augmented states of different dimensions may be response-equivalent on a given class of probes.
+
+\paragraph{Change of resolution.}
+The activity of $\gamma$ may disappear at coarse resolution and
+reappear at fine resolution. All the assertions of necessity and
+of sufficiency remain indexed by $(\mathfrak B,\rho)$.
+
+\section{Logical dependencies}
+\label{annexe-K-dependances}
+
+The appendix uses:
+\begin{enumerate}
+\item the observation axiom and the equivalences of Appendix G;
+\item the reduction to surviving content of Appendix H;
+\item the closure of the slow summary and the activity levels of
+Appendix I;
+\item the geometry of the boundaries and the fold/seam distinction of
+Appendix J.
+\end{enumerate}
+It prepares Appendix L: the ultrametric will have to be formulated on the
+observation classes and remain invariant under the presentation
+renamings established here.
+
+\section{Status register}
+\label{annexe-K-registre}
+
+\begin{description}
+\item[Theorem~\ref{thm:K-equivalence-plasticite}.] Presentation equivalence for plasticity under
+causal and Markov realizability.
+\item[Lemma~\ref{lem:K-identite-executions}.] Trajectory identity of the two presentations.
+\item[Corollary~\ref{cor:K-horloge-ontologie}.] Plasticity detectable as an active clock and
+ontologically underdetermined.
+\item[Proposition~\ref{prop:K-cinquieme-coordonnee}.] Criterion of necessity of an additional
+coordinate.
+\item[Corollary~\ref{cor:K-invariance-frontiere}.] Invariance of the appropriation set and of the
+boundary in the augmented state.
+\item[Decision D-08.] A declarative species/individual boundary.
+\item[Validation.] Canonical five-clock instance; it illustrates the
+detection but is not used in the proof.
+\item[Open question.] Characterize the plasticities not realizable by
+a causal Markov state and define a minimal invariant active-clock spectrum.
+\end{description}
+
+\section{Conclusion}
+\label{annexe-K-conclusion}
+
+Plasticity possesses two statuses that must be maintained simultaneously.
+It is observable when it renders a state summary insufficient and
+modifies the future responses at equal reduced state. But its location
+between law and state is underdetermined by observation as soon as the two
+presentations produce the same executions. The result does not dissolve
+plasticity: it displaces its empirical content toward what resists
+renaming, namely the necessary active coordinates, their time
+scales and their effects on the response boundaries.

@@ -1,0 +1,581 @@
+\section{Purpose and scope of the appendix}
+\label{annexe-I-objet}
+
+This appendix establishes the sufficiency of the aligned slow state for the response
+to a declared probe. It extends Appendix~H: the latter treated the
+extinguished section $p=\chi=\theta=0$ and showed that the surviving content
+$\mathbf s$ then suffices to predict the outcome. Here, the residual slow
+variables are retained. The summary becomes
+\[
+z=(p,\chi,\theta,s),
+\]
+on a family where the internal vector variables remain
+aligned along a declared direction $\mathbf u_1$.
+
+The result is a closure proposition, not a universal principle.
+It depends on three facts to be verified: the invariance of the aligned subspace,
+the inertness of every omitted variable and the determinism of the execution. It
+claims neither that four coordinates suffice outside alignment, nor that
+the same reduction subsists under a law that would read a variable
+currently inert.
+
+\begin{encadre}[title={Guiding result}]
+On the aligned family and under the law $\mathcal G_{\mathrm{lin}}$, the
+response to an admissible probe $\mathcal P$ is exactly parameterized
+by the slow state
+\[
+z=(p,\chi,\theta,s).
+\]
+There exists a map
+\[
+\widehat\Omega_{\mathcal P,\rho}:Z\longrightarrow\mathcal Y_\rho
+\]
+such that
+\[
+\mathcal R_z^\rho(\mathcal P)
+=
+\widehat\Omega_{\mathcal P,\rho}(p,\chi,\theta,s).
+\]
+The reduction of Appendix~H is the restriction of this map to the
+section $p=\chi=\theta=0$.
+\end{encadre}
+
+\section{Declared framework}
+\label{annexe-I-cadre}
+
+\subsection{Complete state and canonical reseeding}
+\label{annexe-I-etat-complet}
+
+We write the complete state of the canonical model as
+\[
+X=(y,p,\boldsymbol\chi,\boldsymbol\theta,\mathbf s,ssc),
+\]
+where $y$ gathers the mechanical variables, $p$ the scalar pressure,
+$\boldsymbol\chi$ the interface variable, $\boldsymbol\theta$ the intermediate
+phase, $\mathbf s$ the mnesic content and $ssc$ an additional
+internal variable of the reference model.
+
+The canonical reseeding $\mathcal G$ belongs to the protocol, in accordance
+with A-H1. It imposes the same mechanical state $y_0$ on the systems compared
+and preserves the internal variables:
+\[
+\Phi_{\mathcal G}
+(y,p,\boldsymbol\chi,\boldsymbol\theta,\mathbf s,ssc)
+=
+(y_0,p,\boldsymbol\chi,\boldsymbol\theta,\mathbf s,ssc).
+\]
+The probe therefore starts from a common mechanical section, without erasing
+the slow traces whose effect is being sought.
+
+\subsection{Aligned subspace}
+\label{annexe-I-sous-espace-aligne}
+
+Fix a unit direction $\mathbf u_1$ belonging to the subspace of
+fixed points of a declared equivariance of the flow and of the events. In
+the canonical model, we choose the diagonal
+$\mathbf u_1=(1,1)/\sqrt2$, fixed under exchange of the components. The axes
+and the anti-diagonal may also be treated when they are
+preserved by the inputs and rules considered. A generic
+direction is not assumed admissible. The aligned subspace is
+the set
+\[
+\mathcal M_{\mathrm{al}}
+=
+\left\{
+(y,p,\boldsymbol\chi,\boldsymbol\theta,\mathbf s,ssc)
+\ \middle|\
+\boldsymbol\chi=\chi\mathbf u_1,
+\ \boldsymbol\theta=\theta\mathbf u_1,
+\ \mathbf s=s\mathbf u_1
+\right\}.
+\]
+After reseeding, the relevant part of this state is described by
+\[
+z=(p,\chi,\theta,s)\in Z\subseteq\mathbb R^4.
+\]
+We define the canonical injection
+\begin{equation}
+\label{eq:annexe-I-injection}
+\iota(z;ssc)
+=
+(y_0,p,\chi\mathbf u_1,\theta\mathbf u_1,s\mathbf u_1,ssc).
+\end{equation}
+
+The parameter $ssc$ is left visible in
+\eqref{eq:annexe-I-injection} so as not to confuse literal equality
+of the states with behavioral sufficiency of the summary $z$.
+
+\subsection{Readout and segmentation}
+\label{annexe-I-lecture}
+
+The observation pair $(\mathfrak B,\rho)$ and the probe $\mathcal P$
+are declared. For a terminal readout, no additional
+condition is necessary. For a path readout, we assume
+the compatibility with the segmentation and the suffix defined in
+Appendix~G. The response is
+\[
+\mathcal R_X^\rho(\mathcal P)
+=
+\omega_\rho\!\left(
+\operatorname{Exec}_{\mathcal P}(X)
+\right).
+\]
+
+\section{Closure assumptions}
+\label{annexe-I-hypotheses}
+
+\paragraph{(A1) --- Determinism.}
+For every $X$ of the class considered and every admissible probe
+$\mathcal P$, the execution $\operatorname{Exec}_{\mathcal P}(X)$ is
+unique.
+
+\paragraph{(A2) --- Invariance of the aligned subspace.}
+The continuous flow, the events and the episodes of the probe preserve
+$\mathcal M_{\mathrm{al}}$. In other words, an aligned state subjected to
+aligned inputs produces no transverse component.
+
+\paragraph{(A3) --- Behavioral sufficiency of $z$.}
+For two aligned states having the same quadruple $z$, every internal
+component omitted from the summary is behaviorally inert under the declared probe and
+law. Formally, for all admissible $ssc_1,ssc_2$,
+\begin{equation}
+\label{eq:annexe-I-inertie}
+\mathcal R_{\iota(z;ssc_1)}^\rho(\mathcal P)
+=
+\mathcal R_{\iota(z;ssc_2)}^\rho(\mathcal P).
+\end{equation}
+
+\paragraph{(A4) --- Common reseeding.}
+The systems compared are brought back to the same autonomous mechanical state
+$y_0$ before the probe, without alteration of $z$.
+
+\begin{encadre}[title={Status of the Markov assumption}]
+(A3) is the decisive assumption. It does not follow from alignment. In
+the canonical model under $\mathcal G_{\mathrm{lin}}$, $ssc$ appears
+in no active equation: it is therefore inert and
+\eqref{eq:annexe-I-inertie} is satisfied. Under a law reading $ssc$,
+the summary would have to become $(p,\chi,\theta,s,ssc)$, or the proposition
+would cease to be applicable.
+\end{encadre}
+
+\section{Aligned invariance lemma}
+\label{annexe-I-lemme-invariance}
+
+\resultstep{lem:I-invariance-alignee}
+\begin{encadre}[title={Lemma \theproposition{} --- Invariance of the aligned family}]
+Suppose that a declared symmetry of the model fixes $\mathbf u_1$, that the
+flow and the event rules are equivariant under this
+symmetry, and that the seed, the inputs and the contents belong to
+its subspace of fixed points. Then
+$\mathcal M_{\mathrm{al}}$ is invariant under every admissible execution
+of the probe.
+\end{encadre}
+
+\paragraph{Proof.}
+Write every vector variable $q$ as
+\[
+q=q_\parallel\mathbf u_1+q_\perp,
+\qquad q_\perp\cdot\mathbf u_1=0.
+\]
+By equivariance, the vector field restricted to $q_\perp=0$ creates
+no transverse component: the derivative of $q_\perp$ vanishes there. By
+uniqueness of the flow, a trajectory initially in this submanifold remains
+there until the first event. The event rules apply
+the same operations to the symmetric components and receive
+aligned inputs; they therefore also preserve $q_\perp=0$. An
+induction on the finite sequence of episodes and events establishes
+the invariance of the entire execution. \hfill$\square$
+
+\paragraph{Scope.}
+The lemma says nothing about transverse perturbations or their stability.
+It establishes an exact closure of the declared family. Stability in the
+neighborhood of $\mathcal M_{\mathrm{al}}$ is a distinct question.
+
+\section{Sufficiency of the aligned slow state}
+\label{annexe-I-suffisance-etat-lent}
+
+\resultstep{prop:I-etat-lent-aligne}
+\begin{encadre}[title={Proposition \theproposition{} --- Exact parameterization by the aligned slow state}]
+Under (A1)--(A4), for every admissible probe $\mathcal P$ and every
+resolution $\rho$, there exists a unique map on the reachable
+domain
+\[
+\widehat\Omega_{\mathcal P,\rho}:Z\longrightarrow\mathcal Y_\rho
+\]
+such that, for every reseeded aligned state with summary
+$z=(p,\chi,\theta,s)$,
+\begin{equation}
+\label{eq:annexe-I-proposition}
+\boxed{
+\mathcal R_z^\rho(\mathcal P)
+=
+\widehat\Omega_{\mathcal P,\rho}(p,\chi,\theta,s).
+}
+\end{equation}
+Two histories that deposit the same $z$ before the probe are therefore
+indistinguishable by this probe at the resolution $\rho$.
+\end{encadre}
+
+\paragraph{Proof.}
+By (A4), every state compared possesses the same mechanical component $y_0$.
+By Lemma~\ref{lem:I-invariance-alignee} and (A2), the execution remains in
+$\mathcal M_{\mathrm{al}}$; its active vector components are
+therefore entirely described by the scalars $(\chi,\theta,s)$, to which
+$p$ is added. For $z\in Z$, choose any admissible value
+$ssc_0$ and set
+\begin{equation}
+\label{eq:annexe-I-definition-Omega}
+\widehat\Omega_{\mathcal P,\rho}(z)
+:=
+\omega_\rho\!\left(
+\operatorname{Exec}_{\mathcal P}
+\bigl(\iota(z;ssc_0)\bigr)
+\right).
+\end{equation}
+By (A3), this definition does not depend on the choice of $ssc_0$. By (A1),
+the execution and its readout are unambiguous. Thus
+$\widehat\Omega_{\mathcal P,\rho}$ is well defined and every history
+that deposits the same $z$ receives the same response. Uniqueness on the reachable
+domain is immediate, since the value of the map is imposed there
+by the response of the system. \hfill$\square$
+
+\section{Relation with the reduction to surviving content}
+\label{annexe-I-relation-H}
+
+Let the extinguished section be
+\[
+Z_{\mathrm{ext}}
+=
+\{(0,0,0,s):s\in I\}.
+\]
+The bare map of Appendix~H is the restriction of the slow map:
+\begin{equation}
+\label{eq:annexe-I-restriction-H}
+\boxed{
+\Omega_{\mathcal P,\rho}(s)
+=
+\widehat\Omega_{\mathcal P,\rho}(0,0,0,s).
+}
+\end{equation}
+Theorem~\ref{thm:H-contenu-survivant} is therefore not a separate mechanism. It describes the trace
+of the complete map on the section where all the other slow
+coordinates are extinguished.
+
+\resultstep{cor:I-emboitement-resumes}
+\begin{encadre}[title={Corollary \theproposition{} --- Nesting of the sufficient summaries}]
+If a forgetting protocol successively annuls certain coordinates of
+$z$, the response factors through the remaining summary. In particular:
+\[
+(p,\chi,\theta,s)
+\longrightarrow
+(\theta,s)
+\longrightarrow
+s
+\]
+whenever the suppressed coordinates are exactly extinguished or
+behaviorally inert under the declared probe. Under the plastic
+extension, the same mechanics leads to the fifth level
+$z_5=(p,\chi,\theta,s,\gamma)$ studied in Appendix~\ref{annexe-equivalence-presentation-plasticite}.
+\end{encadre}
+
+This chain is not an ontological hierarchy of the variables. It
+expresses an experimental hierarchy of sufficient summaries, relative to the
+protocol and to the resolution.
+
+\section{Appropriation set and boundary}
+\label{annexe-I-frontiere}
+
+For a binary readout, define
+\[
+A_{\mathcal P,\rho}
+=
+\left\{
+z\in Z
+\ \middle|\
+\widehat\Omega_{\mathcal P,\rho}(z)=1
+\right\}.
+\]
+Its relative boundary in $Z$ is
+\begin{equation}
+\label{eq:annexe-I-Sigma}
+\Sigma_{\mathcal P,\rho}
+=
+\partial_Z A_{\mathcal P,\rho}.
+\end{equation}
+It gathers the slow states for which an arbitrarily small
+variation, at the declared resolution, can modify the outcome.
+
+\resultstep{cor:I-localisation-bascules}
+\begin{encadre}[title={Corollary \theproposition{} --- Localization of the switches of a history family}]
+Let $H:I\to Z$ be the map that associates with an initial parameter $a$ the slow
+state deposited by a complete history before the probe. Under the
+assumptions of Proposition~\ref{prop:I-etat-lent-aligne}, the switch points of the family
+are contained in
+\[
+H^{-1}(\Sigma_{\mathcal P,\rho}).
+\]
+If $H$ is continuous and the readout is locally constant on each
+component of $Z\setminus\Sigma_{\mathcal P,\rho}$, then every effective change of outcome occurs at such a preimage.
+\end{encadre}
+
+\paragraph{Proof.}
+The response of the family is
+$\widehat\Omega_{\mathcal P,\rho}\circ H$. As long as $H(a)$ remains in
+a component where the map is locally constant, the outcome does not
+change. A switch therefore requires the history trajectory to meet the
+boundary. Under the additional assumptions, every effective passage
+from one response component to another crosses this boundary.
+\hfill$\square$
+
+The section studied in Appendix~H satisfies
+\[
+\partial A^{\mathrm{ext}}_{\mathcal P,\rho}
+=
+\Sigma_{\mathcal P,\rho}
+\cap Z_{\mathrm{ext}}
+\]
+when the intersection is transverse and no portion of the boundary
+contains the entire section. In general, the boundary of the
+restriction is to be understood relative to $Z_{\mathrm{ext}}$; it
+may differ from the mere intersection in case of tangency or of
+local coincidence.
+
+\section{Activity of the slow coordinates}
+\label{annexe-I-activite}
+
+The sufficiency of a summary does not imply that each of its coordinates
+is active for every probe. One must distinguish the geometric
+structure carried by a coordinate from its decisional activity at the
+declared resolution.
+
+For a coordinate $z_i$, write $\operatorname{abl}_i(z)$ for the state obtained
+by the declared ablation intervention, generally $z_i:=0$, the other
+coordinates being preserved. This intervention is a privileged test
+protocol; it is not the general definition of activity,
+which may be established by any pair differing only in $z_i$.
+
+\paragraph{Pointwise activity.}
+The coordinate $z_i$ is active at the point $z$ when
+\[
+\widehat\Omega_{\mathcal P,\rho}(z)
+\ne
+\widehat\Omega_{\mathcal P,\rho}(\operatorname{abl}_i(z)).
+\]
+This notion depends on the point and on the ablation intervention chosen.
+
+\paragraph{Local activity.}
+The coordinate $z_i$ is locally active in a neighborhood of $z$ if there exists
+a neighborhood $U\ni z$ on which the response map does not factor
+through the projection forgetting $z_i$. Equivalently, in every
+sufficiently small neighborhood there exists a pair of points differing only in
+$z_i$ and giving distinct responses.
+
+\paragraph{Global activity on a class.}
+For a declared class $D\subseteq Z$, the coordinate $z_i$ is globally
+active on $D$ if there exist $z,z'\in D$ differing only in
+$z_i$ such that
+\[
+\widehat\Omega_{\mathcal P,\rho}(z)
+\ne
+\widehat\Omega_{\mathcal P,\rho}(z').
+\]
+It is globally inactive on $D$ if no such pair exists.
+
+These three levels are not to be confused. A coordinate may be inactive
+at the point tested, active in a wider neighborhood, or be revealed
+only by another class of probes. For the summary tables of
+Book III, the coding is: $0$ for no activity detected, $L$ for
+local activity, and $P+L$ when a pointwise activity by ablation is
+also observed.
+
+\resultstep{cor:I-factorisation-ablation}
+\begin{encadre}[title={Corollary \theproposition{} --- Factorization and ablation test}]
+If $z_i$ is globally inactive on the reachable domain $D$, then
+the response factors through the projection that forgets $z_i$. Conversely,
+any separating pair differing only in $z_i$ forbids this
+factorization. Ablation provides such a pair when it keeps
+the two states in $D$; it is therefore a sufficient use case, but
+not the exhaustive definition of the criterion.
+\end{encadre}
+
+This criterion provides two distinct routes. The insufficiency of a summary is
+proved by exhibiting a separating pair. Its sufficiency requires a
+closure proof, or an exhaustive verification on a declared finite
+domain; the absence of separation in a sample does not suffice.
+
+\section{Verification in the canonical model}
+\label{annexe-I-verification-canonique}
+
+Proposition~\ref{prop:I-etat-lent-aligne} applies to the reference model under the
+following conditions.
+
+\paragraph{Symmetry and alignment.}
+The equations are symmetric under exchange of the components. The seed,
+the drives and the contents used in the reference family are
+aligned. The subspace
+\[
+x_1=x_2,
+\quad v_1=v_2,
+\quad \theta_1=\theta_2,
+\quad \chi_1=\chi_2,
+\quad s_1=s_2
+\]
+is therefore invariant under the flow and the events.
+
+\paragraph{Inertness of $ssc$.}
+Under $\mathcal G_{\mathrm{lin}}$, $ssc$ intervenes in no active
+equation. Two states having the same $z$ and different values of
+$ssc$ generate the same observable execution. This verification is
+specific to the declared law.
+
+\paragraph{Determinism.}
+The hybrid model satisfies O1 on the admissible protocols considered.
+The jump rules and the flow therefore determine a unique execution.
+
+\paragraph{Numerical closure.}
+The reseeding states produced by the control histories were
+reinjected from their synthetic quadruple. The transverse
+residuals observed are zero on the declared family and the responses
+coincide cell by cell. This verification does not replace the
+invariance proof; it checks that the numerical implementation indeed
+follows the submodel that has been proved.
+
+\section{What the proposition does not assume}
+\label{annexe-I-non-hypotheses}
+
+Proposition~\ref{prop:I-etat-lent-aligne} does not require:
+\begin{itemize}
+\item that $\widehat\Omega_{\mathcal P,\rho}$ be continuous;
+\item that $A_{\mathcal P,\rho}$ be connected;
+\item that $\Sigma_{\mathcal P,\rho}$ be a smooth manifold;
+\item that the response be monotone in $s$, $\theta$, $\chi$ or $p$;
+\item that all the coordinates of $z$ be active;
+\item that the summary remain sufficient for another probe, another
+  resolution or another memory law.
+\end{itemize}
+
+It establishes only an exact factorization of the response within the
+declared framework.
+
+\section{Limits of scope}
+\label{annexe-I-limites}
+
+\paragraph{Outside alignment.}
+If $\boldsymbol\chi$, $\boldsymbol\theta$ and $\mathbf s$ are not
+collinear, the four scalars $(p,\chi,\theta,s)$ no longer determine
+the relative directions. The summary must be replaced by the complete
+vector slow state, or by any other quotient whose sufficiency is
+proved.
+
+\paragraph{Law reading $ssc$.}
+As soon as $ssc$ intervenes in the flow, the events or the readout,
+(A3) fails. Two histories with the same $z$ may then be separated. One
+must add $ssc$ to the summary.
+
+\paragraph{Non-canonical reseeding.}
+If the reseeding depends on the history or does not bring the systems back to the
+same autonomous mechanical state, $z$ no longer suffices to determine the starting
+state of the probe.
+
+\paragraph{Transverse inputs.}
+A non-aligned probe may leave $\mathcal M_{\mathrm{al}}$ even if
+the initial state belongs to it. Invariance must then be reproved
+in a larger space.
+
+\paragraph{Integral-history readouts.}
+For a readout bearing on the entire path, the mere equality of the
+terminal states does not suffice to compare complete histories. The
+factorization of this appendix concerns the response of the suffix probe
+from the reseeded state; its transport to a concatenated history
+requires the suffix compatibility of Appendix~G.
+
+\paragraph{Approximate extinction.}
+When certain coordinates are small but non-zero, they cannot be
+suppressed without a quantitative stability assumption. For a pre-binary observable, a bound of the
+form
+\[
+d_\rho\!\left(
+\widehat\Omega(p,\chi,\theta,s),
+\Omega(s)
+\right)
+\le
+L_p|p|+L_\chi|\chi|+L_\theta|\theta|
+\]
+requires a local regularity that is not contained in Proposition~\ref{prop:I-etat-lent-aligne}. For a binary readout endowed with the discrete distance, such a
+bound cannot be uniform in the neighborhood of
+$\Sigma_{\mathcal P,\rho}$; a boundary strip must be excluded,
+as in Proposition~\ref{prop:H-extinction-approchee}.
+
+\paragraph{Change of resolution.}
+A coordinate inactive at a coarse resolution may become active
+at a finer resolution. Sufficiency and activity are always
+relative to $(\mathfrak B,\rho)$.
+
+\section{Logical dependencies and uses}
+\label{annexe-I-dependances}
+
+The dependency chain is:
+\[
+\begin{aligned}
+&\text{A-H1 + O1 + aligned invariance + inertness of the omitted variables}\\
+&\qquad\Longrightarrow \text{Proposition~\ref{prop:I-etat-lent-aligne}}\\
+&\qquad\Longrightarrow \text{map }\widehat\Omega_{\mathcal P,\rho}\\
+&\qquad\Longrightarrow \text{boundary }\Sigma_{\mathcal P,\rho}.
+\end{aligned}
+\]
+
+The proposition is used in four ways:
+\begin{enumerate}
+\item it identifies the minimal space currently proved for
+  mapping the response of histories that are not completely extinguished;
+\item it places Theorem~\ref{thm:H-contenu-survivant} as a section of the complete slow
+  geometry;
+\item it makes it possible to interpret facilitation and anti-facilitation as
+  displacements of the deposited state relative to
+  $\Sigma_{\mathcal P,\rho}$;
+\item it prepares the limit of Proposition~\ref{prop:J-pli-couture}: a modification of the execution
+  mechanism can deform the boundary even when the history deposit
+  is held fixed.
+\end{enumerate}
+
+\section{Table of notation}
+\label{annexe-I-notations}
+
+\begin{center}
+\begin{tabular}{p{0.25\textwidth}p{0.62\textwidth}}
+\toprule
+Notation & Meaning \\
+\midrule
+$z=(p,\chi,\theta,s)$ & aligned slow state \\
+$Z$ & declared domain of reachable slow states \\
+$\mathcal M_{\mathrm{al}}$ & invariant subspace of aligned states \\
+$\iota(z;ssc)$ & injection of the slow state into the reseeded complete state \\
+$\widehat\Omega_{\mathcal P,\rho}$ & response map on the aligned slow state \\
+$\Omega_{\mathcal P,\rho}$ & restriction to the extinguished section, bare map of Appendix~H \\
+$A_{\mathcal P,\rho}$ & appropriation set in $Z$ \\
+$\Sigma_{\mathcal P,\rho}$ & relative boundary of the appropriation set \\
+$H$ & deposit map of a history family into $Z$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Conclusion}
+\label{annexe-I-conclusion}
+
+The sufficiency of the aligned slow state rests on a precise closure:
+the executions remain in the aligned subspace, the omitted variables
+are inert and the reseeding fixes the mechanical component. Under these
+conditions, every history acts on the probe only through the quadruple
+it deposits,
+\[
+(p,\chi,\theta,s).
+\]
+The bare response map of the extinguished regime is its section
+$p=\chi=\theta=0$. The appropriation boundary thus becomes an object
+in the complete slow state, and histories may be studied as
+trajectories or deposit maps that meet it.
+
+The result is deliberately local to the declared family and law.
+This limitation is not a weakness: it indicates exactly what
+must be enlarged when alignment, the inertness of $ssc$ or the
+canonical reseeding cease to be valid.

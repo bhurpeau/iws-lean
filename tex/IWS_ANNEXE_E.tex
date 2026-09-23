@@ -1,0 +1,1687 @@
+\section{Purpose of the appendix}
+\label{annexe-interfaces-objet}
+
+This appendix develops the computations associated with the first two
+interfaces of Book II.
+
+\begin{itemize}
+\item
+  R1 transforms the amplitude transmitted through a dynamic permeability
+  \(q\).
+\item
+  R2 transforms the temporality of the writing: the influence accumulates
+  in an interface variable \(\chi\), then enters the trace in
+  quanta at the Kairos events.
+\end{itemize}
+
+The aim is to show precisely:
+
+\begin{enumerate}
+\item
+  how R1 transports or makes inaccessible the thresholds of the continuous
+  model;
+\item
+  how to construct the return map of R2;
+\item
+  how to obtain the event-activity threshold \(g_K\);
+\item
+  how to compute the mean trace produced by the quanta;
+\item
+  how to define the hybrid stability of the rest state and the threshold \(g_F\);
+\item
+  why the thresholds \(g_K\), \(g_F\),
+  \(g_{\mathrm{app}}^{R2}\) and \(g_H^{R2}\) must remain distinct.
+\end{enumerate}
+
+The computations are carried out on the diagonal reduction used in
+Book II. The source system is held on its positive well, and
+
+\[
+w=\tanh(x_A)>0
+\]
+
+denotes the intensity projected per component.
+
+\section{R1: dynamic permeability}
+
+\subsection{Model}
+\label{annexe-r1-modele}
+
+The permeability \(q\) satisfies
+
+\[
+\dot q
+=
+\rho(1-q)
+-
+\eta qgw,
+\]
+
+with
+
+\[
+\rho>0,
+\qquad
+\eta>0,
+\qquad
+g\geq0.
+\]
+
+The term \(\rho(1-q)\) reopens the interface in the absence of traffic. The
+term \(\eta qgw\) progressively closes it when the exposure is
+sustained.
+
+The continuous writing into the trace is no longer
+
+\[
+gw,
+\]
+
+but
+
+\[
+q(t)gw.
+\]
+
+We generally assume
+
+\[
+0\leq q(0)\leq1.
+\]
+
+\subsection{Exact solution of the permeability}
+\label{annexe-r1-solution}
+
+The equation is written
+
+\[
+\dot q
++
+(\rho+\eta gw)q
+=
+\rho.
+\]
+
+Set
+
+\[
+a_R(g)
+=
+\rho+\eta gw.
+\]
+
+The solution is
+
+\[
+\boxed{
+q(t)
+=
+q_\infty(g)
++
+\bigl(q_0-q_\infty(g)\bigr)
+e^{-a_R(g)t},
+}
+\]
+
+where
+
+\[
+\boxed{
+q_\infty(g)
+=
+\frac{\rho}
+{\rho+\eta gw}.
+}
+\]
+
+The equilibrium \(q_\infty(g)\) is globally exponentially stable,
+with characteristic time
+
+\[
+\boxed{
+t_R(g)
+=
+\frac{1}{\rho+\eta gw}.
+}
+\]
+
+If \(q_0\in[0,1]\), then \(q(t)\in[0,1]\) for all \(t\geq0\).
+
+Indeed, the field at the boundary satisfies
+
+\[
+\dot q\big|_{q=0}=\rho>0,
+\]
+
+and
+
+\[
+\dot q\big|_{q=1}=-\eta gw\leq0.
+\]
+
+The interval \([0,1]\) is therefore invariant.
+
+\subsection{Effective coupling}
+\label{annexe-r1-couplage-effectif}
+
+The intensity transmitted by the interface is
+
+\[
+g_{\mathrm{eff}}(t;g)
+=
+gq(t).
+\]
+
+In the long run,
+
+\[
+\boxed{
+g_{\mathrm{eff}}^\infty(g)
+=
+gq_\infty(g)
+=
+\frac{\rho g}
+{\rho+\eta gw}.
+}
+\]
+
+This function is strictly increasing:
+
+\[
+\frac{\mathrm d}{\mathrm dg}
+g_{\mathrm{eff}}^\infty(g)
+=
+\frac{\rho^2}
+{\left(\rho+\eta gw\right)^2}
+>0,
+\]
+
+but it is bounded:
+
+\[
+\boxed{
+\lim_{g\to\infty}
+g_{\mathrm{eff}}^\infty(g)
+=
+\frac{\rho}{\eta w}.
+}
+\]
+
+R1 therefore does not necessarily suppress the influence. It imposes a
+sustained ceiling on it.
+
+\section{Transport of a threshold of the continuous model}
+\label{annexe-r1-transport-seuil}
+
+Let
+
+\[
+g_\star^0>0
+\]
+
+be a threshold of the continuous model R0. For example, \(g_\star^0\) may be the
+transcritical threshold \(g_c^0\) or the Hopf threshold \(g_H^0\).
+
+The quasi-static threshold of R1 is defined by
+
+\[
+g_{\mathrm{eff}}^\infty
+\left(
+g_\star^{R1}
+\right)
+=
+g_\star^0.
+\]
+
+We solve
+
+\[
+\frac{\rho g_\star^{R1}}
+{\rho+\eta wg_\star^{R1}}
+=
+g_\star^0.
+\]
+
+After multiplication,
+
+\[
+\rho g_\star^{R1}
+=
+\rho g_\star^0
++
+\eta wg_\star^0g_\star^{R1}.
+\]
+
+Thus,
+
+\[
+\left(
+\rho-\eta wg_\star^0
+\right)
+g_\star^{R1}
+=
+\rho g_\star^0.
+\]
+
+If
+
+\[
+\rho>\eta wg_\star^0,
+\]
+
+we obtain the finite threshold
+
+\[
+\boxed{
+g_\star^{R1}
+=
+\frac{\rho g_\star^0}
+{\rho-\eta wg_\star^0}.
+}
+\]
+
+If
+
+\[
+\rho\leq\eta wg_\star^0,
+\]
+
+then
+
+\[
+\frac{\rho}{\eta w}
+\leq
+g_\star^0.
+\]
+
+The ceiling of R1 remains below the continuous threshold, or reaches it only in the
+limit \(g\to\infty\). No finite \(g\) therefore makes it possible to cross this
+threshold in the sustained regime.
+
+\begin{quote}
+\resultheading{Proposition}{prop:E-transport-seuil-R1}{}
+R1 transports a threshold \(g_\star^0\) by the preceding formula when
+\[
+\frac{\rho}{\eta w}>g_\star^0.
+\]
+When
+\[
+\frac{\rho}{\eta w}\leq g_\star^0,
+\]
+the threshold is inaccessible through a finite increase of \(g\).
+\end{quote}
+
+\section{Absolute protection and resistance protection}
+\label{annexe-r1-protection}
+
+Two cases are particularly important.
+
+\subsection{Rest protection}
+
+If
+
+\[
+\frac{\rho}{\eta w}
+\leq
+g_c^0,
+\]
+
+sustained coupling can never reach the threshold that destabilizes
+the rest state. The interface then protects the receiving system against any
+quasi-static ignition, whatever the raw external amplitude.
+
+\subsection{Protection of the resistant branch}
+
+If
+
+\[
+g_c^0
+<
+\frac{\rho}{\eta w}
+\leq
+g_H^0,
+\]
+
+the rest state may lose its stability, but the Hopf threshold of the resistant
+branch remains inaccessible.
+
+Resistance can therefore appear without being breakable by a
+mere increase of the sustained amplitude.
+
+For the parameters studied,
+
+\[
+\rho=0.05,
+\qquad
+\eta=1,
+\]
+
+and
+
+\[
+\frac{\rho}{\eta w}
+=
+0.0510.
+\]
+
+Since
+
+\[
+g_c^0=0.0327
+<
+0.0510
+<
+g_H^0=0.1285,
+\]
+
+R1 allows resistance to appear, but structurally protects
+this branch against the Hopf loss of stability of the continuous
+model.
+
+\section{Initial opening window}
+\label{annexe-r1-fenetre-initiale}
+
+The preceding transport formula concerns the sustained regime. It
+does not exactly describe a protocol starting with an open
+interface.
+
+If
+
+\[
+q_0>q_\infty(g),
+\]
+
+then
+
+\[
+g_{\mathrm{eff}}(t;g)
+>
+g_{\mathrm{eff}}^\infty(g)
+\]
+
+for every finite time.
+
+The excess transmitted above the asymptotic regime equals
+
+\[
+g_{\mathrm{eff}}(t;g)
+-
+g_{\mathrm{eff}}^\infty(g)
+=
+g
+\bigl(
+q_0-q_\infty(g)
+\bigr)
+e^{-a_R(g)t}.
+\]
+
+Its total integral is
+
+\[
+\boxed{
+\int_0^\infty
+\left[
+g_{\mathrm{eff}}(t;g)
+-
+g_{\mathrm{eff}}^\infty(g)
+\right]
+\,\mathrm dt
+=
+\frac{
+g\bigl(q_0-q_\infty(g)\bigr)
+}{
+\rho+\eta gw
+}.
+}
+\]
+
+This quantity measures the initial opening window.
+
+With \(q_0=1\), the quasi-static threshold computed for
+\(g_c^{R1}\) equals
+
+\[
+0.0913,
+\]
+
+whereas the threshold observed under an abrupt onset of contact equals
+
+\[
+0.0863.
+\]
+
+This difference does not contradict the analytical formula: the system
+benefits from the initial excess of permeability before the interface
+closes.
+
+\section{Absence of hysteresis in minimal R1}
+\label{annexe-r1-absence-hysteresis}
+
+For each fixed value of \(g\), the dynamics of \(q\) possesses a
+unique equilibrium \(q_\infty(g)\), globally stable.
+
+There therefore exists neither an open branch nor a closed branch coexisting at
+the same value of \(g\). The minimal R1 law produces no
+hysteresis of its own.
+
+A hysteresis would require an additional mechanism, for example:
+
+\begin{itemize}
+\item
+  two distinct opening and closing thresholds;
+\item
+  a cumulative wear;
+\item
+  a slow variable durably modifying \(\rho\) or \(\eta\).
+\end{itemize}
+
+\section{Effect on the appropriation duration}
+\label{annexe-r1-duree}
+
+R1 reduces the amplitude transmitted after the initial window. The trace
+load therefore rises more slowly and the minimum exposure duration
+increases.
+
+For the reference protocol:
+
+\[
+\begin{array}{c|cc}
+g
+&
+T^\ast\text{ under R0}
+&
+T^\ast\text{ under R1}
+\\
+\hline
+0.10&24.8&88.9\\
+0.20&15.0&32.1\\
+0.30&12.3&26.2
+\end{array}
+\]
+
+These values are numerical. What is proved here is the filtering
+law \(g\mapsto g_{\mathrm{eff}}(t;g)\), not a closed formula
+for \(T^\ast\).
+
+\section{R2: event-triggered writing}
+
+\subsection{Model reduced at rest}
+\label{annexe-r2-modele}
+
+R2 no longer lets the influence write directly into the trace. It
+first accumulates in an interface variable \(\chi\).
+
+On the positive diagonal, each component of \(\chi\) satisfies
+
+\[
+\dot\chi
+=
+gw-\lambda_\chi\chi.
+\]
+
+Since the complete vector equals \((\chi,\chi)\),
+
+\[
+\|\boldsymbol\chi\|
+=
+\sqrt2\,\chi.
+\]
+
+At exact rest of the receiving system,
+
+\[
+x=0,
+\qquad
+v=0,
+\]
+
+the pressure satisfies
+
+\[
+\dot p
+=
+\kappa_\chi\sqrt2\,\chi
+-
+\kappa_3p.
+\]
+
+At a Kairos event,
+
+\[
+\theta^+
+=
+\theta^-
++
+\kappa_Q\chi^-,
+\]
+
+\[
+\chi^+
+=
+(1-r_\chi)\chi^-,
+\]
+
+\[
+p^+
+=
+r_P\Theta.
+\]
+
+The variable \(\theta\) denotes here one component of the diagonal
+trace
+
+\[
+\tau=(\theta,\theta).
+\]
+
+Between the events, at exact rest,
+
+\[
+\dot\theta=-\beta\theta.
+\]
+
+The reference parameters are
+
+\[
+\lambda_\chi=0.2,
+\qquad
+\kappa_Q=0.6,
+\qquad
+r_\chi=0.8,
+\qquad
+\kappa_\chi=2.5.
+\]
+At the reference parameters, \(\kappa_3=0.5\neq
+\lambda_\chi=0.2\): the generic form of the solution below
+is therefore the one actually used.
+
+This rule realizes an event-triggered writing. It is not yet
+conditional on a compatibility between the content received and the state of
+the interface.
+
+\subsection{Solution for \texorpdfstring{$\chi$}{chi} between two events}
+\label{annexe-r2-solution-chi}
+
+Set
+
+\[
+\chi_\infty(g)
+=
+\frac{gw}{\lambda_\chi}.
+\]
+
+Starting from a post-event value \(\chi_0\),
+
+\[
+\boxed{
+\chi(t)
+=
+\chi_\infty
++
+\left(
+\chi_0-\chi_\infty
+\right)
+e^{-\lambda_\chi t}.
+}
+\]
+
+The variable \(\chi\) therefore tends toward the interface load
+\(\chi_\infty\) as long as the contact remains active.
+
+\subsection{Solution for the pressure}
+\label{annexe-r2-solution-pression}
+
+Set
+
+\[
+c_\chi
+=
+\kappa_\chi\sqrt2.
+\]
+
+The pressure satisfies
+
+\[
+\dot p+\kappa_3p=c_\chi\chi(t).
+\]
+
+With
+
+\[
+p(0)=p_0,
+\]
+
+the variation-of-constants formula gives
+
+\[
+p(t)
+=
+p_0e^{-\kappa_3t}
++
+c_\chi
+\int_0^t
+e^{-\kappa_3(t-s)}
+\chi(s)
+\,\mathrm ds.
+\]
+
+When
+
+\[
+\kappa_3\neq\lambda_\chi,
+\]
+
+we obtain
+
+\[
+\boxed{
+\begin{aligned}
+p(t)
+={}&
+p_0e^{-\kappa_3t}
++
+\frac{c_\chi\chi_\infty}{\kappa_3}
+\left(
+1-e^{-\kappa_3t}
+\right)
+\\
+&+
+c_\chi
+\left(
+\chi_0-\chi_\infty
+\right)
+\frac{
+e^{-\lambda_\chi t}
+-
+e^{-\kappa_3t}
+}{
+\kappa_3-\lambda_\chi
+}.
+\end{aligned}
+}
+\]
+
+In the particular case
+
+\[
+\kappa_3=\lambda_\chi,
+\]
+
+the last quotient must be replaced by its limit:
+
+\[
+te^{-\kappa_3t}.
+\]
+
+After an event,
+
+\[
+p_0=r_P\Theta.
+\]
+
+The next Kairos event occurs at the smallest positive time
+\(\Delta\) such that
+
+\[
+p(\Delta)=\Theta.
+\]
+
+This equation combines two exponentials with different rates. It
+is explicit in \(p(t)\), but transcendental in \(\Delta\).
+
+\subsection{Threshold of sustained event activity}
+\label{annexe-r2-gk}
+
+In the absence of a new jump, the pair \((\chi,p)\) tends toward
+
+\[
+\chi_\infty
+=
+\frac{gw}{\lambda_\chi},
+\]
+
+and
+
+\[
+p_\infty
+=
+\frac{c_\chi}{\kappa_3}\chi_\infty.
+\]
+
+Thus,
+
+\[
+p_\infty
+=
+\frac{
+\kappa_\chi\sqrt2\,gw
+}{
+\kappa_3\lambda_\chi
+}.
+\]
+
+Sustained event activity is possible when the asymptotic
+pressure exceeds the threshold:
+
+\[
+p_\infty>\Theta.
+\]
+
+The limiting threshold is defined by
+
+\[
+p_\infty=\Theta.
+\]
+
+We obtain
+
+\[
+\boxed{
+g_K
+=
+\frac{
+\Theta\kappa_3\lambda_\chi
+}{
+\kappa_\chi\sqrt2\,w
+}.
+}
+\]
+
+For the reference parameters,
+
+\[
+\boxed{
+g_K=0.03608.
+}
+\]
+
+At \(g=g_K\), the threshold is reached only asymptotically in the model
+without perturbation: the period diverges. For \(g>g_K\), the pressure
+eventually crosses \(\Theta\) after each relaxation.
+
+This formula characterizes the appearance of a sustained event
+activity. It says nothing, on its own, about the stability of the rest state
+in the variables \((x,v)\).
+
+\subsection{Return map for \texorpdfstring{$\chi$}{chi}}
+\label{annexe-r2-retour-chi}
+
+Write
+
+\[
+\chi_n^+
+\]
+
+for the load immediately after the \(n\)-th event.
+
+For a given value \(\chi_n^+\), the time
+\(\Delta_n\) until the next event is the smallest positive zero
+of
+
+\[
+p(t;\chi_n^+,r_P\Theta)-\Theta.
+\]
+
+The load just before the next event equals
+
+\[
+\chi_{n+1}^-
+=
+\chi_\infty
++
+\left(
+\chi_n^+-\chi_\infty
+\right)
+e^{-\lambda_\chi\Delta_n}.
+\]
+
+After the jump,
+
+\[
+\boxed{
+\chi_{n+1}^+
+=
+(1-r_\chi)
+\left[
+\chi_\infty
++
+\left(
+\chi_n^+-\chi_\infty
+\right)
+e^{-\lambda_\chi\Delta_n}
+\right].
+}
+\]
+
+This relation defines a scalar return map
+
+\[
+\chi_{n+1}^+
+=
+\mathcal R_g(\chi_n^+).
+\]
+
+It is explicit once \(\Delta_n\) has been computed, but
+\(\Delta_n\) remains the solution of a transcendental equation.
+
+\subsection{Fixed cycle of the interface}
+\label{annexe-r2-cycle-fixe}
+
+On a periodic cycle, the period is constant:
+
+\[
+\Delta_n=\Delta.
+\]
+
+Set
+
+\[
+E_\chi
+=
+e^{-\lambda_\chi\Delta}.
+\]
+
+The pre- and post-event values satisfy
+
+\[
+\chi_\ast^+
+=
+(1-r_\chi)\chi_\ast^-,
+\]
+
+and
+
+\[
+\chi_\ast^-
+=
+\chi_\infty
++
+\left(
+\chi_\ast^+-\chi_\infty
+\right)E_\chi.
+\]
+
+Eliminating \(\chi_\ast^+\), we obtain
+
+\[
+\chi_\ast^-
+\left[
+1-(1-r_\chi)E_\chi
+\right]
+=
+\chi_\infty
+\left(
+1-E_\chi
+\right).
+\]
+
+Thus,
+
+\[
+\boxed{
+\chi_\ast^-(\Delta)
+=
+\chi_\infty
+\frac{
+1-e^{-\lambda_\chi\Delta}
+}{
+1-(1-r_\chi)e^{-\lambda_\chi\Delta}
+}.
+}
+\]
+
+And
+
+\[
+\boxed{
+\chi_\ast^+(\Delta)
+=
+(1-r_\chi)\chi_\ast^-(\Delta).
+}
+\]
+
+The period is determined by the equation
+
+\[
+\boxed{
+p
+\left(
+\Delta;
+\chi_\ast^+(\Delta),
+r_P\Theta
+\right)
+=
+\Theta.
+}
+\]
+
+This is a transcendental scalar equation in \(\Delta\).
+
+For the parameters studied and \(g>g_K\), numerical solution
+gives an attracting cycle of the interface. The existence of the threshold \(g_K\)
+and the preceding formulas are analytical; global uniqueness and
+attractivity of the cycle for every admissible value of the
+parameters are not proved here.
+
+\subsection{Return map for the trace}
+\label{annexe-r2-retour-trace}
+
+Between two events,
+
+\[
+\theta(t)
+=
+\theta_n^+e^{-\beta t}.
+\]
+
+Just before the next event,
+
+\[
+\theta_{n+1}^-
+=
+e^{-\beta\Delta}\theta_n^+.
+\]
+
+The quantum adds
+
+\[
+\kappa_Q\chi_\ast^-.
+\]
+
+The trace map is therefore
+
+\[
+\boxed{
+\theta_{n+1}^+
+=
+e^{-\beta\Delta}\theta_n^+
++
+\kappa_Q\chi_\ast^-.
+}
+\]
+
+This is a contracting affine map, since
+
+\[
+0<e^{-\beta\Delta}<1.
+\]
+
+Its fixed point is
+
+\[
+\boxed{
+\theta_\infty^+
+=
+\frac{
+\kappa_Q\chi_\ast^-
+}{
+1-e^{-\beta\Delta}
+}.
+}
+\]
+
+The value just before the event is
+
+\[
+\boxed{
+\theta_\infty^-
+=
+e^{-\beta\Delta}
+\theta_\infty^+.
+}
+\]
+
+\subsection{Exact time average of the trace}
+\label{annexe-r2-moyenne-trace}
+
+On the fixed cycle,
+
+\[
+\theta_\ast(t)
+=
+\theta_\infty^+
+e^{-\beta t},
+\qquad
+0\leq t<\Delta.
+\]
+
+Its time average is
+
+\[
+\bar\theta
+=
+\frac{1}{\Delta}
+\int_0^\Delta
+\theta_\infty^+
+e^{-\beta t}
+\,\mathrm dt.
+\]
+
+Hence
+
+\[
+\bar\theta
+=
+\frac{
+\theta_\infty^+
+\left(
+1-e^{-\beta\Delta}
+\right)
+}{
+\beta\Delta
+}.
+\]
+
+Using the fixed-point formula,
+
+\[
+\boxed{
+\bar\theta
+=
+\frac{
+\kappa_Q\chi_\ast^-
+}{
+\beta\Delta
+}.
+}
+\]
+
+The quantity
+
+\[
+\frac{\kappa_Q\chi_\ast^-}{\Delta}
+\]
+
+is the mean rate of trace delivered by the events. The mean trace
+is this rate divided by the forgetting rate \(\beta\).
+
+\begin{quote}
+\resultheading{Proposition}{prop:E-trace-moyenne-R2}{}
+In the stationary event cycle of R2,
+\[
+\text{mean trace}
+=
+\frac{
+\text{quantum per event}
+}{
+\text{period}\times\text{forgetting rate}
+}.
+\]
+\end{quote}
+
+This identity is exact once \(\Delta\) is known.
+
+\subsection{Verification of the mean law}
+\label{annexe-r2-verification-moyenne}
+
+For four strengths tested, the predicted and measured values of
+\(\bar\theta\) are:
+
+\[
+\begin{array}{c|cc}
+ & \text{predicted} & \text{measured}\\
+\hline
+1&0.1293&0.1288\\
+2&0.2886&0.2885\\
+3&0.3953&0.3952\\
+4&0.7216&0.7216
+\end{array}
+\]
+
+The discrepancies observed come from the numerical integration and
+detection of the events. The analytical relation itself
+contains no fitted parameter. For a complete reproduction, the
+associated numerical report must export, for each row, the pair
+\((\Delta(g),\chi_\ast^-(g))\) used in
+\(\bar\theta=\kappa_Q\chi_\ast^-/(\beta\Delta)\). These intermediate
+values are not reconstructed from the rounded values of the table
+alone.
+
+\subsection{Linear dynamics of \texorpdfstring{$(x,v)$}{(x,v)} on the cycle}
+\label{annexe-r2-dynamique-lineaire}
+
+The cycle of the interface creates a sawtooth trace. On the
+diagonal,
+
+\[
+\tau(t)
+=
+(\theta_\ast(t),\theta_\ast(t)),
+\]
+
+hence
+
+\[
+r_\ast(t)
+=
+\|\tau(t)\|
+=
+\sqrt2\,\theta_\ast(t).
+\]
+
+The linearization of the state dynamics around the rest state is
+
+\[
+\frac{\mathrm d}{\mathrm dt}
+\begin{pmatrix}
+\delta x\\
+\delta v
+\end{pmatrix}
+=
+A_g(t)
+\begin{pmatrix}
+\delta x\\
+\delta v
+\end{pmatrix},
+\]
+
+with
+
+\[
+\boxed{
+A_g(t)
+=
+\begin{pmatrix}
+0&1\\
+\zeta-m(r_\ast(t))
+&
+-\Gamma(r_\ast(t))
+\end{pmatrix}.
+}
+\]
+
+The matrix \(A_g(t)\) is periodic with period \(\Delta(g)\).
+
+Write \(\Phi_g(t)\) for the fundamental matrix defined by
+
+\[
+\dot\Phi_g(t)
+=
+A_g(t)\Phi_g(t),
+\qquad
+\Phi_g(0)=I_2.
+\]
+
+At the Kairos event, the position is unchanged and the velocity is relaxed:
+
+\[
+\delta x^+=\delta x^-,
+\qquad
+\delta v^+=r_V\delta v^-.
+\]
+
+The linear jump matrix is therefore
+
+\[
+R_V
+=
+\begin{pmatrix}
+1&0\\
+0&r_V
+\end{pmatrix}.
+\]
+
+The monodromy matrix, from an instant immediately after one
+event to the next, is
+
+\[
+\boxed{
+\mathcal M_g
+=
+R_V\Phi_g(\Delta(g)).
+}
+\]
+
+The periodic rest state is linearly stable in this reduction if
+
+\[
+\rho_{\mathrm{sp}}(\mathcal M_g)<1,
+\]
+
+where \(\rho_{\mathrm{sp}}\) denotes the spectral radius.
+
+It loses its stability when the dominant multiplier crosses the
+unit circle:
+
+\[
+\boxed{
+\rho_{\mathrm{sp}}(\mathcal M_{g_F})=1.
+}
+\]
+
+The period \(\Delta(g)\) and the fundamental matrix must be
+computed numerically. The Floquet multiplier is therefore not
+available in closed form.
+
+\subsection{Scope of the monodromy used}
+\label{annexe-r2-portee-monodromie}
+
+The preceding formula is the monodromy of the reduced cycle used in
+Book II:
+
+\begin{itemize}
+\item
+  the event schedule is determined by the subsystem
+  \((\chi,p)\) at rest;
+\item
+  the variables \((x,v)\) evolve linearly between events according to this
+  schedule;
+\item
+  the relaxation of \(v\) is included through \(R_V\).
+\end{itemize}
+
+In the complete core, the pressure also contains terms in
+\(\|x\|\) and \(\|v\|\). These norms are not differentiable at
+rest. A complete saltation analysis would require either a
+regularization or a directional study of this dependence of the
+event times.
+
+The threshold computed below therefore has the status of a stability threshold of the
+reduced R2 cycle, the one actually used in the experiments of
+Book II.
+
+\subsection{Floquet threshold}
+\label{annexe-r2-gf}
+
+Numerical computation of the dominant multiplier gives
+
+\[
+\boxed{
+g_F=0.0763.
+}
+\]
+
+This threshold is the local analogue of the stability threshold of the rest state in a
+system with periodic coefficients.
+
+It is distinct from \(g_K\):
+
+\[
+g_K<g_F.
+\]
+
+For
+
+\[
+g_K<g<g_F,
+\]
+
+the interface already produces sustained events, but the rest state remains
+stable in the variables \((x,v)\).
+
+\subsection{Quasi-static approximation}
+\label{annexe-r2-quasi-statique}
+
+Define the scalar threshold per component
+
+\[
+\theta_{\mathrm{ign}}
+=
+\frac{\tau_{\mathrm{ign}}}{\sqrt2}.
+\]
+
+A simple approximation replaces the periodic trace by its mean
+and imposes
+
+\[
+\bar\theta(g)
+=
+\theta_{\mathrm{ign}}.
+\]
+
+The threshold obtained is
+
+\[
+\boxed{
+g_F^{qs}=0.0760.
+}
+\]
+
+The relative discrepancy with the Floquet computation is about
+
+\[
+0.4\,\%.
+\]
+
+This proximity is explained by the separation of time scales:
+
+\[
+\Delta(g)
+\simeq3\text{ to }4,
+\]
+
+whereas
+
+\[
+\frac{1}{\beta}
+\simeq8.3.
+\]
+
+The trace varies little on the scale of one cycle. The mean therefore retains
+the essential local information.
+
+The symbol \(g_F^{qs}\) does not denote a fifth threshold. It is
+an approximation of \(g_F\).
+
+\subsection{Validation, instability and appropriation}
+\label{annexe-r2-validation-appropriation}
+
+Three logical events must be kept separate.
+
+\subsubsection{Event activity}
+
+\[
+g>g_K
+\]
+
+means that the interface can produce Kairos events indefinitely under
+sustained contact.
+
+\subsubsection{Loss of stability of the rest state}
+
+\[
+g>g_F
+\]
+
+means that the periodic cycle of the rest state is locally unstable in
+the Floquet reduction.
+
+\subsubsection{Appropriation}
+
+Appropriation requires the trajectory to cross a separatrix and
+to rejoin, after decoupling, a different autonomous attractor.
+
+For the initial perturbation and the reference protocol,
+
+\[
+\boxed{
+g_{\mathrm{app}}^{R2}
+(x_0;\mathcal P)
+=
+0.1632.
+}
+\]
+
+This value depends:
+
+\begin{itemize}
+\item
+  on the initial perturbation \(x_0\);
+\item
+  on the protocol \(\mathcal P\);
+\item
+  on the phase of the event cycle;
+\item
+  on the structure of the basins.
+\end{itemize}
+
+It is therefore neither \(g_K\), nor \(g_F\), nor a universal structural
+threshold.
+
+At \(g=0.10\), the reference protocol produces
+
+\[
+271
+\]
+
+Kairos events and a maximal trace above the instability threshold, without
+appropriation. The system is captured by a resistant configuration
+under pulsed load.
+
+Thus,
+
+\[
+\boxed{
+\text{event validation}
+\neq
+\text{appropriation}.
+}
+\]
+
+\subsection{Pulsed resistance}
+\label{annexe-r2-resistance-pulsee}
+
+In the continuous model R0, the resistant branch loses its stability at
+
+\[
+g_H^0=0.1285.
+\]
+
+Under R2, a slow ramp initialized on the pulsed resistant attractor
+shows no loss of stability up to
+
+\[
+g=0.30.
+\]
+
+The correct conclusion is therefore
+
+\[
+\boxed{
+g_H^{R2}>0.30
+}
+\]
+
+in the sense of an experimental bound.
+
+This notation does not mean that a Hopf threshold has been located
+beyond \(0.30\). Several possibilities remain open:
+
+\begin{itemize}
+\item
+  a more distant threshold;
+\item
+  another bifurcation;
+\item
+  a resistance stable over the whole testable range;
+\item
+  a change of attractor followed by the ramp.
+\end{itemize}
+
+\subsection{Hierarchy of the four thresholds}
+\label{annexe-r2-hierarchie}
+
+For the protocol and parameters studied,
+
+\[
+\boxed{
+g_K
+<
+g_F
+<
+g_{\mathrm{app}}^{R2}
+<
+g_H^{R2}.
+}
+\]
+
+The four objects are:
+
+\[
+\begin{array}{c|c|l}
+\text{symbol}
+&
+\text{value}
+&
+\text{nature}
+\\
+\hline
+g_K
+&
+0.03608
+&
+\text{sustained event activity}
+\\
+g_F
+&
+0.0763
+&
+\text{loss of stability of the periodic rest state}
+\\
+g_{\mathrm{app}}^{R2}(x_0;\mathcal P)
+&
+0.1632
+&
+\text{basin crossing and persistence}
+\\
+g_H^{R2}
+&
+>0.30
+&
+\text{no resistant breakdown observed before this bound}
+\end{array}
+\]
+
+The quasi-static threshold
+
+\[
+g_F^{qs}=0.0760
+\]
+
+is an approximation of \(g_F\), not an additional object.
+
+\section{Structural comparison of R1 and R2}
+\label{annexe-interfaces-comparaison}
+
+R1 and R2 protect the system through two distinct mechanisms.
+
+\subsection{R1 acts on the amplitude}
+
+\[
+g
+\longmapsto
+g_{\mathrm{eff}}^\infty(g)
+=
+\frac{\rho g}{\rho+\eta gw}.
+\]
+
+The coupling is continuous, but capped.
+
+\subsection{R2 acts on the temporality}
+
+\[
+gw
+\longmapsto
+\left\{
+\kappa_Q\chi_n^-
+\right\}_{n\geq0}.
+\]
+
+The raw coupling feeds the interface continuously, but the trace receives
+quanta separated by an endogenous cadence.
+
+The equivalent continuous load is
+
+\[
+\boxed{
+\text{mean writing rate}
+=
+\frac{\kappa_Q\chi_\ast^-}{\Delta}.
+}
+\]
+
+Thus:
+
+\[
+\boxed{
+\begin{aligned}
+\text{R1}
+&:
+\text{how much can enter?}
+\\
+\text{R2}
+&:
+\text{when and in what form does it enter?}
+\end{aligned}
+}
+\]
+
+\section{Results established and limits}
+\label{annexe-interfaces-limites}
+
+\subsection{Analytical results}
+
+This appendix establishes:
+
+\begin{itemize}
+\item
+  the exact solution of R1;
+\item
+  the effective coupling and its ceiling;
+\item
+  the threshold transport formula;
+\item
+  the condition for a threshold to be inaccessible;
+\item
+  the absence of hysteresis in minimal R1;
+\item
+  the explicit solutions for \(\chi\) and \(p\) between two events;
+\item
+  the exact formula for \(g_K\);
+\item
+  the return map for \(\chi\);
+\item
+  the transcendental characterization of \(\Delta\);
+\item
+  the affine trace map;
+\item
+  the exact formula for its time average;
+\item
+  the construction of the reduced monodromy matrix.
+\end{itemize}
+
+\subsection{Analytical results completed numerically}
+
+The following values require a numerical solution or
+integration:
+
+\[
+g_F=0.0763,
+\]
+
+\[
+g_F^{qs}=0.0760,
+\]
+
+the periods \(\Delta(g)\), and the values of
+\(T^\ast\) under R1.
+
+\subsection{Basin or protocol facts}
+
+The following quantities are not universal thresholds:
+
+\[
+g_{\mathrm{app}}^{R2}
+(x_0;\mathcal P)
+=
+0.1632,
+\]
+
+and
+
+\[
+g_H^{R2}>0.30.
+\]
+
+The first depends on the protocol and on the initial condition. The second
+is only a bound obtained from a numerical ramp.
+
+\subsection{Questions left to the numerical appendix}
+
+The following are not developed here:
+
+\begin{itemize}
+\item
+  the summation bands as a function of the delay;
+\item
+  the phase predictor;
+\item
+  the controls at comparable net load;
+\item
+  scalar preconditioning;
+\item
+  vector memory and directional compatibility.
+\end{itemize}
+
+These results require above all a precise description of the protocols
+and of the numerical validations. They therefore belong to the following appendix.

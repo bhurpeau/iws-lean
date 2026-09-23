@@ -1,0 +1,998 @@
+\section{Aim of the appendix}\label{annexe-energie-but}
+
+This appendix details the proof used to control the variables
+\(H\) and \(V\) in the hybrid core. The difficulty comes from the fact that one and the
+same functional does not possess the two properties we
+need:
+
+\begin{itemize}
+\item
+  the functional \(\mathcal L\), which contains a cross term, yields decay
+  along flows;
+\item
+  the energy \(E\), without cross term, cannot increase at jumps.
+\end{itemize}
+
+The proof combines these two functionals. It gives a sufficient
+condition for global control of the trajectories. It does not cover the
+main parameter set, in particular \(\lambda=2\).
+
+\section{Notation and assumptions}\label{annexe-energie-hypotheses}
+
+To lighten the notation, we gather the nodal variables in the
+vectors \(H=(H_1,\ldots,H_N)\) and \(V=(V_1,\ldots,V_N)\), endowed with the
+product Euclidean norm:
+
+\[
+\|H\|^2=\sum_{i=1}^N\|H_i\|^2,
+\qquad
+\|V\|^2=\sum_{i=1}^N\|V_i\|^2.
+\]
+
+Between two events,
+
+\[
+\dot H_i=V_i,
+\]
+
+\[
+\dot V_i
+=
+-\Gamma(\tau_i)V_i
+-M(\tau_i)H_i
++f_i(t),
+\]
+
+where
+
+\[
+f_i(t)
+=
+\zeta\,\tanh\!\bigl((\widetilde A H)_i\bigr)+u_i(t).
+\]
+
+Since \(\tanh\) is bounded and \(\|u_i(t)\|\leq u_{\max}\),
+
+\[
+\|f_i(t)\|
+\leq
+B,
+\qquad
+B:=\zeta\sqrt d+u_{\max}.
+\]
+
+The bounds already established on the trace give
+
+\[
+m_0I_d\preceq M(\tau_i)\preceq I_d,
+\qquad
+m_0=\frac{1}{1+\lambda},
+\]
+
+\[
+\gamma_0
+\leq
+\Gamma(\tau_i)
+\leq
+\bar\Gamma,
+\]
+
+and
+
+\[
+\|\dot M(\tau_i)\|
+\leq
+\mu.
+\]
+
+Here, with the same trace bound as in Appendix A,
+\[
+\bar\tau
+=
+\max_i\max\left\{\|\tau_i(t_0)\|_2,
+\frac{\alpha\sqrt d}{\beta}\right\},
+\]
+and
+
+\[
+\bar\Gamma
+=
+\gamma_0+\gamma_1\bar\tau,
+\qquad
+\mu
+=
+L_M(\lambda)
+\bigl(\alpha\sqrt d+\beta\bar\tau\bigr).
+\]
+
+\section{The two functionals}\label{annexe-energie-deux-fonctionnelles}
+
+We first define the energy without cross term:
+
+\[
+E
+=
+\sum_{i=1}^N
+\left[
+\frac12\|V_i\|^2
++
+\frac12H_i^\top M(\tau_i)H_i
+\right].
+\]
+
+We then introduce
+
+\[
+\mathcal L
+=
+E
++
+\varepsilon
+\sum_{i=1}^N H_i\cdot V_i,
+\qquad
+\varepsilon>0.
+\]
+
+The cross term produces a negative term in \(\|H\|^2\) in the derivative of
+\(\mathcal L\). It complicates, on the other hand, the analysis of the jumps.
+
+\section{Equivalence between \texorpdfstring{$E$}{E} and \texorpdfstring{$\mathcal L$}{L}}
+\label{annexe-energie-equivalence}
+
+The spectral bound \(M(\tau_i)\succeq m_0I_d\) gives
+
+\[
+E
+\geq
+\frac12\|V\|^2
++
+\frac{m_0}{2}\|H\|^2.
+\]
+
+Consequently,
+
+\[
+\|V\|
+\leq
+\sqrt{2E},
+\qquad
+\|H\|
+\leq
+\sqrt{\frac{2E}{m_0}}.
+\]
+
+The Cauchy--Schwarz inequality then gives
+
+\[
+\left|
+\sum_{i=1}^N H_i\cdot V_i
+\right|
+\leq
+\|H\|\,\|V\|
+\leq
+\frac{2E}{\sqrt{m_0}}.
+\]
+
+Thus,
+
+\[
+\mathcal L
+\geq
+E-\frac{2\varepsilon}{\sqrt{m_0}}E
+=
+c^{-}\,E,
+\]
+
+and
+
+\[
+\mathcal L
+\leq
+E+\frac{2\varepsilon}{\sqrt{m_0}}E
+=
+c^{+}\,E,
+\]
+
+with
+
+\[
+c^{-}
+=
+1-\frac{2\varepsilon}{\sqrt{m_0}},
+\qquad
+c^{+}
+=
+1+\frac{2\varepsilon}{\sqrt{m_0}}.
+\]
+
+If
+
+\[
+0<\varepsilon<\frac{\sqrt{m_0}}{2},
+\]
+
+then \(c^{-}>0\) and
+
+\[
+\boxed{
+c^{-}\,E
+\leq
+\mathcal L
+\leq
+c^{+}\,E
+}.
+\]
+
+The symbol \(c^{-}\,E\) denotes the product of the constant \(c^{-}\) with
+the energy \(E\).
+
+\section{Derivative of \texorpdfstring{$\mathcal L$}{L} along flows}
+\label{annexe-energie-derivee-flot}
+
+We compute the derivative for one node, then sum.
+
+On the one hand,
+
+\[
+\frac{\mathrm d}{\mathrm dt}
+\left(\frac12\|V_i\|^2\right)
+=
+V_i\cdot\dot V_i
+=
+-\Gamma_i\|V_i\|^2
+-
+V_i^\top M_iH_i
++
+V_i\cdot f_i,
+\]
+
+where, to lighten the notation,
+
+\[
+\Gamma_i=\Gamma(\tau_i),
+\qquad
+M_i=M(\tau_i).
+\]
+
+On the other hand,
+
+\[
+\frac{\mathrm d}{\mathrm dt}
+\left(
+\frac12H_i^\top M_iH_i
+\right)
+=
+V_i^\top M_iH_i
++
+\frac12H_i^\top\dot M_iH_i.
+\]
+
+The two mixed terms \(V_i^\top M_iH_i\) cancel.
+
+Finally,
+
+\[
+\frac{\mathrm d}{\mathrm dt}
+\left(
+\varepsilon H_i\cdot V_i
+\right)
+=
+\varepsilon\|V_i\|^2
++
+\varepsilon H_i\cdot\dot V_i,
+\]
+
+hence
+
+\[
+\frac{\mathrm d}{\mathrm dt}
+\left(
+\varepsilon H_i\cdot V_i
+\right)
+=
+\varepsilon\|V_i\|^2
+-
+\varepsilon\Gamma_iH_i\cdot V_i
+-
+\varepsilon H_i^\top M_iH_i
++
+\varepsilon H_i\cdot f_i.
+\]
+
+Adding these up,
+
+\[
+\begin{aligned}
+\dot{\mathcal L}
+={}&
+-\sum_i(\Gamma_i-\varepsilon)\|V_i\|^2
+-\varepsilon\sum_iH_i^\top M_iH_i
+-\varepsilon\sum_i\Gamma_iH_i\cdot V_i
+\\
+&+
+\frac12\sum_iH_i^\top\dot M_iH_i
++
+\sum_iV_i\cdot f_i
++
+\varepsilon\sum_iH_i\cdot f_i.
+\end{aligned}
+\]
+
+\section{Control of the quadratic part}
+\label{annexe-energie-partie-quadratique}
+
+The uniform bounds give
+
+\[
+-\sum_i(\Gamma_i-\varepsilon)\|V_i\|^2
+\leq
+-(\gamma_0-\varepsilon)\|V\|^2,
+\]
+
+\[
+-\varepsilon\sum_iH_i^\top M_iH_i
+\leq
+-\varepsilon m_0\|H\|^2,
+\]
+
+and
+
+\[
+\frac12\sum_iH_i^\top\dot M_iH_i
+\leq
+\frac{\mu}{2}\|H\|^2.
+\]
+
+For the cross term, we use
+
+\[
+\varepsilon\bar\Gamma\|H\|\,\|V\|
+\leq
+\frac{\varepsilon m_0}{4}\|H\|^2
++
+\frac{\varepsilon\bar\Gamma^2}{m_0}\|V\|^2.
+\]
+
+We therefore obtain
+
+\[
+\dot{\mathcal L}
+\leq
+-A_V\|V\|^2
+-A_H\|H\|^2
++
+\sum_iV_i\cdot f_i
++
+\varepsilon\sum_iH_i\cdot f_i,
+\]
+
+with
+
+\[
+A_V
+=
+\gamma_0
+-
+\varepsilon
+\left(
+1+\frac{\bar\Gamma^2}{m_0}
+\right),
+\]
+
+and
+
+\[
+A_H
+=
+\frac{3\varepsilon m_0}{4}
+-
+\frac{\mu}{2}.
+\]
+
+For \(A_V>0\) and \(A_H>0\), it suffices to choose
+\(\varepsilon\) such that
+
+\[
+\frac{2\mu}{3m_0}
+<
+\varepsilon
+<
+\frac{\gamma_0}
+{2\left(1+\bar\Gamma^2/m_0\right)}.
+\]
+
+Such a choice is possible if
+
+\[
+\boxed{
+\mu
+<
+\frac{3m_0\gamma_0}
+{4\left(1+\bar\Gamma^2/m_0\right)}
+}
+\tag{S}
+\]
+
+This condition is sufficient, not necessary. The constants used here are uniform over the whole admissible range of \(\|\tau\|\) and do not account for their shared dependence on \(\tau\). Their quantitative conservatism is discussed in section~\ref{annexe-energie-limites}. The factor \(1/2\) in the upper bound imposed on \(\varepsilon\) keeps an explicit margin:
+
+\[
+A_V\geq\frac{\gamma_0}{2}.
+\]
+
+\section{Absorption of the bounded input}
+\label{annexe-energie-entree-bornee}
+
+Since \(\|f_i\|\leq B\),
+
+\[
+\sum_iV_i\cdot f_i
+\leq
+B\sum_i\|V_i\|,
+\]
+
+and
+
+\[
+\varepsilon\sum_iH_i\cdot f_i
+\leq
+\varepsilon B\sum_i\|H_i\|.
+\]
+
+For each node, Young's inequality gives
+
+\[
+B\|V_i\|
+\leq
+\frac{A_V}{2}\|V_i\|^2
++
+\frac{B^2}{2A_V},
+\]
+
+and
+
+\[
+\varepsilon B\|H_i\|
+\leq
+\frac{A_H}{2}\|H_i\|^2
++
+\frac{\varepsilon^2B^2}{2A_H}.
+\]
+
+After summation,
+
+\[
+\dot{\mathcal L}
+\leq
+-\frac{A_V}{2}\|V\|^2
+-\frac{A_H}{2}\|H\|^2
++b,
+\]
+
+where
+
+\[
+b
+=
+\frac{NB^2}{2}
+\left(
+\frac{1}{A_V}
++
+\frac{\varepsilon^2}{A_H}
+\right).
+\]
+
+Set
+
+\[
+d_0=\min(A_V,A_H).
+\]
+
+Since \(M_i\preceq I_d\),
+
+\[
+E
+\leq
+\frac12
+\left(
+\|V\|^2+\|H\|^2
+\right),
+\]
+
+and then
+
+\[
+\mathcal L
+\leq
+\frac{c^{+}}{2}
+\left(
+\|V\|^2+\|H\|^2
+\right).
+\]
+
+It follows that
+
+\[
+\|V\|^2+\|H\|^2
+\geq
+\frac{2}{c^{+}}\mathcal L.
+\]
+
+Consequently,
+
+\[
+\dot{\mathcal L}
+\leq
+-\frac{d_0}{c^{+}}\mathcal L+b.
+\]
+
+Setting
+
+\[
+a=\frac{d_0}{2c^{+}},
+\]
+
+we obtain the form used in the body of the text:
+
+\[
+\boxed{
+\dot{\mathcal L}
+\leq
+-2a\mathcal L+b
+}.
+\]
+
+On a flow interval of duration \(T\),
+
+\[
+\boxed{
+\mathcal L(t+T)
+\leq
+e^{-2aT}\mathcal L(t)
++
+\frac{b}{2a}
+\left(
+1-e^{-2aT}
+\right)
+}.
+\]
+
+In particular,
+
+\[
+\mathcal L(t+T)
+\leq
+e^{-2aT}\mathcal L(t)
++
+\frac{b}{2a}.
+\]
+
+\section{Exact effect of a jump on the two functionals}
+\label{annexe-energie-effet-saut}
+
+At a jump of the node \(i^\ast\),
+
+\[
+V_{i^\ast}^+=r_VV_{i^\ast}^-,
+\]
+
+while \(H\), \(\tau\) and \(M(\tau)\) do not change.
+
+For the energy \(E\),
+
+\[
+E^+
+=
+E^-
+-
+\frac12(1-r_V^2)
+\|V_{i^\ast}^-\|^2.
+\]
+
+Thus,
+
+\[
+\boxed{E^+\leq E^-}.
+\]
+
+For \(\mathcal L\),
+
+\[
+\Delta\mathcal L
+=
+\mathcal L^+-\mathcal L^-
+=
+-\frac12(1-r_V)(1+r_V)\|V\|^2
+-
+\varepsilon(1-r_V)H\cdot V,
+\]
+
+where \(H=H_{i^\ast}^-\) and \(V=V_{i^\ast}^-\).
+
+The second term may be positive when \(H\cdot V<0\). We therefore bound
+
+\[
+-H\cdot V
+\leq
+\|H\|\,\|V\|.
+\]
+
+This yields
+
+\[
+\Delta\mathcal L
+\leq
+(1-r_V)
+\left[
+\varepsilon\|H\|\,\|V\|
+-
+\frac{1+r_V}{2}\|V\|^2
+\right].
+\]
+
+For fixed \(H\), the right-hand side is a concave polynomial in
+\(y=\|V\|\). Its maximum is attained at
+
+\[
+y
+=
+\frac{\varepsilon\|H\|}{1+r_V}.
+\]
+
+We obtain
+
+\[
+\Delta\mathcal L
+\leq
+\frac{1-r_V}{2(1+r_V)}
+\varepsilon^2\|H\|^2
+\leq
+\frac{\varepsilon^2}{2}\|H\|^2.
+\]
+
+The equivalence \(c^{-}E\leq\mathcal L\) gives
+
+\[
+\|H_{i^\ast}\|^2
+\leq
+\frac{2E}{m_0}
+\leq
+\frac{2\mathcal L^-}{c^{-}m_0}.
+\]
+
+Consequently,
+
+\[
+\mathcal L^+
+\leq
+\left(
+1+
+\frac{\varepsilon^2}{c^{-}m_0}
+\right)
+\mathcal L^-.
+\]
+
+Setting
+
+\[
+q
+=
+\frac{\varepsilon^2}{c^{-}m_0},
+\]
+
+we obtain
+
+\[
+\boxed{
+\mathcal L^+
+\leq
+(1+q)\mathcal L^-
+}.
+\]
+
+This bound is deliberately uniform in \(r_V\). The sharper
+bound retains the factor \((1-r_V)/(1+r_V)\).
+
+\section{Minimal time between two jumps of the same node}
+\label{annexe-energie-temps-sejour}
+
+Suppose that, on a portion of an execution,
+
+\[
+\mathcal L\leq K.
+\]
+
+Since \(c^{-}E\leq\mathcal L\),
+
+\[
+\|H_i\|
+\leq
+\sqrt{\frac{2K}{c^{-}m_0}},
+\]
+
+and
+
+\[
+\|V_i\|
+\leq
+\sqrt{\frac{2K}{c^{-}}}.
+\]
+
+The pressure satisfies
+
+\[
+\dot P_i
+=
+\kappa_1\|H_i\|
++
+\kappa_2\|V_i\|
+-
+\kappa_3P_i.
+\]
+
+Dropping the negative term,
+
+\[
+\dot P_i
+\leq
+\kappa_1
+\sqrt{\frac{2K}{c^{-}m_0}}
++
+\kappa_2
+\sqrt{\frac{2K}{c^{-}}}
+=:\nu(K).
+\]
+
+After a jump,
+
+\[
+P_i^+=r_P\Theta.
+\]
+
+Before it can jump again, the same node must therefore accumulate at
+least
+
+\[
+(1-r_P)\Theta.
+\]
+
+The continuous time required is at least
+
+\[
+\boxed{
+\delta(K)
+=
+\frac{(1-r_P)\Theta}{\nu(K)}
+}.
+\]
+
+In every half-open window of continuous time
+\([t,t+\delta(K))\), each node jumps at most once. There are therefore at
+most \(N\) jumps in such a window.
+
+\section{Combining flow and jumps}
+\label{annexe-energie-combinaison}
+
+Consider a continuous-time interval of duration \(T\) containing
+\(k\) jumps. Combining the flow estimate with the jump
+bound gives
+
+\[
+\mathcal L_{\text{end}}
+\leq
+(1+q)^k
+\left[
+e^{-2aT}\mathcal L_{\text{start}}
++
+\frac{b}{2a}
+\right].
+\]
+
+This bound is obtained by applying successively the affine
+estimate during each flow phase and the multiplication by \(1+q\)
+at each jump. The constant term \(b/(2a)\) is likewise bounded by the
+total factor \((1+q)^k\).
+
+One difficulty must be treated explicitly: contraction over
+a complete window does not, on its own, exclude a
+transient increase inside that window. We therefore introduce
+two levels:
+
+\begin{itemize}
+\item
+  \(R\), the target bound at the ends of the windows;
+\item
+  \(\widehat R\), the envelope permitted inside the windows.
+\end{itemize}
+
+Set
+
+\[
+r_J=(1+q)^N,
+\qquad
+C=\frac{b}{2a},
+\]
+
+and
+
+\[
+\boxed{
+\widehat R
+=
+r_J(R+C)
+}.
+\]
+
+Suppose
+
+\[
+\mathcal L(0)\leq R.
+\]
+
+As long as \(\mathcal L\leq\widehat R\), a window of length
+\(\delta(\widehat R)\) contains at most \(N\) jumps. On every portion
+of such a window,
+
+\[
+\mathcal L(t)
+\leq
+r_J\bigl(R+C\bigr)
+=
+\widehat R.
+\]
+
+A first-crossing argument therefore shows that
+\(\mathcal L\) cannot exceed \(\widehat R\) inside the
+window.
+
+At the end of a complete window,
+
+\[
+\mathcal L_{\text{next}}
+\leq
+r_J
+\left[
+e^{-2a\delta(\widehat R)}R+C
+\right].
+\]
+
+The quantity \(\widehat R=r_J(R+C)\) is determined first by the
+choice of \(R\), and \(\delta(\widehat R)\) is then deduced from it. The following
+condition is therefore a constraint on the parameters verified a
+posteriori, and not an implicit equation in \(R\).
+
+It then suffices to impose
+
+\[
+\boxed{
+r_J
+e^{-2a\delta(\widehat R)}
+\leq
+\frac12
+}
+\]
+
+and
+
+\[
+\boxed{
+R
+\geq
+2r_JC
+=
+r_J\frac{b}{a}
+}.
+\tag{$Z_R^\sharp$}
+\]
+
+In that case,
+
+\[
+\mathcal L_{\text{next}}
+\leq
+\frac{R}{2}
++
+r_JC
+\leq R.
+\]
+
+The argument can be repeated over all successive windows.
+
+\section{Final result}
+\label{annexe-energie-resultat-final}
+
+\begin{quote}
+\resultheading{Proposition}{prop:B-bornitude-conditionnelle}{}
+Assume condition \((S)\). Choose
+\(\varepsilon<\sqrt{m_0}/2\) in the interval indicated above, and
+define \(a\), \(b\), \(c^{-}\), \(q\), \(r_J\), \(R\) and
+\(\widehat R\) as previously. If
+\(\mathcal L(0)\leq R\) and if \((Z_R^\sharp)\) is satisfied, then
+\[
+\mathcal L(t)\leq\widehat R
+\]
+for all continuous time \(t\). The variables \(H_i\) and \(V_i\)
+therefore remain bounded along the whole hybrid execution.
+\end{quote}
+
+Indeed,
+
+\[
+\|H_i(t)\|
+\leq
+\sqrt{\frac{2\widehat R}{c^{-}m_0}},
+\qquad
+\|V_i(t)\|
+\leq
+\sqrt{\frac{2\widehat R}{c^{-}}}.
+\]
+
+The proof gives an explicit bound, but a conservative one.
+
+\section{Difference from the abbreviated formulation in the body of the text}
+\label{annexe-energie-correction-formulation}
+
+An earlier formulation used \(R\) directly both as a
+bound at the ends of the windows and as a bound at every instant. This
+presentation was too hasty: a jump can increase
+\(\mathcal L\) before the flow compensates that increase.
+
+The envelope \(\widehat R\) now separates:
+
+\[
+\text{control at the ends of the windows}
+\quad\text{and}\quad
+\text{possible transient increase}.
+\]
+
+The result required by the manuscript remains the same: the trajectories
+remain in a bounded set under explicit sufficient
+conditions. The global bound is \(\widehat R\), and not \(R\).
+
+\section{Scope and limits}\label{annexe-energie-limites}
+
+The proof rests on two sufficient conditions:
+
+\[
+(S)
+\qquad\text{and}\qquad
+(Z_R^\sharp).
+\]
+
+They are conservative for several reasons:
+
+\begin{itemize}
+\item
+the constant \(L_M(\lambda)\) used to bound the differential of \(M\) is itself a conservative global bound;
+\item
+the bounds on \(\dot M\), the coercivity of \(M\) and the friction \(\Gamma\) are uniform and treated independently, whereas they all depend on the same variable \(s=\|\tau\|\);
+\item
+the cross term is absorbed by a Young inequality with a uniform choice over the whole admissible range of \(s\);
+\item
+the control of the jump forgets the favorable factor
+\((1-r_V)/(1+r_V)\);
+\item
+all the possible jumps of a window are bounded by the same
+factor \(1+q\);
+\item
+no correlation between the phase of the flow and the jump instants
+is used.
+\end{itemize}
+
+For the reference parameters of the two-dimensional reduction studied numerically, in particular \(\lambda=2\), condition \((S)\) is not satisfied. Its large margin of failure must not, however, be interpreted as an indication of instability of the regime considered.
+
+At \(d=2\), condition \((S)\) as it results from the uniform constants used above is exceeded by a factor of about \(5.5\times10^3\). Replacing the global bound \(L_M(\lambda)\) by the exact supremum of \(\|DM\|\) brings this factor down to about \(2.2\times10^3\). A pointwise re-evaluation of the same terms as functions of \(s=\|\tau\|\), using in particular the local coercivity of \(M\) and the local friction, brings this deficit further down to about \(1.027\). This optimization, however, chooses \(\varepsilon\) independently for each value of \(s\): it provides a lower bound for the deficit accessible to this family of bounds, but does not define a single admissible Lyapunov function.
+
+These computations do not constitute a new proof of boundedness. They show only that the essential part of the gap in \((S)\) comes from the uniform bounds used in its derivation. As an additional check, a much simpler common quadratic function, with constant isotropic potential and constant cross term, brings the deficit down to about \(1.12\) for \(d=2\), without, however, closing the condition.
+
+The simulations indicate that the trajectories remain bounded, but this appendix does not prove it for the main regime.
+
+The result established therefore remains:
+
+$$
+\boxed{
+\text{global control proved under }(S)\land(Z_R^\sharp),
+\quad
+\text{open question in the main regime}.
+}
+$$
+

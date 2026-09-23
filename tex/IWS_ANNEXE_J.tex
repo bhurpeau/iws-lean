@@ -1,0 +1,520 @@
+\section{Purpose and scope of the appendix}
+\label{annexe-J-objet}
+
+This appendix formalizes the fold/seam distinction introduced in the preparatory analyses between two
+mechanisms of observed transition: the recomposition of the hybrid
+execution and the continuous deformation of the state traversed at
+combinatorially unchanged execution. It gives a precise sense to the formula:
+\begin{quote}
+\emph{What recomposes the execution seams the boundary; what
+deforms it folds it.}
+\end{quote}
+
+The statement rests neither on the protocol/state opposition, nor on an
+assumption of global smoothness of the boundary. It relies on three
+explicitly distinguished domains: the causal domain of the admissible
+parameters, the Markov domain on which the summarized state suffices, and the
+realizable domain effectively reached by the histories and protocols
+considered.
+
+\begin{encadre}[title={Guiding result}]
+On each cell where the event signature is constant, the
+appropriation boundary is the boundary of a response map defined
+on an execution of fixed combinatorial type. A transition that remains
+in such a cell is a transition of type C: it folds the
+boundary without re-seaming the schedule. A transition that meets the
+locus where the event signature changes is of type K: it may
+seam together boundary pieces issuing from different cells. The
+intersection cases are mixed and must not be forced into an
+exclusive dichotomy.
+\end{encadre}
+
+\section{Working domain}
+\label{annexe-J-domaines}
+
+\subsection{Causal domain}
+
+Let $Q$ be a parameter space gathering, according to the family studied,
+an initial slow state, protocol parameters, episode durations
+and input amplitudes. The \emph{causal domain} $D_{\mathrm c}\subseteq
+Q$ contains the parameters for which the protocol is defined without
+recourse to future information. A coordinate of $Q$ may therefore be
+a protocol parameter without ceasing to be causal, provided that it
+is fixed before the corresponding execution.
+
+\subsection{Markov domain}
+
+The \emph{Markov domain} $D_{\mathrm m}\subseteq D_{\mathrm c}$ is the
+subset on which the declared summary determines the future response to
+the probe. In the setting of Appendix~I, this is the domain where
+$z=(p,\chi,\theta,s)$ is behaviorally sufficient. If a hidden
+variable, for example $ssc$, becomes active under the law considered, the
+Markov domain associated with this summary shrinks, or the summary must
+be enlarged.
+
+\subsection{Realizable domain}
+
+The \emph{realizable domain} $D_{\mathrm r}\subseteq D_{\mathrm m}$ is
+the image of the admissible histories and protocols effectively considered.
+It may be of lower dimension than the formal space of states. The
+relevant boundaries are always taken relative to
+$D_{\mathrm r}$, unless stated otherwise.
+
+From now on we work on
+\[
+D:=D_{\mathrm r},
+\]
+endowed with its relative topology. This convention avoids attributing a
+physical status to points that are formally written but inaccessible.
+
+\section{Execution signature and hybrid cells}
+\label{annexe-J-signature}
+
+For $q\in D$, write
+\[
+\operatorname{Exec}(q)
+\]
+for the deterministic execution produced by the declared protocol. With
+this execution we associate a \emph{combinatorial signature}
+\[
+\kappa(q)\in\mathcal K,
+\]
+which records only the discrete data chosen: number and
+type of events, order of the transitions, identity of the rules triggered
+and, if necessary, segmentation of the episodes. The exact times and the
+continuous states at the events are not part of $\kappa$.
+
+The choice of $\kappa$ is relative to the question studied. A signature
+that is too coarse may mask a relevant recomposition; a signature
+that is too fine may turn a mere temporal drift into an artificial
+change of schedule. The declaration must therefore precede the
+classification.
+
+For $k\in\mathcal K$, set
+\[
+C_k=\operatorname{int}_D\{q\in D\mid \kappa(q)=k\}.
+\]
+The non-empty connected components of the $C_k$ are called
+\emph{hybrid cells}. The recomposition locus is
+\begin{equation}
+\label{eq:annexe-J-K}
+K_\kappa
+=
+D\setminus\bigcup_k C_k.
+\end{equation}
+It contains the points where the signature is not locally constant.
+It may comprise surfaces of event change, corners,
+multiple intersections or more singular sets.
+
+\begin{encadre}[title={Precaution on scope}]
+$K_\kappa$ is not in itself an appropriation boundary. It marks
+a change of execution type. A recomposition of the schedule may
+be observationally neutral at the resolution $\rho$, and a switch
+of outcome may on the contrary occur far from $K_\kappa$.
+\end{encadre}
+
+\section{Cellwise response map}
+\label{annexe-J-reponse-cellule}
+
+Let
+\[
+\widehat\Omega_{\rho}:D\longrightarrow\mathcal Y_\rho
+\]
+be the response map obtained after fixing the probe and the external
+protocol. For a binary readout, we write
+\[
+A=\{q\in D\mid \widehat\Omega_\rho(q)=1\},
+\qquad
+\Sigma=\partial_D A.
+\]
+
+In a hybrid cell $C$, the succession of the events is fixed.
+The times and the states at the cuts may nevertheless vary with $q$.
+When the execution depends continuously on the parameters inside
+$C$, there exist a cut-state or observation map
+\[
+E_C:C\longrightarrow \mathcal X_C
+\]
+and a cellwise readout
+\[
+L_C:\mathcal X_C\longrightarrow\mathcal Y_\rho
+\]
+such that
+\begin{equation}
+\label{eq:annexe-J-factorisation-cellule}
+\widehat\Omega_\rho|_C=L_C\circ E_C.
+\end{equation}
+This factorization does not claim that $E_C$ is injective nor that
+$L_C$ is continuous for a binary output.
+
+To study a binary boundary, we introduce where possible a
+continuous pre-binary observable
+\[
+g_C:C\longrightarrow\mathbb R,
+\]
+such that the outcome is given by the sign of $g_C$, outside any
+declared plateau:
+\[
+\widehat\Omega_\rho(q)=1
+\quad\Longleftrightarrow\quad
+g_C(q)>0.
+\]
+
+\section{Decomposition of the boundary}
+\label{annexe-J-decomposition}
+
+Define the cellwise part of the boundary by
+\[
+\Sigma_C=\Sigma\cap C
+\]
+for each hybrid cell $C$, and the seam part by
+\[
+\Sigma_K=\Sigma\cap K_\kappa.
+\]
+Since
+\[
+D=K_\kappa\sqcup\bigsqcup_C C,
+\]
+we obtain exactly the disjoint decomposition
+\begin{equation}
+\label{eq:annexe-J-decomposition}
+\boxed{
+\Sigma
+=
+\Sigma_K\sqcup\bigsqcup_C\Sigma_C.
+}
+\end{equation}
+This identity is set-theoretic and topological; it asserts no
+differential regularity. Closures intervene only to
+describe the possible junction between distinct cellwise pieces.
+
+\resultstep{prop:J-pli-couture}
+\begin{encadre}[title={Proposition \theproposition{} --- Fold and seam of the boundary}]
+Suppose:
+\begin{enumerate}
+\item the execution is deterministic on $D$;
+\item the signature $\kappa$ is locally constant outside $K_\kappa$;
+\item on each hybrid cell $C$, a factorization
+$\widehat\Omega_\rho|_C=L_C\circ E_C$ holds;
+\item for the local level-set description, there is a continuous pre-binary
+observable $g_C$ with no sign plateau in the neighborhood considered.
+\end{enumerate}
+Then:
+\begin{enumerate}
+\item in the interior of a cell, the boundary is entirely
+determined by the continuous deformation of the execution of fixed type;
+locally,
+\[
+\Sigma\cap C=\partial_C\{g_C>0\},
+\]
+and, if $g_C$ is of class $C^1$ and zero is a regular value,
+\[
+\Sigma\cap C=\{g_C=0\};
+\]
+\item every outcome transition along a continuous path that remains in
+one and the same cell is of type C;
+\item if $\kappa\circ\gamma$ is not locally constant at the switch
+point $t_*$, the transition is of type K; the membership
+$\gamma(t_*)\in K_\kappa$ is necessary, but not sufficient. If the
+transition is simultaneously carried by the closure of a cellwise fold,
+it is mixed;
+\item boundary pieces coming from cells of different
+signatures can be joined only through their closure on
+$K_\kappa$.
+\end{enumerate}
+\end{encadre}
+
+\paragraph{Proof.}
+In a cell $C$, $\kappa$ is constant. Every variation of the
+response there therefore comes from the variation of $E_C(q)$ and of its readout by
+$L_C$, not from a change of order or type of the events. For a
+continuous pre-binary observable, the relative boundary of the
+positive set is contained in the zero level set; in the absence of a sign
+plateau, it is locally equal to it. If zero is a regular value,
+the implicit function theorem gives a local hypersurface.
+
+Consider next a continuous path $\gamma:[a,b]\to D$. If a switch
+point $t_*$ has a neighborhood sent into a single cell, the
+signature remains constant around $t_*$: the transition is of type C.
+If $\kappa\circ\gamma$ is not locally constant at $t_*$,
+then necessarily $\gamma(t_*)\in K_\kappa$ and the transition is of
+type K. The converse is false: a path may touch or run along
+$K_\kappa$ while keeping a constant signature. If the point is
+also carried by the closure of a cellwise switching level set, the two
+mechanisms coexist and the transition is mixed.
+Finally, two distinct cells do not meet in their interiors;
+every junction between their relative boundaries therefore passes through their
+closures, contained in the complement of the interiors, hence on
+$K_\kappa$. \hfill$\square$
+
+\section{Transitions along a one-dimensional family}
+\label{annexe-J-chemins}
+
+Let $\gamma:I\to D$ be a continuous family. A point $t_*$ is an
+effective switch if the binary readout takes different values
+on either side of $t_*$. We distinguish:
+
+\begin{description}
+\item[Type C.] There exists a neighborhood of $t_*$ on which
+$\kappa\circ\gamma$ is constant.
+\item[Type K.] The signature $\kappa\circ\gamma$ is not locally
+constant at $t_*$.
+\item[Mixed type.] $\gamma(t_*)$ belongs both to the recomposition
+locus and to the closure of a cellwise fold that already changes the
+sign of the observable.
+\end{description}
+
+This classification is local to the path and to the declared signature.
+It is not an absolute property of a parameter. One and the same coordinate
+may produce transitions of type C over one range and of type K over another.
+
+\resultstep{cor:J-axe-type}
+\begin{encadre}[title={Corollary \theproposition{} --- The nature of the axis does not decide the type}]
+No general implication relates ``protocol parameter'' to type K,
+nor ``state variable'' to type C. A protocol duration may act as
+a continuous parameter of the cut state as long as the signature remains
+fixed; a state variable may on the contrary trigger or suppress an
+event and produce a transition of type K.
+\end{encadre}
+
+\section{Duration within a step and cut state}
+\label{annexe-J-duree}
+
+Consider a duration $T$ varying in an interval where the signature
+remains constant. The execution before the cut is of the same combinatorial
+type, but the state reached at time $T$ varies:
+\[
+X_{\mathrm{cut}}(T)=\Phi_T(X_0).
+\]
+The subsequent response then factors in the form
+\[
+\widehat\Omega_\rho(T)
+=
+L\bigl(\Psi(X_{\mathrm{cut}}(T))\bigr),
+\]
+where $\Psi$ denotes the post-cut evolution. As long as no event
+is created, suppressed or permuted, $T$ is therefore a disguised cut-state
+parameter. The transitions observed are of type C.
+
+At the end of a step, an event may appear or disappear.
+The same axis then becomes capable of producing a transition of type K. The
+classification thus depends on the point traversed, not on the name of the
+coordinate.
+
+\section{Recomposition without switch and switch without recomposition}
+\label{annexe-J-independance}
+
+The sets $K_\kappa$ and $\Sigma$ are logically independent.
+Four situations are possible:
+\begin{enumerate}
+\item $q\notin K_\kappa$ and $q\notin\Sigma$: execution and outcome are
+locally stable;
+\item $q\notin K_\kappa$ and $q\in\Sigma$: fold of type C;
+\item $q\in K_\kappa$ and $q\notin\Sigma$: observationally neutral
+recomposition;
+\item $q\in K_\kappa$ and $q\in\Sigma$: seam of type K or mixed transition.
+\end{enumerate}
+
+This table forbids two frequent confusions: counting the events
+does not suffice to predict the outcome, and detecting a switch of outcome does not suffice
+to conclude that the execution has been recomposed.
+
+\section{Causality, sufficiency and realizability}
+\label{annexe-J-coherence-domaines}
+
+Proposition~\ref{prop:J-pli-couture} must be applied on the intersection of the three
+declared constraints.
+
+\paragraph{Causality.}
+A family that adjusts a parameter as a function of a future event does not
+define a causal protocol axis. It may serve for an a posteriori analysis,
+but not as an admissible intervention without reformulation.
+
+\paragraph{Markov sufficiency.}
+The hybrid cell and the cut map must be defined in a
+state that determines the future. If two histories with the same summary can
+produce different suffixes, the projected boundary may
+overlap artificially. The state must then be enlarged, for example
+by adding a hidden slow variable.
+
+\paragraph{Realizability.}
+A seam in the ambient space has no experimental consequence
+if no admissible history reaches it. Conversely, a realizable
+section tangent to a boundary may produce an appearance of
+termination or duplication that does not exist in the larger space.
+
+\resultstep{cor:J-domaine-realisable}
+\begin{encadre}[title={Corollary \theproposition{} --- Restriction to the realizable domain}]
+The observable boundary of a family is the relative boundary of the
+restriction of the response map to the realizable domain. It is
+equal to the intersection with the ambient boundary only under the conditions
+of transversality and non-coincidence already stated in
+Appendix~I.
+\end{encadre}
+
+\section{Geometric structure and decisional activity}
+\label{annexe-J-structure-activite}
+
+An axis may strongly deform the cut state without changing the outcome at
+the resolution considered. It then possesses a geometric activity but
+no detected decisional activity. Conversely, a small
+deformation may cross a separatrix and become pointwise
+decisional.
+
+The map of the K/C propensities must therefore be read as a property of the
+transitions observed on a domain, not as an ontology of the
+variables. The empirical rates measure the frequency with which a
+direction meets $K_\kappa$ in the neighborhood of a switch; they do not
+constitute universal probabilities.
+
+\section{Verification in the canonical model}
+\label{annexe-J-verification}
+
+The associated numerical observations illustrate the four cases of the
+proposition without intervening in its proof.
+
+\paragraph{Pressure axis $p$.}
+Over the declared range, the count and the order of the events remain
+constant while the times drift. The outcome transitions
+observed therefore occur inside hybrid cells: they
+are of type C. The appropriation micro-bands correspond to several
+components of the response level set within the same cellwise geometry.
+
+\paragraph{Duration $T_2$.}
+Inside a schedule step, modifying $T_2$ displaces the state
+at the moment of the cut without recomposing the succession of the events.
+The transitions are of type C. At the edges of the steps, the same axis may
+meet $K_\kappa$.
+
+\paragraph{Composition of the prefix.}
+The changes of composition studied earlier modify the
+succession of the events and produce transitions of type K on the cases
+measured. This is a strong empirical propensity, not a theorem
+about every protocol parameter.
+
+\paragraph{Slow state $(\theta,s)$.}
+The majority of the transitions measured are of type C, but some recompose
+the schedule and are of type K. This counterexample suffices to invalidate any
+state/protocol dichotomy.
+
+\section{What the proposition does not assume}
+\label{annexe-J-non-hypotheses}
+
+Proposition~\ref{prop:J-pli-couture} does not assume:
+\begin{itemize}
+\item that $K_\kappa$ be a manifold;
+\item that $\Sigma$ be globally smooth or connected;
+\item that every recomposition change the outcome;
+\item that every switch change the number of events;
+\item that the event times be constant within a cell;
+\item that the categories C and K be exclusive at the singular
+points;
+\item that an axis be uniformly C or K over its whole range;
+\item that a classification obtained at one resolution remain valid at
+another resolution.
+\end{itemize}
+
+\section{Limits of scope}
+\label{annexe-J-limites}
+
+\paragraph{Insufficient signature.}
+If $\kappa$ omits a discrete datum that modifies the factorization of
+the execution, a false cell may unite two different mechanisms.
+The signature must be refined.
+
+\paragraph{Excessively fine signature.}
+If the exact times are included in $\kappa$, every continuous drift
+creates a change of signature and destroys the distinction sought.
+The signature must remain combinatorial.
+
+\paragraph{Non-uniqueness of the execution.}
+In the presence of multiple solutions or unresolved event
+conflicts, $\kappa$ and $\widehat\Omega$ become multivalued. The
+proposition must be replaced by a version in terms of correspondences.
+
+\paragraph{Pre-binary plateaus.}
+If $g_C=0$ on an open set, the zero level set is not an ordinary sign
+boundary. The readout convention on the plateau must be defined and
+one must work with the topological boundary of the outcome set.
+
+\paragraph{Tangencies.}
+A path may touch $\Sigma$ without changing outcome. Membership in
+$\gamma^{-1}(\Sigma)$ localizes the candidates, not the effective switches.
+
+\paragraph{Mixed points.}
+At the intersection of a cellwise fold and $K_\kappa$, attributing a single
+mechanism may be arbitrary. The mixed category is then the only
+stable formulation.
+
+\paragraph{Integral-history readouts.}
+If the response reads the entire history, the cellwise factorization must
+bear on the complete segmented execution. Prefix transport
+requires the suffix compatibility of Appendix~G.
+
+\paragraph{Change of law.}
+A plastic law may modify at once the maps $E_C$, the level sets
+$g_C$ and the locus $K_\kappa$. Comparing two laws therefore requires distinguishing
+a boundary displacement at fixed signature from a recomposition of the
+partition itself.
+
+\section{Dependencies and opening toward plasticity}
+\label{annexe-J-dependances}
+
+The logical chain is
+\[
+\begin{aligned}
+&\text{Appendix G: segmentation and transport}\\
+&\qquad\Longrightarrow \text{Appendices H--I: sufficient state}\\
+&\qquad\Longrightarrow \text{partition by signatures}\\
+&\qquad\Longrightarrow \text{Proposition~\ref{prop:J-pli-couture}}.
+\end{aligned}
+\]
+
+The following appendix adds a slow law variable $\gamma$. Two
+presentations will then be able to produce the same response by augmenting
+the state, while two different laws will be able to deform the folds
+$\Sigma_C$ or displace the seams $K_\kappa$. The distinction established
+here is therefore necessary in order not to attribute to plasticity a
+variation that would come only from a recomposition of the protocol.
+
+\section{Table of notation}
+\label{annexe-J-notations}
+
+\begin{center}
+\begin{tabular}{p{0.25\textwidth}p{0.62\textwidth}}
+\toprule
+Notation & Meaning \\
+\midrule
+$D_{\mathrm c}$ & causal domain of the admissible parameters \\
+$D_{\mathrm m}$ & domain where the declared summary is Markov \\
+$D_{\mathrm r}$ & domain realizable by the histories considered \\
+$\kappa$ & combinatorial signature of the execution \\
+$C_k$ & relative interior of a class of constant signature \\
+$K_\kappa$ & locus where the signature is not locally constant \\
+$E_C$ & cut-state or observation map within a cell \\
+$g_C$ & cellwise pre-binary observable \\
+$\Sigma_C$ & part of the boundary situated within a cell \\
+$\Sigma_K$ & part of the boundary situated on the recomposition locus \\
+C & transition at locally constant signature \\
+K & transition meeting a recomposition of signature \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Conclusion}
+\label{annexe-J-conclusion}
+
+The geometry of the boundary does not reduce to the opposition
+between state parameters and protocol parameters. The stable
+distinction bears on the execution itself. As long as its combinatorial
+signature remains fixed, the parameters deform the state traversed and
+fold the boundary inside a hybrid cell. When the
+signature changes, the partition of the executions is recomposed and the
+boundary pieces may be seamed together on the locus of change.
+
+This formulation is deliberately relative to a signature, a
+resolution and a realizable domain. It nevertheless retains a
+non-tautological content: it separates the continuous variations of an execution
+of fixed type from the changes of event structure, and indicates
+exactly which assumptions are necessary in order to pass from a
+numerical observation to a mathematical classification.

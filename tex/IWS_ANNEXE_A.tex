@@ -1,0 +1,1190 @@
+\section{Purpose of the appendix}
+\label{annexe-existence-objet}
+
+This appendix justifies the elementary properties used in
+Book I:
+
+\begin{itemize}
+\item
+  the bounds associated with the relational matrix, the trace and the
+  preconditioner \(M(\tau)\);
+\item
+  the existence and uniqueness of the continuous dynamics for a fixed
+  graph;
+\item
+  the absence of finite-time blow-up;
+\item
+  the well-definedness of the jumps;
+\item
+  the absence of an infinite accumulation of jumps in finite time.
+\end{itemize}
+
+The last point can be established without assuming that the trajectories
+remain uniformly bounded as \(t\to\infty\). It suffices to
+have a bound on each finite time interval. This bound
+is obtained directly below.
+
+\section{Norms and continuous state}
+\label{annexe-existence-normes}
+
+The graph \(A\) is fixed first. The continuous state is
+
+\[
+z=(H,V,\tau,P),
+\]
+
+with
+
+\[
+H,V,\tau\in\mathbb R^{N\times d},
+\qquad
+P\in\mathbb R_+^N.
+\]
+
+For a family \(Y=(Y_1,\ldots,Y_N)\), with
+\(Y_i\in\mathbb R^d\), we use the norm
+
+\[
+\|Y\|_{\infty,2}
+=
+\max_{1\leq i\leq N}\|Y_i\|_2.
+\]
+
+All norms are equivalent in finite dimension. This choice is
+simply adapted to a row-stochastic matrix.
+
+The external input is assumed measurable and essentially bounded:
+
+\[
+\|u_i(t)\|_2\leq u_{\max}
+\]
+
+for almost every \(t\).
+
+\section{Normalized relational matrix}
+\label{annexe-existence-matrice-relationnelle}
+
+Recall that
+
+\[
+\widetilde A
+=
+\operatorname{Deg}(A+I)^{-1}(A+I).
+\]
+
+Adding \(I\) guarantees that every row sum of \(A+I\) is
+strictly positive. The matrix \(\operatorname{Deg}(A+I)\) is therefore
+invertible.
+
+For every \(i\),
+
+\[
+\widetilde A_{ij}\geq0,
+\qquad
+\sum_{j=1}^N\widetilde A_{ij}=1.
+\]
+
+Thus
+
+\[
+(\widetilde A H)_i
+=
+\sum_{j=1}^N\widetilde A_{ij}H_j
+\]
+
+is a convex combination of the vectors \(H_j\). By the triangle
+inequality,
+
+\[
+\begin{aligned}
+\|(\widetilde A H)_i\|_2
+&\leq
+\sum_j\widetilde A_{ij}\|H_j\|_2
+\\
+&\leq
+\|H\|_{\infty,2}
+\sum_j\widetilde A_{ij}
+\\
+&=
+\|H\|_{\infty,2}.
+\end{aligned}
+\]
+
+We therefore obtain
+
+\[
+\boxed{
+\|\widetilde A H\|_{\infty,2}
+\leq
+\|H\|_{\infty,2}.
+}
+\]
+
+The same argument applied to \(H-K\) gives
+
+\[
+\boxed{
+\|\widetilde A H-\widetilde A K\|_{\infty,2}
+\leq
+\|H-K\|_{\infty,2}.
+}
+\]
+
+The relational operator is therefore non-expansive for this norm.
+
+\section{Bounds and regularity of the saturation}
+\label{annexe-existence-tanh}
+
+The function \(\tanh\) is applied componentwise.
+
+For every \(y\in\mathbb R^d\),
+
+\[
+|\tanh(y_k)|\leq1,
+\]
+
+hence
+
+\[
+\boxed{
+\|\tanh(y)\|_2\leq\sqrt d.
+}
+\]
+
+Moreover,
+
+\[
+|\tanh'(s)|=\operatorname{sech}^2(s)\leq1.
+\]
+
+The mean value theorem, applied to each component,
+gives
+
+\[
+|\tanh(y_k)-\tanh(z_k)|
+\leq
+|y_k-z_k|.
+\]
+
+After summation,
+
+\[
+\boxed{
+\|\tanh(y)-\tanh(z)\|_2
+\leq
+\|y-z\|_2.
+}
+\]
+
+Combining this result with the non-expansiveness of
+\(\widetilde A\),
+
+\[
+\boxed{
+\left\|
+\tanh(\widetilde A H)
+-
+\tanh(\widetilde A K)
+\right\|_{\infty,2}
+\leq
+\|H-K\|_{\infty,2}.
+}
+\]
+
+\section{Solution and bound for the trace}
+\label{annexe-existence-trace}
+
+For each node,
+
+\[
+\dot\tau_i
+=
+\alpha\,\tanh\!\bigl((\widetilde A H)_i\bigr)
+-
+\beta\tau_i,
+\qquad
+\beta>0.
+\]
+
+Between two instants \(t_0\leq t\), the variation-of-constants
+formula gives
+
+\[
+\tau_i(t)
+=
+e^{-\beta(t-t_0)}\tau_i(t_0)
++
+\alpha
+\int_{t_0}^t
+e^{-\beta(t-s)}
+\tanh\!\bigl((\widetilde A H(s))_i\bigr)
+\,\mathrm ds.
+\]
+
+Using the preceding bound,
+
+\[
+\begin{aligned}
+\|\tau_i(t)\|_2
+&\leq
+e^{-\beta(t-t_0)}
+\|\tau_i(t_0)\|_2
+\\
+&\quad+
+\alpha\sqrt d
+\int_{t_0}^t
+e^{-\beta(t-s)}
+\,\mathrm ds
+\\
+&=
+e^{-\beta(t-t_0)}
+\|\tau_i(t_0)\|_2
++
+\frac{\alpha\sqrt d}{\beta}
+\left(
+1-e^{-\beta(t-t_0)}
+\right).
+\end{aligned}
+\]
+
+The right-hand side is a convex combination of
+\(\|\tau_i(t_0)\|_2\) and of \(\alpha\sqrt d/\beta\). Thus,
+
+\[
+\boxed{
+\|\tau_i(t)\|_2
+\leq
+\max\left(
+\|\tau_i(t_0)\|_2,
+\frac{\alpha\sqrt d}{\beta}
+\right).
+}
+\]
+
+Since the trace does not change at a Kairos event, this bound remains
+valid along the whole hybrid execution.
+
+\section{Preconditioner: formula and spectral bounds}
+\label{annexe-existence-preconditionneur}
+
+Set
+
+\[
+Q(\tau)
+=
+I_d+
+\frac{\lambda}{1+\|\tau\|^2}
+\tau\tau^\top,
+\qquad
+\lambda\geq0.
+\]
+
+If \(z\perp\tau\), then
+
+\[
+Q(\tau)z=z.
+\]
+
+In the direction of \(\tau\),
+
+\[
+Q(\tau)\tau
+=
+\left(
+1+
+\frac{\lambda\|\tau\|^2}
+{1+\|\tau\|^2}
+\right)\tau.
+\]
+
+The eigenvalues of \(Q(\tau)\) are therefore
+
+\[
+1
+\]
+
+in the directions orthogonal to \(\tau\), and
+
+\[
+q_\parallel(\tau)
+=
+1+
+\frac{\lambda\|\tau\|^2}
+{1+\|\tau\|^2}
+\]
+
+in the direction of \(\tau\). In particular,
+
+\[
+1\leq q_\parallel(\tau)<1+\lambda.
+\]
+
+The matrix \(Q(\tau)\) is symmetric positive definite and therefore
+invertible.
+
+Applying the Sherman--Morrison formula
+\cite{sherman1950adjustment}, we obtain
+
+\[
+\boxed{
+M(\tau)
+=
+Q(\tau)^{-1}
+=
+I_d
+-
+\frac{\lambda}
+{1+(1+\lambda)\|\tau\|^2}
+\tau\tau^\top.
+}
+\]
+
+The eigenvalues of \(M(\tau)\) are \(1\) in the directions
+orthogonal to \(\tau\), and
+
+\[
+m_\parallel(\tau)
+=
+\frac{1+\|\tau\|^2}
+{1+(1+\lambda)\|\tau\|^2}
+\]
+
+in the direction of \(\tau\).
+
+Since
+
+\[
+\frac{1}{1+\lambda}
+\leq
+m_\parallel(\tau)
+\leq1,
+\]
+
+we have, for every \(y\in\mathbb R^d\),
+
+\[
+\boxed{
+m_0\|y\|_2^2
+\leq
+y^\top M(\tau)y
+\leq
+\|y\|_2^2,
+\qquad
+m_0:=\frac{1}{1+\lambda}.
+}
+\]
+
+In matrix notation,
+
+\[
+\boxed{
+m_0I_d
+\preceq
+M(\tau)
+\preceq
+I_d.
+}
+\]
+
+In particular, this yields
+
+\[
+\boxed{
+\|M(\tau)\|_{\mathrm{op}}\leq1.
+}
+\]
+
+\section{Regularity and derivative of \texorpdfstring{$M$}{M}}
+\label{annexe-existence-derivee-M}
+
+Set
+
+\[
+c=1+\lambda,
+\qquad
+a(\tau)
+=
+\frac{\lambda}{1+c\|\tau\|^2}.
+\]
+
+Then
+
+\[
+M(\tau)=I_d-a(\tau)\tau\tau^\top.
+\]
+
+For a direction \(h\in\mathbb R^d\),
+
+\[
+Da(\tau)[h]
+=
+-\frac{2\lambda c\,\tau\cdot h}
+{\left(1+c\|\tau\|^2\right)^2}.
+\]
+
+Consequently,
+
+\[
+\begin{aligned}
+DM(\tau)[h]
+={}&
+\frac{2\lambda c\,(\tau\cdot h)}
+{\left(1+c\|\tau\|^2\right)^2}
+\tau\tau^\top
+\\
+&-
+\frac{\lambda}
+{1+c\|\tau\|^2}
+\left(
+h\tau^\top+\tau h^\top
+\right).
+\end{aligned}
+\]
+
+This expression is defined and continuous for every \(\tau\),
+including at \(\tau=0\). The function \(M\) is therefore smooth.
+
+We can also obtain a global bound on its differential.
+Setting \(r=\|\tau\|_2\),
+
+\[
+\left\|
+\frac{\lambda}
+{1+cr^2}
+\left(
+h\tau^\top+\tau h^\top
+\right)
+\right\|_{\mathrm{op}}
+\leq
+\frac{2\lambda r}{1+cr^2}\|h\|_2.
+\]
+
+Now
+
+\[
+\sup_{r\geq0}\frac{r}{1+cr^2}
+=
+\frac{1}{2\sqrt c}.
+\]
+
+The first term satisfies
+
+\[
+\left\|
+\frac{2\lambda c\,(\tau\cdot h)}
+{(1+cr^2)^2}
+\tau\tau^\top
+\right\|_{\mathrm{op}}
+\leq
+\frac{2\lambda c r^3}{(1+cr^2)^2}
+\|h\|_2.
+\]
+
+After the change of variable \(y=\sqrt c\,r\), we have
+\(r^3=c^{-3/2}y^3\) and \((1+cr^2)^2=(1+y^2)^2\). The factor
+\(c\,c^{-3/2}=c^{-1/2}\) therefore gives
+
+\[
+\sup_{r\geq0}
+\frac{2\lambda c r^3}{(1+cr^2)^2}
+=
+\frac{2\lambda}{\sqrt c}
+\sup_{y\geq0}
+\frac{y^3}{(1+y^2)^2}.
+\]
+
+The function \(y^3/(1+y^2)^2\) attains its maximum at
+\(y=\sqrt3\), with
+
+\[
+\frac{y^3}{(1+y^2)^2}
+=
+\frac{3\sqrt3}{16}.
+\]
+
+We finally obtain
+
+\[
+\boxed{
+\|DM(\tau)[h]\|_{\mathrm{op}}
+\leq
+L_M(\lambda)\|h\|_2,
+}
+\]
+
+with the explicit constant
+
+\[
+\boxed{
+L_M(\lambda)
+=
+\frac{\lambda}{\sqrt{1+\lambda}}
+\left(
+1+\frac{3\sqrt3}{8}
+\right).
+}
+\]
+
+This bound is conservative, but it shows that \(M\) is
+globally Lipschitz.
+
+In what follows, we use the uniform bound
+\[
+\bar\tau
+:=
+\max_i\max\left\{\|\tau_i(t_0)\|_2,
+\frac{\alpha\sqrt d}{\beta}\right\},
+\]
+which is precisely the one obtained in the preceding section.
+
+Since
+
+\[
+\|\dot\tau_i\|_2
+\leq
+\alpha\sqrt d+\beta\bar\tau,
+\]
+
+it also gives
+
+\[
+\boxed{
+\|\dot M(\tau_i)\|_{\mathrm{op}}
+\leq
+L_M(\lambda)
+\left(
+\alpha\sqrt d+\beta\bar\tau
+\right).
+}
+\]
+
+This is the constant written \(\mu\) in the appendix devoted to energy.
+
+\section{Regularity of the friction}
+\label{annexe-existence-friction}
+
+The friction is
+
+\[
+\Gamma(\tau)
+=
+\gamma_0+\gamma_1\|\tau\|_2.
+\]
+
+The reverse triangle inequality gives
+
+\[
+\left|
+\|\tau\|_2-\|\sigma\|_2
+\right|
+\leq
+\|\tau-\sigma\|_2.
+\]
+
+Thus,
+
+\[
+\boxed{
+|\Gamma(\tau)-\Gamma(\sigma)|
+\leq
+\gamma_1\|\tau-\sigma\|_2.
+}
+\]
+
+The function \(\Gamma\) is therefore globally Lipschitz. It is
+not differentiable at \(\tau=0\) when \(\gamma_1>0\), but
+differentiability is not necessary for the existence and uniqueness
+of solutions.
+
+\section{Vector field for a fixed graph}
+\label{annexe-existence-champ}
+
+For a fixed graph \(A\), write the continuous dynamics as
+
+\[
+\dot z=F_A(t,z).
+\]
+
+The only explicit dependence on \(t\) comes from the measurable input
+\(u(t)\).
+
+We verify the Carathéodory assumptions.
+
+\subsection{Measurability in time}
+\label{annexe-existence-mesurabilite}
+
+For every fixed state \(z\), the internal terms are constant in
+\(t\): \(M(\tau)\), \(\Gamma(\tau)\) and
+\(\tanh(\widetilde A H)\) are functions of the state alone. The
+explicit time dependence is carried entirely by the measurable
+input \(u(t)\). The function
+
+\[
+t\longmapsto F_A(t,z)
+\]
+
+is therefore measurable.
+
+\subsection{Continuity and local Lipschitz property}
+\label{annexe-existence-lipschitz}
+
+For almost every \(t\), the following terms are locally
+Lipschitz in \(z\):
+
+\begin{itemize}
+\item
+  \(V\mapsto V\);
+\item
+  \(H\mapsto\tanh(\widetilde A H)\), which is even globally
+  Lipschitz;
+\item
+  \((\tau,V)\mapsto\Gamma(\tau)V\);
+\item
+  \((\tau,H)\mapsto M(\tau)H\);
+\item
+  \((H,V,P)\mapsto
+  \kappa_1\|H_i\|+\kappa_2\|V_i\|-\kappa_3P_i\).
+\end{itemize}
+
+By way of example, on a compact set where
+\(\|V\|_{\infty,2}\leq R_V\) and
+\(\|\tau\|_{\infty,2}\leq R_\tau\),
+
+\[
+\begin{aligned}
+\|\Gamma(\tau_i)V_i-\Gamma(\sigma_i)W_i\|
+\leq{}&
+\Gamma_{\max}\|V_i-W_i\|
+\\
+&+
+\gamma_1R_V\|\tau_i-\sigma_i\|,
+\end{aligned}
+\]
+
+where
+
+\[
+\Gamma_{\max}
+=
+\gamma_0+\gamma_1R_\tau.
+\]
+
+Likewise,
+
+\[
+\begin{aligned}
+\|M(\tau_i)H_i-M(\sigma_i)K_i\|
+\leq{}&
+\|H_i-K_i\|
+\\
+&+
+L_M(\lambda)R_H\|\tau_i-\sigma_i\|
+\end{aligned}
+\]
+
+on a compact set where \(\|K_i\|\leq R_H\).
+
+The field \(F_A(t,\cdot)\) is therefore locally Lipschitz.
+
+\subsection{Bound on compact sets}
+\label{annexe-existence-majoration-compacte}
+
+On every compact subset of the state space, the variables \(H\), \(V\),
+\(\tau\) and \(P\) are bounded. The functions \(\tanh\), \(M\) and
+\(\Gamma\) are bounded there. The input \(u(t)\) is essentially
+bounded.
+
+There therefore exists an integrable function \(m_K(t)\), which may here
+be taken constant, such that
+
+\[
+\|F_A(t,z)\|
+\leq
+m_K(t)
+\]
+
+for almost every \(t\) and every \(z\) in the compact set \(K\).
+
+\section{Local existence and uniqueness}
+\label{annexe-existence-locale}
+
+The three preceding properties are the usual assumptions of the
+Carathéodory theorem
+\cite{filippov1988differential}.
+
+\begin{quote}
+\resultheading{Proposition}{prop:A-existence-unicite-locale}{}
+For every fixed graph \(A\), every continuous initial condition
+\(z(t_0)=z_0\) and every measurable essentially bounded input, there
+exists a local absolutely continuous solution. This solution is
+unique and satisfies the equations almost everywhere.
+\end{quote}
+
+The solution can be extended as long as it remains in a bounded
+set. It therefore remains to exclude a finite-time blow-up.
+
+\section{Absence of finite-time blow-up}
+\label{annexe-existence-non-explosion}
+
+Set
+
+\[
+B=\zeta\sqrt d+u_{\max}.
+\]
+
+For an absolutely continuous function, the norm is absolutely
+continuous. At the instants where \(H_i\neq0\),
+
+\[
+\frac{\mathrm d}{\mathrm dt}\|H_i\|_2
+=
+\frac{H_i}{\|H_i\|_2}\cdot V_i
+\leq
+\|V_i\|_2.
+\]
+
+More generally, for any absolutely continuous function, the
+subadditivity of the norm yields the following upper Dini derivative
+inequality everywhere
+
+\[
+D^+\|H_i\|_2\leq\|V_i\|_2,
+\]
+which includes without exception the case \(H_i=0\).
+
+When \(V_i\neq0\),
+
+\[
+\begin{aligned}
+\frac{\mathrm d}{\mathrm dt}\|V_i\|_2
+&=
+\frac{V_i}{\|V_i\|_2}\cdot\dot V_i
+\\
+&=
+-\Gamma(\tau_i)\|V_i\|_2
+-
+\frac{V_i}{\|V_i\|_2}\cdot M(\tau_i)H_i
+\\
+&\quad+
+\zeta
+\frac{V_i}{\|V_i\|_2}
+\cdot
+\tanh\!\bigl((\widetilde A H)_i\bigr)
++
+\frac{V_i}{\|V_i\|_2}\cdot u_i(t).
+\end{aligned}
+\]
+
+Since \(\Gamma\geq0\), \(\|M(\tau_i)\|_{\mathrm{op}}\leq1\) and
+\(\|\tanh(\cdot)\|_2\leq\sqrt d\),
+
+\[
+D^+\|V_i\|_2
+\leq
+\|H_i\|_2+B.
+\]
+
+Define
+
+\[
+Y(t)
+=
+\max_i
+\left(
+\|H_i(t)\|_2+\|V_i(t)\|_2
+\right).
+\]
+
+The upper derivative of the maximum satisfies
+
+\[
+D^+Y(t)
+\leq
+Y(t)+B.
+\]
+
+Grönwall's inequality gives, for \(t\geq t_0\),
+
+\[
+\boxed{
+Y(t)
+\leq
+\left(
+Y(t_0)+B
+\right)
+e^{t-t_0}
+-
+B.
+}
+\]
+
+This estimate is finite on every finite time interval.
+
+The trace is bounded by the formula obtained above. The pressure
+satisfies
+
+\[
+\dot P_i
++
+\kappa_3P_i
+=
+\kappa_1\|H_i\|_2+\kappa_2\|V_i\|_2.
+\]
+
+Thus,
+
+\[
+\begin{aligned}
+P_i(t)
+={}&
+e^{-\kappa_3(t-t_0)}P_i(t_0)
+\\
+&+
+\int_{t_0}^t
+e^{-\kappa_3(t-s)}
+\left(
+\kappa_1\|H_i(s)\|_2
++
+\kappa_2\|V_i(s)\|_2
+\right)
+\,\mathrm ds.
+\end{aligned}
+\]
+
+The right-hand side is finite on every bounded interval. It is
+also non-negative if \(P_i(t_0)\geq0\).
+
+No continuous component can therefore diverge in finite time.
+
+\begin{quote}
+\resultheading{Proposition}{prop:A-non-explosion-flot}{}
+For a fixed graph, the unique Carathéodory solution extends
+to all positive times, as long as no jump is imposed by the hybrid
+rule.
+\end{quote}
+
+This assertion does not mean that the trajectories remain
+uniformly bounded as \(t\to\infty\). It only excludes a
+finite-time blow-up.
+
+\section{First jump time}
+\label{annexe-existence-premier-saut}
+
+Suppose the initial state is admissible:
+
+\[
+0\leq P_i(t_0)\leq\Theta
+\]
+
+for every \(i\).
+
+Each \(P_i(t)\) is continuous during the flow. Two cases are possible.
+
+\begin{enumerate}
+\item
+  No \(P_i\) reaches \(\Theta\). The continuous solution continues
+  indefinitely.
+\item
+  At least one pressure reaches \(\Theta\). We define
+  \[
+  t_1
+  =
+  \inf\left\{
+  t\geq t_0:
+  \max_iP_i(t)=\Theta
+  \right\}.
+  \]
+  By continuity, this time is attained and at least one index satisfies
+  \(P_i(t_1)=\Theta\).
+\end{enumerate}
+
+The priority rule then imposes a jump.
+
+\section{The jump is well defined}
+\label{annexe-existence-saut-bien-defini}
+
+At the instant of the jump, the model selects
+
+\[
+i^\ast
+=
+\min\left\{
+i:
+P_i=\Theta
+\right\}.
+\]
+
+The similarities are defined by
+
+\[
+s(i,j)
+=
+\frac{\langle\tau_i,\tau_j\rangle}
+{\|\tau_i\|_2\|\tau_j\|_2}
+\]
+
+when both traces are non-zero, and by \(s(i,j)=0\) otherwise.
+
+Ties in similarity are broken by index. The sets
+of neighbors and non-neighbors are finite. The choice of the edges to remove
+and to add is therefore deterministic.
+
+The number of modified edges is
+
+\[
+m
+=
+\min\left(
+2,
+|\mathcal N(i^\ast)|,
+|\mathcal N^c(i^\ast)|
+\right).
+\]
+
+The jump removes \(m\) existing edges and adds \(m\) absent
+edges. It creates neither a loop nor a multiple edge. The symmetry of the
+adjacency matrix is maintained.
+
+Thus:
+
+\[
+\boxed{
+\text{the graph remains simple, undirected and preserves its number
+of edges.}
+}
+\]
+
+Adding the computational self-loop \(I\) in the definition of
+\(\widetilde A\) guarantees that the normalization remains defined after the
+rewiring, even if a node no longer has any neighbor.
+
+The other components satisfy
+
+\[
+H^+=H^-,
+\qquad
+\tau^+=\tau^-,
+\]
+
+\[
+V_{i^\ast}^+
+=
+r_VV_{i^\ast}^-,
+\qquad
+P_{i^\ast}^+
+=
+r_P\Theta,
+\]
+
+with \(r_V,r_P\in[0,1)\).
+
+The jump therefore cannot increase
+\(\|H\|_{\infty,2}\), \(\|\tau\|_{\infty,2}\) or
+\(\|V\|_{\infty,2}\). It also preserves \(P_i\geq0\).
+
+\section{Simultaneous events}
+\label{annexe-existence-evenements-simultanes}
+
+Several pressures may reach \(\Theta\) at the same instant. The
+jumps are then applied successively without advancing continuous
+time.
+
+After the jump of the selected node,
+
+\[
+P_{i^\ast}^+
+=
+r_P\Theta
+<
+\Theta.
+\]
+
+The pressures of the other nodes do not change. The selected node
+therefore leaves the set of indices at the threshold, while no new
+index enters it without the passage of time.
+
+There are consequently at most \(N\) jumps in an instantaneous
+cascade.
+
+\section{Bound on a finite horizon despite the jumps}
+\label{annexe-existence-borne-horizon-fini}
+
+The Grönwall bound established for the flow remains valid along a
+hybrid execution.
+
+Indeed, at a jump,
+
+\[
+H^+=H^-,
+\]
+
+and
+
+\[
+\|V_{i^\ast}^+\|_2
+=
+r_V\|V_{i^\ast}^-\|_2
+\leq
+\|V_{i^\ast}^-\|_2.
+\]
+
+The quantity
+
+\[
+Y
+=
+\max_i
+\left(
+\|H_i\|_2+\|V_i\|_2
+\right)
+\]
+
+therefore cannot increase at a jump. Changes of the graph
+do not modify the constant \(B\), since the normalized matrix remains
+row-stochastic after each rewiring.
+
+For every continuous-time horizon \(T>0\),
+
+\[
+\boxed{
+Y(t,j)
+\leq
+\left(
+Y(0,0)+B
+\right)e^T-B
+=:
+R_T
+}
+\]
+
+for every hybrid time \((t,j)\) such that \(0\leq t\leq T\).
+
+This bound depends on \(T\), but it does not depend on the number of
+jumps already performed.
+
+\section{Absence of finite-time jump accumulation}
+\label{annexe-existence-non-zenon}
+
+Fix a continuous-time horizon \(T>0\). The preceding bound gives, for
+every node and every \(t\leq T\),
+
+\[
+\|H_i(t)\|_2\leq R_T,
+\qquad
+\|V_i(t)\|_2\leq R_T.
+\]
+
+Thus,
+
+\[
+\dot P_i
+\leq
+\kappa_1R_T+\kappa_2R_T
+=:
+K_T.
+\]
+
+If \(K_T=0\), no pressure can rise again after a jump.
+
+Suppose \(K_T>0\). After a jump of node \(i\),
+
+\[
+P_i^+=r_P\Theta.
+\]
+
+To reach \(\Theta\) again, it must gain at least
+
+\[
+(1-r_P)\Theta.
+\]
+
+The continuous time separating two successive jumps of the same node is therefore
+at least
+
+\[
+\boxed{
+\delta_T
+=
+\frac{(1-r_P)\Theta}{K_T}
+>0.
+}
+\]
+
+On the interval \([0,T]\), each node jumps at most
+
+\[
+1+\frac{T}{\delta_T}
+\]
+
+times, counting a possible initial jump. The total number of jumps
+is therefore bounded above by
+
+\[
+\boxed{
+N\left(
+1+\frac{T}{\delta_T}
+\right).
+}
+\]
+
+It is finite.
+
+\begin{quote}
+\resultheading{Proposition}{prop:A-absence-zenon}{}
+Under the assumptions of the core, with \(r_P<1\), an execution starting from an
+admissible state cannot contain infinitely many jumps on a finite
+continuous-time interval.
+\end{quote}
+
+This property excludes the Zeno phenomenon
+\cite{goebel2012hybrid}.
+
+\section{Existence and uniqueness of the hybrid execution}
+\label{annexe-existence-hybride}
+
+We can now assemble the results.
+
+\begin{enumerate}
+\item
+  For a given graph, the flow possesses a unique solution.
+\item
+  The first jump time is determined by the continuity of the
+  pressures.
+\item
+  The choice of the node and the rewiring are deterministic thanks to the
+  tie-breaking rules.
+\item
+  A simultaneous cascade comprises at most \(N\) jumps.
+\item
+  There is no infinite accumulation of jumps in finite time.
+\item
+  Between two jumps, no component can blow up in finite time.
+\end{enumerate}
+
+\begin{quote}
+\resultheading{Proposition}{prop:A-execution-hybride-unique}{}
+For every admissible initial condition and every measurable
+essentially bounded input, the core defines a unique hybrid execution
+for all positive continuous time.
+\end{quote}
+
+Uniqueness is understood with respect to the deterministic conventions adopted:
+priority of the jump on \(C\cap D\), choice of the smallest index and
+tie-breaking of the similarities by index.
+
+\section{Scope and limits}
+\label{annexe-existence-limites}
+
+The results of this appendix establish:
+
+\[
+\boxed{
+\text{existence, uniqueness and absence of Zeno behavior on every finite horizon.}
+}
+\]
+
+They do not show that the trajectories \(H(t)\) and \(V(t)\) remain in a single bounded set as \(t\to\infty\).
+
+This asymptotic question is different. It is treated by the energy estimates of Appendix~\ref{annexe-energie-flots-sauts}, under explicit sufficient conditions.
+
+Finally, the jump is deterministic but it is not continuous with respect to the state at the points where the order of the similarities changes. The robustness of the trajectories with respect to small perturbations of the rankings is not studied here.

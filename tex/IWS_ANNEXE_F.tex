@@ -1,0 +1,1385 @@
+\section{Purpose and status of the appendix}
+\label{annexe-num-objet}
+
+This appendix gathers the numerical protocols used in
+Books I and II. It does not replace the proofs of the preceding
+appendices. It specifies:
+
+\begin{itemize}
+\item
+  which quantities were computed;
+\item
+  how the thresholds and durations were located;
+\item
+  which experiments distinguish amplitude, phase and interface
+  memory;
+\item
+  which controls prevent an effect from being attributed to the wrong
+  mechanism;
+\item
+  which conclusions are robust and which questions remain
+  open.
+\end{itemize}
+
+In this appendix, three labels of the general taxonomy are used particularly often.
+
+\begin{center}
+\begin{tabular}{p{0.18\linewidth}p{0.70\linewidth}}
+\hline
+\texttt{[PROP-NUM]}
+&
+An analytical computation defines the object, then a numerical solution
+provides its value: root, eigenvalue, Floquet multiplier,
+period or threshold.
+\\
+\texttt{[NUM]}
+&
+The result comes from an integration, a parameter sweep or
+a classification of trajectories.
+\\
+\texttt{[CTRL]}
+&
+An experiment is constructed in order to eliminate a competing
+interpretation.
+\\
+\hline
+\end{tabular}
+\end{center}
+
+The simulations do not constitute an empirical validation of the model.
+They check its internal consistency, test its mechanisms and
+delimit the assertions it permits.
+
+\section{Computation files and traceability}
+\label{annexe-num-tracabilite}
+
+The results on the event cycle, the phase bands and the
+interface memory were produced by the scripts:
+
+\begin{verbatim}
+fii11_cycle.py
+fii12_bands_specificity.py
+\end{verbatim}
+
+The corresponding structured outputs are:
+
+\begin{verbatim}
+output_theory/fii11_report.json
+output_theory/fii12_report.json
+\end{verbatim}
+
+The complementary checks, in particular the sign predictor,
+the soft habituation control and the comparison of the scalar and
+vector memories, are recorded in the repository history.
+
+The reproducibility package associated with this version of the manuscript is
+available in the public repository
+\url{https://github.com/bhurpeau/IWS_2}. The reference revision is
+commit \href{https://github.com/bhurpeau/IWS_2/commit/a39c2d2b6284964134fdb1052e4556ca6ae5eab3}{\texttt{a39c2d2}}
+(\emph{New repo IWSV2}, 1 September 2026). This fingerprint, rather than
+the moving branch \texttt{main}, fixes the exact content to which the
+scripts and outputs mentioned in the present appendix refer.
+
+For a numerical result to be reproducible, a reference archive
+must keep together:
+
+\begin{itemize}
+\item the exact code;
+\item the model parameters;
+\item the initial conditions;
+\item the exposure protocol;
+\item the mesh of the values tested;
+\item the tolerances of the solver and of the event detection;
+\item the final classification rule;
+\item the report produced by the script.
+\end{itemize}
+
+This appendix fixes the conceptual elements and the values used.
+The low-level settings of the solver must remain those declared in
+the archived version of the scripts; they are not reinvented here.
+
+\section{Reduction and numerical conventions}
+\label{annexe-num-conventions}
+
+Unless stated otherwise, the experiments of Book II use the
+diagonal reduction
+
+\[
+h=(x,x),
+\qquad
+v=(\dot x,\dot x),
+\qquad
+\tau=(\theta,\theta).
+\]
+
+The complete source system is held on its positive well, so
+that the projection transmitted per component is
+
+\[
+w=\tanh(x_A)=0.98006>0.
+\]
+This value is the one measured on the source attractor used by the
+protocol; the expression \(x_A\simeq2.30\) is only a presentational
+rounding of it.
+
+\subsection*{Reference parameters}
+
+Unless locally stated otherwise, the reference set used for the
+core and its two-dimensional reduction is the following. The values of
+the Kairos mechanism are those declared in the configuration of the
+canonical model used by the reference programs.
+
+\begin{center}
+\begin{tabular}{p{0.17\linewidth}p{0.18\linewidth}p{0.52\linewidth}}
+\hline
+Parameter & Value & Role \\
+\hline
+$d$ & $2$ & dimension of the reference reduction \\
+$\zeta$ & $0.8$ & gain of the relational coupling \\
+$\lambda$ & $2$ & anisotropy of the history-dependent preconditioner \\
+$\alpha$ & $0.45$ & internal writing rate of the trace \\
+$\beta$ & $0.12$ & forgetting rate of the trace \\
+$\gamma_0$ & $0.25$ & minimal friction \\
+$\gamma_1$ & $1.25$ & dependence of the friction on the trace \\
+$\kappa_1$ & $0.6$ & contribution of $\lVert H\rVert$ to the pressure \\
+$\kappa_2$ & $0.4$ & contribution of $\lVert V\rVert$ to the pressure \\
+$\kappa_3$ & $0.5$ & relaxation of the pressure \\
+$\Theta$ & $1.25$ & triggering threshold of the Kairos events \\
+$r_P$ & $0.35$ & relaxation of the pressure at a jump \\
+$r_V$ & $0.5$ & relaxation of the velocity at a jump \\
+\hline
+\end{tabular}
+\end{center}
+
+The parameters proper to the interfaces are not part of this base.
+For the corresponding experiments, the sets used are
+
+\[
+\text{R1:}\qquad \rho=0.05,\qquad \eta=1,
+\]
+
+\[
+\text{R2:}\qquad
+\lambda_\chi=0.2,\qquad
+\kappa_Q=0.6,\qquad
+r_\chi=0.8,\qquad
+\kappa_\chi=2.5.
+\]
+
+The slow-memory extension of the interface uses, when it is
+activated,
+\[
+\varepsilon_s=0.005,
+\qquad
+c_s=8.
+\]
+These values are settings of the interface protocols studied and do not
+modify the canonical set of the core.
+
+The two autonomous states mainly distinguished after decoupling
+are:
+
+\[
+x\simeq0
+\]
+
+for the rest state, and
+
+\[
+x\simeq+2.30
+\]
+
+for the positive well.
+
+The classification of an interaction does not rest on the state at the moment
+of decoupling. After the exposure, the trajectory is continued under
+the autonomous dynamics. There is appropriation only if it rejoins
+an autonomous attractor different from the one associated with the initial
+condition.
+
+\section{Event detection}
+\label{annexe-num-detection-evenements}
+
+The Kairos events are defined by the crossing
+
+\[
+p(t)=\Theta.
+\]
+
+A hybrid simulation must therefore:
+
+\begin{enumerate}
+\item integrate the flow up to the first crossing;
+\item locate the instant of the event;
+\item apply the jump law;
+\item restart the integration from the post-event state;
+\item treat any simultaneous cascade without advancing time.
+\end{enumerate}
+
+A simple fixed-step discretization without threshold localization
+distorts the period \(\Delta\), the pre-event load \(\chi^-\), the
+quantum injected into the trace and the phase at which a later
+exposure meets the system.
+
+This precision is particularly important for the phase
+bands: a small shift of the events can displace the edges of the
+bands without modifying their mechanism.
+
+\section{Continuation of the resistant branch}
+\label{annexe-num-continuation-resistance}
+
+The resistant branch of the continuous model R0 is defined by the residual
+
+\[
+F_g(x)=0.
+\]
+
+The numerical continuation follows the negative root issuing from the
+transcritical bifurcation at
+
+\[
+g_c=0.0327.
+\]
+
+For each value of \(g\):
+
+\begin{enumerate}
+\item the preceding root serves as initialization for the next solution;
+\item the complete equilibrium \((x_{\mathrm{res}},0,\theta_{\mathrm{res}})\) is reconstructed;
+\item the three-dimensional Jacobian is evaluated;
+\item its three eigenvalues are computed;
+\item the largest real part is recorded.
+\end{enumerate}
+
+The reference sweep contains \(281\) values of \(g\). The dominant
+complex pair satisfies:
+
+\[
+\max\Re\operatorname{spec}(J)
+=
+-0.0025
+\quad
+\text{at }g=0.120,
+\]
+
+\[
+\max\Re\operatorname{spec}(J)
+=
+0
+\quad
+\text{at }g=0.1285,
+\]
+
+\[
+\max\Re\operatorname{spec}(J)
+=
++0.0009
+\quad
+\text{at }g=0.132.
+\]
+
+The localization retained is therefore
+
+\[
+\boxed{g_H=0.1285}
+\qquad
+\texttt{[PROP-NUM]}.
+\]
+
+The angular frequency at the crossing is approximately
+
+\[
+\omega_H\simeq0.334,
+\]
+
+that is, a period close to
+
+\[
+\frac{2\pi}{\omega_H}\simeq18.8.
+\]
+
+The resistant root persists beyond the threshold. At \(g=0.145\), one
+still finds
+
+\[
+x_{\mathrm{res}}=-0.2453,
+\]
+
+but the equilibrium is unstable. The computation therefore validates a
+\emph{loss of stability}, not a disappearance of the branch.
+
+\section{Validation of the asymptotic expansion}
+\label{annexe-num-asymptotique-resistance}
+
+The analytical expansion is
+
+\[
+x_{\mathrm{res}}(g)
+=
+-2.1774(g-g_c)
++
+0.3220(g-g_c)^2
++
+O\left((g-g_c)^3\right).
+\]
+
+It is compared with the numerical root at multiples of \(g_c\).
+
+\[
+\begin{array}{c|cc}
+g & \text{expansion} & \text{numerical root}\\
+\hline
+2g_c & -0.0709 & -0.0710\\
+3g_c & -0.1411 & -0.1421
+\end{array}
+\]
+
+The agreement confirms that the near-linearity observed on the branch does not
+come from a mere visual adjustment. It results from the small
+value of the quadratic term after compensation of its different
+contributions.
+
+\section{Minimum appropriation duration under R0}
+\label{annexe-num-tstar-r0}
+
+For a strength \(g\), the critical duration \(T^\ast(g)\) is located
+by varying the duration of a rectangular exposure, then
+classifying the trajectory after decoupling.
+
+The non-autonomous linear predictor is compared with the complete dyad:
+
+\[
+\begin{array}{c|cc}
+g & T^\ast_{\text{predicted}} & T^\ast_{\text{measured}}\\
+\hline
+0.05 & +\infty & +\infty\\
+0.08 & 31.6 & 31.7\\
+0.10 & 24.8 & 24.8\\
+0.15 & 17.8 & 17.9\\
+0.20 & 14.9 & 15.0\\
+0.30 & 12.2 & 12.3
+\end{array}
+\]
+
+The relative discrepancy remains below \(0.5\,\%\) for the finite values
+tested. The resistance zone is correctly classified as
+non-appropriating, even when the duration tends to infinity.
+
+The predictor is not fitted to this table. It uses the exponential
+load of the trace, the instantaneous stability of the rest state and the
+position of the autonomous saddle.
+
+\section{Control by the onset protocol}
+\label{annexe-num-rampes}
+
+The dependence of the capture threshold on the protocol is tested at an
+identical target:
+
+\[
+g=0.10.
+\]
+
+Three onsets are compared: abrupt contact, short ramp of duration
+\(20\), and slow ramp of duration \(400\).
+
+Abrupt contact and the short ramp lead to appropriation. The
+slow ramp lets the trajectory follow the stable resistant branch
+and leads to resistance.
+
+This control shows that
+
+\[
+g_{\mathrm{ign}}
+=
+g_{\mathrm{ign}}(x_0,v_0,\theta_0;\mathcal P)
+\]
+
+is a capture boundary depending on the loading history.
+It is not a universal structural threshold.
+
+\section{Computation of the R2 cycle}
+\label{annexe-num-cycle-r2}
+
+For each value of \(g>g_K\), the event cycle of R2 is
+computed in two steps.
+
+\subsection{Period of the interface}
+
+The period \(\Delta(g)\) is the positive solution of the transcendental
+equation
+
+\[
+p\left(\Delta;\chi_\ast^+(\Delta),r_P\Theta\right)=\Theta.
+\]
+
+A scalar solution provides \(\Delta\), then
+\(\chi_\ast^-\), \(\chi_\ast^+\), \(\theta_\infty^+\) and
+\(\theta_\infty^-\).
+
+\subsection{Verification of the mean trace}
+
+The analytical formula is
+
+\[
+\bar\theta
+=
+\frac{\kappa_Q\chi_\ast^-}{\beta\Delta}.
+\]
+
+Four checks give:
+
+\[
+\begin{array}{c|cc}
+ & \text{predicted} & \text{measured}\\
+\hline
+1&0.1293&0.1288\\
+2&0.2886&0.2885\\
+3&0.3953&0.3952\\
+4&0.7216&0.7216
+\end{array}
+\]
+
+The agreement reaches \(10^{-4}\) on the last three values. The
+first discrepancy remains compatible with errors of transient regime,
+of event localization or of averaging over a finite duration.
+
+\section{Floquet multiplier}
+\label{annexe-num-floquet}
+
+The periodic trace \(\theta_\ast(t)\) produces a periodic linear
+matrix \(A_g(t)\) for the block \((x,v)\).
+
+The fundamental matrix is integrated over one period:
+
+\[
+\dot\Phi_g(t)=A_g(t)\Phi_g(t),
+\qquad
+\Phi_g(0)=I_2.
+\]
+
+The relaxation of the velocity at the Kairos event is added through
+
+\[
+R_V=
+\begin{pmatrix}
+1&0\\
+0&r_V
+\end{pmatrix}.
+\]
+
+The monodromy is
+
+\[
+\mathcal M_g=R_V\Phi_g(\Delta(g)).
+\]
+
+The dominant multiplier is
+
+\[
+\mu_{\max}(g)=\rho_{\mathrm{sp}}(\mathcal M_g).
+\]
+
+The threshold \(g_F\) is located by
+
+\[
+\mu_{\max}(g_F)=1.
+\]
+
+The computation gives
+
+\[
+\boxed{g_F=0.0763}
+\qquad
+\texttt{[PROP-NUM]}.
+\]
+
+The quasi-static criterion
+
+\[
+\bar\theta(g_F^{qs})=\theta_{\mathrm{ign}}
+\]
+
+gives
+
+\[
+\boxed{g_F^{qs}=0.0760.}
+\]
+
+The relative discrepancy is about \(0.4\,\%\). This number confirms that the
+mean of the trace captures almost the whole local mechanism,
+because the period of the cycle, about \(3\) to \(4\), is shorter
+than the forgetting time
+
+\[
+\frac{1}{\beta}\simeq8.3.
+\]
+
+The symbol \(g_F^{qs}\) remains an approximation of \(g_F\), and not an
+additional threshold.
+
+\section{Ramp on the pulsed resistance}
+\label{annexe-num-rampe-resistance-pulsee}
+
+To look for a breakdown of resistance under R2, the simulation
+is initialized on the pulsed resistant attractor, then \(g\) is
+increased slowly.
+
+No loss of stability is observed up to
+
+\[
+g=0.30.
+\]
+
+The result must be recorded in the form
+
+\[
+\boxed{g_H^{R2}>0.30}
+\]
+
+and not as the localization of a threshold.
+
+This control does not make it possible to distinguish a higher threshold, a
+resistance stable over the whole domain, another bifurcation or a
+change of attractor silently followed by the ramp.
+
+\section{Protocol of the two exposures}
+\label{annexe-num-deux-expositions}
+
+The summation bands are studied with
+
+\[
+g=0.18,
+\qquad
+T_{\mathrm{sub}}=41.9,
+\qquad
+D\in\{2,4,\ldots,60\}.
+\]
+
+The first exposure does not produce appropriation. It leaves a
+residual state that evolves freely during \(D\). A second
+exposure is then applied.
+
+The outcome is classified after decoupling: \(S\) if the trajectory rejoins
+the positive well, and failure otherwise.
+
+The sweep produces the signature:
+
+\begin{verbatim}
+D :  2 ......................................60
+     [S.....SSSS....SSS....SSS......]
+\end{verbatim}
+
+The bands have a period close to \(14\).
+
+\section{Free spiral and predicted period}
+\label{annexe-num-spirale-libre}
+
+After a sufficient decay of the trace, the autonomous rest state is a
+damped spiral. The linearization satisfies
+
+\[
+\ddot x+\gamma_0\dot x+(1-\zeta)x=0.
+\]
+
+The damped angular frequency is
+
+\[
+\boxed{
+\omega
+=
+\sqrt{(1-\zeta)-\frac{\gamma_0^2}{4}}
+}.
+\]
+
+With the reference parameters,
+
+\[
+\boxed{
+\frac{2\pi}{\omega}=14.63.
+}
+\]
+
+This period is predicted independently of the delay sweep. It
+explains the spacing of the bands measured.
+
+\section{Decoupling state and free extrapolation}
+\label{annexe-num-extrapolation-libre}
+
+The state measured at the end of the first exposure is
+
+\[
+x_d=-0.0061,
+\qquad
+v_d=-0.0011,
+\qquad
+\theta_d=0.7255.
+\]
+
+During the delay,
+
+\[
+\theta(t)=\theta_de^{-\beta t}.
+\]
+
+The linearized free trajectory \(x_{\mathrm{lib}}(t)\) is obtained by
+integrating
+
+\[
+\ddot x_{\mathrm{lib}}
++
+\Gamma\!\left(\sqrt2\,\theta_de^{-\beta t}\right)
+\dot x_{\mathrm{lib}}
++
+\left[
+m\!\left(\sqrt2\,\theta_de^{-\beta t}\right)-\zeta
+\right]
+x_{\mathrm{lib}}
+=0,
+\]
+
+with
+
+\[
+x_{\mathrm{lib}}(0)=x_d,
+\qquad
+\dot x_{\mathrm{lib}}(0)=v_d.
+\]
+
+This extrapolation uses the measured state once only, at the end of
+the first exposure. It is not fitted cell by cell.
+
+\section{Reloading time before the second instability}
+\label{annexe-num-temps-charge}
+
+The second exposure does not instantaneously destabilize the rest state.
+The interface must first rebuild a sufficient load.
+
+The reloading time is measured independently on the return
+map:
+
+\[
+\boxed{t_c=4.74.}
+\]
+
+The relevant phase is therefore not that of the state at the beginning of the
+second exposure, but the one it would have at the moment when the instability
+becomes active: \(D+t_c\).
+
+The criterion tested is
+
+\[
+\boxed{
+\text{summation}
+\quad\Longleftrightarrow\quad
+x_{\mathrm{lib}}(D+t_c)>0.
+}
+\]
+
+No constant is fitted to the delay sweep: \(\omega\)
+comes from the autonomous linearization, the initial state comes from the
+measured decoupling and \(t_c\) is measured separately on the map.
+
+\section{Performance of the phase predictor}
+\label{annexe-num-performance-phase}
+
+In the regime
+
+\[
+10\leq D\leq48,
+\]
+
+the predictor obtains
+
+\[
+\boxed{18\text{ correct classifications out of }20.}
+\]
+
+The two errors are located at the band edges. They correspond to
+a shift of about \(2\) delay units, that is, the resolution of the
+sweep.
+
+All the cases classified as summing rejoin
+
+\[
+x\simeq+2.30.
+\]
+
+The phase failures relax toward
+
+\[
+x\simeq0
+\]
+
+by way of the pulsed resistance.
+
+Once the instability is open, the growth rate is close to
+\(0.2\). Over the duration of the second exposure, the amplification is
+of the order of
+
+\[
+e^8.
+\]
+
+In this regime, the residual amplitude therefore decides less than its sign.
+The positive side is amplified toward the positive well; the negative side
+is captured by resistance.
+
+\section{Three regimes of temporal memory}
+\label{annexe-num-trois-regimes}
+
+The sweep distinguishes three regimes.
+
+\subsection{Load memory}
+
+For
+
+\[
+D\lesssim10,
+\]
+
+the variables \(p\), \(\chi\) and \(\theta\) remain strongly
+loaded. At \(D=2\), for example,
+
+\[
+\theta\simeq0.72.
+\]
+
+This load can produce a summation even when the mechanical
+phase is unfavorable.
+
+\subsection{Phase memory}
+
+For
+
+\[
+10\lesssim D\lesssim48,
+\]
+
+the residual load has decayed enough for the sign of
+
+\[
+x_{\mathrm{lib}}(D+t_c)
+\]
+
+to become the main discriminant.
+
+\subsection{Fine structure near forgetting}
+
+For
+
+\[
+D\gtrsim50,
+\]
+
+the residual amplitude enters a zone where the fine structure of the
+basins becomes decisive again. The sign criterion alone is no longer
+sufficient.
+
+The generic form
+
+\[
+A(D)\cos(\omega D+\varphi_0)>A_{\mathrm{crit}}
+\]
+
+must therefore be read as follows: in the phase regime,
+\(A_{\mathrm{crit}}\simeq0\); near extinction, the amplitude and the
+fine structure of the basins can no longer be neglected.
+
+\section{Control at comparable delivered load}
+\label{annexe-num-controle-charge}
+
+To verify that the bands are not simply due to a different
+total dose, we compute
+
+\[
+Q_{\mathrm{net}}
+=
+\sum_n
+\kappa_Q\chi_n^-.
+\]
+
+Two delays give almost identical loads:
+
+\[
+D=14
+\quad\Longrightarrow\quad
+Q_{\mathrm{net}}=8.255,
+\]
+
+\[
+D=26
+\quad\Longrightarrow\quad
+Q_{\mathrm{net}}=8.322.
+\]
+
+Yet \(D=14\) leads to appropriation, whereas \(D=26\)
+leads to forgetting.
+
+\begin{quote}
+\textbf{Control.}
+An almost identical delivered dose can produce two opposite outcomes.
+The total quantity of trace injected therefore does not suffice to explain
+summation. The phase of reception is necessary.
+\end{quote}
+
+\section{Scalar preconditioning of the interface}
+\label{annexe-num-amorcage-scalaire}
+
+A slow scalar variable is added:
+
+\[
+\dot s=\varepsilon_s(\chi-s),
+\]
+
+with
+
+\[
+\varepsilon_s=0.005\ll\lambda_\chi.
+\]
+
+The gain of the quanta becomes
+
+\[
+\boxed{
+\kappa_Q(s)=\kappa_Q(1+c_ss),
+}
+\]
+
+with
+
+\[
+c_s=8.
+\]
+
+A first subcritical exposure of duration \(41.9\) is followed
+by a forgetting delay of \(300\).
+
+After this delay:
+
+\[
+|x|\simeq10^{-18},
+\qquad
+\theta\simeq10^{-15},
+\qquad
+\chi\simeq10^{-28},
+\qquad
+p\simeq10^{-17},
+\]
+
+but
+
+\[
+\boxed{s=0.0095.}
+\]
+
+All the fast variables have returned to their base value, while the
+slow interface variable retains a trace. The initial gain of the
+quanta is then increased by
+
+\[
+c_ss=0.076,
+\]
+
+that is, \(7.6\,\%\).
+
+\section{Effect of preconditioning}
+\label{annexe-num-effet-amorcage}
+
+The second exposure is applied at
+
+\[
+g=0.18.
+\]
+
+The durations \(T_2\) are swept in a window where the phase produces
+appropriation bands.
+
+The initial experiment compares two strictly identical states, except
+for the value of \(s\) at the beginning of the second exposure:
+
+\[
+\begin{array}{c|cc}
+ & \text{appropriated cells} & \text{first appropriating duration}\\
+\hline
+s_0=0 & 17/24 & T_2\simeq75\\
+s_0=0.0095 & 24/24 & T_2\leq40
+\end{array}
+\]
+
+The first exposure changed no autonomous basin, but it
+modified the future accessibility of those basins:
+
+\[
+\boxed{T_2^\ast<T_1^\ast.}
+\]
+
+The sustained threshold varies very little:
+
+\[
+\Delta g_{\mathrm{app}}=-0.0014.
+\]
+
+The interface memory therefore changes above all what is accessible within
+the finite duration of an encounter, and not what becomes possible after
+an infinitely long exposure.
+
+\section{Control: constant gain against dynamic loop}
+\label{annexe-num-controle-gain-boucle}
+
+The preceding effect may come from a mere head start due to the initial
+gain of \(7.6\,\%\), or from a dynamic loop in which larger
+quanta accelerate the variables that will increase the subsequent
+quanta.
+
+Three arms are compared for \(T_2=40,\ldots,155\).
+
+\[
+\begin{array}{l|cc}
+\text{arm} & \text{appropriated cells} & \text{first duration}\\
+\hline
+\text{without preconditioning} & 17 & 75\\
+\text{constant gain }(+7.6\,\%) & 23 & 45\\
+\text{full dynamic loop} & 24 & 40
+\end{array}
+\]
+
+The result imposes a cautious interpretation:
+
+\[
+\boxed{
+\text{the essential part of the preconditioning comes from the head start.}
+}
+\]
+
+The dynamic loop adds one appropriating cell and reduces the
+first duration by \(5\) units. It exists, but it is secondary
+for the parameter setting tested.
+
+\section{Control of the scalar sign}
+\label{annexe-num-controle-signe-scalaire}
+
+A negative value of \(c_s\) was intended to test a possible
+habituation.
+
+With
+
+\[
+c_s=-8
+\]
+
+and no positivity guard, certain quanta become negative. The
+system then enters a regime of anti-writing that directly erases
+the trace. This behavior is an artifact of the scalar
+law, not an interpretable habituation.
+
+With
+
+\[
+c_s=-2,
+\]
+
+the residual leverage is about \(-1.9\,\%\). No robust effect
+is detected.
+
+The negative control therefore does not validate a scalar habituation. It
+shows only that a fair comparison would require a negative
+leverage of the same order as the positive leverage, with a law keeping
+the quanta within an admissible domain.
+
+\section{Vector memory and compatibility}
+\label{annexe-num-memoire-vectorielle}
+
+The scalar memory \(s\) retains an intensity of exposure, but not
+its direction.
+
+To test a memory specific to the content received, we use a
+vector variable
+
+\[
+\boldsymbol s\in\mathbb R^2.
+\]
+
+The writing rule at the Kairos event becomes
+
+\[
+\boxed{
+\tau^+
+=
+\tau^-
++
+\max\left(
+1+c_s\left\langle
+\boldsymbol s,
+\widehat{\boldsymbol\chi}
+\right\rangle,
+0
+\right)
+\kappa_Q\boldsymbol\chi^-.
+}
+\]
+
+The factor
+
+\[
+\left\langle
+\boldsymbol s,
+\widehat{\boldsymbol\chi}
+\right\rangle
+\]
+
+measures the compatibility between the memory left by past
+exposures and the content currently presented.
+
+\section{Specificity protocol}
+\label{annexe-num-protocole-specificite}
+
+The model is simulated in dimension two with the complete preconditioner
+\(M(\tau)\).
+
+The protocol is:
+
+\begin{enumerate}
+\item first exposure in the direction \(u_1\);
+\item forgetting delay of \(300\);
+\item second exposure in one of the directions
+  \[
+  u_1,
+  \qquad
+  u_\perp,
+  \qquad
+  -u_1;
+  \]
+\item sweep \(T_2=40,\ldots,150\).
+\end{enumerate}
+
+The small initial perturbation is matched at the beginning of the second
+exposure in all the arms.
+
+This precaution is necessary: without it, the erosion of the
+perturbation during the long forgetting delay can mask the interface
+memory and produce a difference that comes only from the
+initial amplitude available.
+
+\section{Specificity results}
+\label{annexe-num-resultats-specificite}
+
+The following table indicates the number of appropriating durations among
+twelve values tested. The number in parentheses is the first
+appropriating duration.
+
+\[
+\begin{array}{l|cccc}
+\text{memory}
+&
+\text{same direction}
+&
+\text{orthogonal}
+&
+\text{opposite}
+&
+\text{without preconditioning}
+\\
+\hline
+\text{scalar}
+&5/12\;(110)
+&5/12\;(110)
+&5/12\;(110)
+&2/12\;(140)
+\\
+\text{vector}
+&5/12\;(110)
+&2/12\;(140)
+&1/12\;(140)
+&2/12\;(140)
+\end{array}
+\]
+
+Three conclusions are permitted.
+
+\subsection{Scalar memory produces a global sensitization}
+
+The facilitation is identical for the three directions. The scalar
+variable records that an exposure took place, but not its content.
+
+\subsection{Vector memory is directional}
+
+For the same direction, the facilitation is preserved:
+
+\[
+5/12>2/12.
+\]
+
+For the orthogonal direction,
+
+\[
+\left\langle\boldsymbol s,u_\perp\right\rangle=0.
+\]
+
+The preconditioning becomes exactly invisible in the compatibility rule:
+
+\[
+2/12=2/12
+\]
+
+relative to the arm without preconditioning.
+
+\subsection{Opposition produces an inhibition}
+
+For the opposite direction,
+
+\[
+\left\langle\boldsymbol s,-u_1\right\rangle<0.
+\]
+
+The gain of the quanta decreases and the number of appropriating durations becomes
+
+\[
+1/12<2/12.
+\]
+
+The same geometric law therefore produces
+
+\[
+\boxed{
+\text{facilitation}
+\quad\text{or}\quad
+\text{inhibition},
+}
+\]
+
+according to the sign of the compatibility.
+
+\section{Permitted interpretation}
+\label{annexe-num-interpretation-specificite}
+
+The result numerically demonstrates an \emph{interface memory
+specific to the content received}, or a \emph{directionally
+individuated memory}.
+
+It does not yet demonstrate a memory of the identity of the partner. Two distinct partners producing the same projected direction remain indistinguishable for the protocol considered.
+
+It remains to test several partners with neighboring directions, the transferability of a preconditioning, the differential forgetting of the components of \(\boldsymbol s\), the saturation of the vector memory and the effect of the order of several preconditionings.
+
+\section{Summary of the controls}
+\label{annexe-num-synthese-controles}
+
+\begin{center}
+\begin{tabular}{p{0.25\linewidth}p{0.31\linewidth}p{0.32\linewidth}}
+\hline
+\text{Question}
+&
+\text{Control}
+&
+\text{Conclusion}
+\\
+\hline
+Do the bands come from the dose?
+&
+\(D=14\) and \(D=26\), loads \(8.255\) and \(8.322\)
+&
+No: opposite outcomes despite a comparable dose.
+\\
+Does the preconditioning come from a cumulative loop?
+&
+Constant gain against dynamic gain
+&
+Mainly from the head start; loop secondary.
+\\
+Does the scalar memory encode a content?
+&
+Same, orthogonal and opposite
+&
+No: identical facilitation.
+\\
+Is the vector memory selective?
+&
+Zero or negative inner product
+&
+Yes: orthogonal neutrality and opposite inhibition.
+\\
+Does a negative value of \(c_s\) suffice to produce a scalar
+habituation?
+&
+\(c_s=-8\) then \(c_s=-2\)
+&
+Inconclusive: anti-writing or effect too weak.
+\\
+\hline
+\end{tabular}
+\end{center}
+
+\section{Hierarchy of the numerical results}
+\label{annexe-num-hierarchie-resultats}
+
+The results of Book II are organized into four levels.
+
+\subsection{Local structure}
+
+\[
+g_c=0.0327
+\]
+
+for the continuous model, and
+
+\[
+g_F=0.0763
+\]
+
+for the reduced R2 cycle.
+
+\subsection{Activity of the interface}
+
+\[
+g_K=0.03608
+\]
+
+marks the appearance of a sustained event activity.
+
+\subsection{Basin crossing}
+
+\[
+g_{\mathrm{app}}^{R2}(x_0;\mathcal P)=0.1632
+\]
+
+is a protocol-dependent value.
+
+\subsection{Pulsed resistance}
+
+\[
+g_H^{R2}>0.30
+\]
+
+is an experimental bound, not a localized threshold.
+
+The correct hierarchy is
+
+\[
+\boxed{
+g_K<g_F<g_{\mathrm{app}}^{R2}<g_H^{R2}.
+}
+\]
+
+\section{Sources of uncertainty}
+\label{annexe-num-incertitudes}
+
+The main sources of uncertainty are:
+
+\begin{itemize}
+\item the resolution of the sweep in \(g\), \(T\) or \(D\);
+\item the numerical localization of the Kairos events;
+\item the finite duration used to classify a trajectory;
+\item the proximity of a separatrix;
+\item the erosion of a small perturbation during a long delay;
+\item the sensitivity of the band edges to the nonlinearity of the capture.
+\end{itemize}
+
+A threshold value obtained on a grid is therefore accompanied by its
+status: formula, numerical root, bound or protocol-dependent value. This
+distinction matters more than an excessive number of decimal places.
+
+\section{Recommended robustness tests}
+\label{annexe-num-tests-recommandes}
+
+Before freezing a version intended for circulation, the scripts must
+permit the following tests:
+
+\begin{enumerate}
+\item halving of the solver tolerances;
+\item local refinement of the mesh around the thresholds;
+\item doubling of the autonomous duration used to classify the outcome;
+\item controlled displacement of the initial perturbation;
+\item repetition with a stricter event localization;
+\item verification of the analytical identities
+  \[
+  \bar\theta=\frac{\kappa_Q\chi_\ast^-}{\beta\Delta}
+  \]
+  and
+  \[
+  p(\Delta)=\Theta;
+  \]
+\item conservation of the same perturbations in matched comparisons;
+\item export of the complete report in a structured format.
+\end{enumerate}
+
+These tests do not change the mechanism studied. They verify that the
+conclusion does not depend on a detail of the discretization.
+
+\section{Open questions}
+\label{annexe-num-questions-ouvertes}
+
+\subsection{Band edges}
+
+The sign predictor makes two errors out of twenty, both at the
+edges. It remains to relate quantitatively the phase shift to the
+nonlinearity of the capture.
+
+\subsection{Scalar habituation}
+
+A scalar law must still be constructed so as to produce a negative
+leverage comparable to the positive leverage without allowing
+pathological quanta.
+
+\subsection{Breakdown of the pulsed resistance}
+
+The exact value of \(g_H^{R2}\), if it exists, is not known.
+
+\subsection{Memory of the partner}
+
+The vector memory encodes a projected direction, not an identity.
+Several partners or several channels must be introduced in order to
+test this distinction.
+
+\subsection{Complete conditional validation}
+
+The vector compatibility rule modifies the quantum at the jump.
+It has not yet been integrated into the whole theory of R2. The values
+
+\[
+g_F,
+\qquad
+g_{\mathrm{app}}^{R2},
+\qquad
+g_H^{R2}
+\]
+
+will have to be recomputed under this law.
+
+\subsection*{Connection to Book III}
+
+The question of the order of histories is no longer left open here.
+Book III distinguishes three mechanisms liable to produce a
+difference between two orders of episodes: recency weighting,
+conditionality of the writing and overlap of the transients.
+The present appendix remains devoted to the numerical support of the mechanisms
+of Books I and II; the analysis of the composition of histories now belongs
+to Book III.
+
+\section{Conclusion}
+\label{annexe-num-conclusion}
+
+The numerical experiments establish a coherent chain:
+
+\[
+\boxed{
+\begin{minipage}{0.86\linewidth}
+The autonomous landscape provides the attractors and the separatrices.
+The interface transforms the amplitude, the cadence and the phase of the
+influences that give access to these basins. Two exposures of comparable
+dose can produce different outcomes because they
+meet the system at different phases. A first
+non-appropriated exposure can then durably modify
+the future accessibility of the basins. In the vector version, this
+modification becomes selective: the same geometric compatibility
+produces facilitation, neutrality or inhibition.
+\end{minipage}
+}
+\]
+
+This result does not constitute a global proof of individuation. It
+provides the numerical building blocks needed for its study:
+
+\[
+\text{appropriation of the basins}
+\quad+\quad
+\text{directional preconditioning of the accessibilities}.
+\]

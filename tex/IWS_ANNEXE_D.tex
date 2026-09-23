@@ -1,0 +1,2092 @@
+\section{Purpose of the appendix}
+\label{annexe-resistance-objet}
+
+This appendix develops the computations underpinning the triad
+
+\[
+\text{inertia}
+\longrightarrow
+\text{resistance}
+\longrightarrow
+\text{appropriation}
+\]
+
+in the continuous model R0.
+
+It treats separately:
+
+\begin{itemize}
+\item
+  the loss of stability of the rest state;
+\item
+  the birth and development of the resistant branch;
+\item
+  the stability of this branch;
+\item
+  the Hopf-type loss of stability;
+\item
+  the non-structural character of the threshold \(g_{\mathrm{ign}}\);
+\item
+  the definition of appropriation through basins;
+\item
+  the construction of the predictor of the minimum duration
+  \(T^\ast(g)\).
+\end{itemize}
+
+The analytical computations will be distinguished from the results obtained by
+continuation or numerical integration.
+
+\section{Reduced forced system}
+\label{annexe-resistance-systeme}
+
+The source system \(A\) is fixed on its positive well. Its projection onto the receiving system \(B\) equals
+
+\[
+w=\tanh(x_A)>0.
+\]
+
+For the reference parameters,
+
+\[
+w=0.98006.
+\]
+This value is the measured projection of the positive well of the complete
+source system used in the experiments. It must not be
+recomputed from the rounded root \(x\simeq2.30\) of the autonomous
+reduced system, even though the two values are numerically very
+close.
+
+On the internal diagonal of \(B\),
+
+\[
+h_B=(x,x),
+\qquad
+v_B=(v,v),
+\qquad
+\tau_B=(\theta,\theta).
+\]
+
+The norm of the trace is
+
+\[
+r=\sqrt2\,|\theta|.
+\]
+
+The forced dynamics is
+
+\[
+\dot x=v,
+\]
+
+\[
+\dot v
+=
+-\Gamma(r)v
+-
+m(r)x
++
+\zeta\tanh x,
+\]
+
+\[
+\dot\theta
+=
+\alpha\tanh x
++
+gw
+-
+\beta\theta,
+\]
+
+with
+
+\[
+m(r)
+=
+\frac{1+r^2}
+{1+(1+\lambda)r^2}.
+\]
+
+Throughout the neighborhood of the branch studied,
+
+\[
+\theta>0,
+\]
+
+hence
+
+\[
+r=\sqrt2\,\theta.
+\]
+
+\section{Exact rest remains invariant}
+\label{annexe-resistance-repos-invariant}
+
+Suppose
+
+\[
+x(0)=0,
+\qquad
+v(0)=0.
+\]
+
+Then, whatever the value of \(\theta(t)\),
+
+\[
+\dot x=0,
+\]
+
+and
+
+\[
+\dot v
+=
+-\Gamma(\sqrt2|\theta|)\,0
+-
+m(\sqrt2|\theta|)\,0
++
+\zeta\tanh0
+=
+0.
+\]
+
+By uniqueness,
+
+\[
+x(t)=0,
+\qquad
+v(t)=0
+\]
+
+for all \(t\).
+
+The trace then follows the autonomous equation
+
+\[
+\dot\theta
+=
+gw-\beta\theta.
+\]
+
+Its solution is
+
+\[
+\theta(t)
+=
+e^{-\beta t}\theta(0)
++
+\frac{gw}{\beta}
+\left(
+1-e^{-\beta t}
+\right).
+\]
+
+Thus,
+
+\[
+\theta(t)
+\longrightarrow
+\theta_0(g)
+=
+\frac{gw}{\beta}.
+\]
+
+\begin{quote}
+\resultheading{Proposition}{prop:D-repos-invariant}{}
+The set
+\[
+\{x=0,\;v=0\}
+\]
+is invariant for every strength \(g\). The influence loads the trace,
+but it does not itself create a displacement.
+\end{quote}
+
+\section{Loss of stability of the rest state}
+\label{annexe-resistance-gc}
+
+Around
+
+\[
+x=0,
+\qquad
+v=0,
+\qquad
+\theta=\theta_0(g),
+\]
+
+the dynamics of \((x,v)\) is
+
+\[
+\frac{\mathrm d}{\mathrm dt}
+\begin{pmatrix}
+x\\ v
+\end{pmatrix}
+=
+\begin{pmatrix}
+0&1\\
+\zeta-m(r_0(g))&-\Gamma(r_0(g))
+\end{pmatrix}
+\begin{pmatrix}
+x\\ v
+\end{pmatrix},
+\]
+
+with
+
+\[
+r_0(g)
+=
+\sqrt2\,\theta_0(g)
+=
+\frac{\sqrt2\,gw}{\beta}.
+\]
+
+The characteristic polynomial is
+
+\[
+s^2
++
+\Gamma(r_0(g))s
++
+m(r_0(g))-\zeta.
+\]
+
+The friction is positive. The rest state is therefore locally stable if
+
+\[
+m(r_0(g))>\zeta,
+\]
+
+and unstable if
+
+\[
+m(r_0(g))<\zeta.
+\]
+
+The trace threshold defined in the preceding appendix satisfies
+
+\[
+m(\tau_{\mathrm{ign}})=\zeta.
+\]
+
+Thus,
+
+\[
+r_0(g_c)=\tau_{\mathrm{ign}},
+\]
+
+whence
+
+\[
+\boxed{
+g_c
+=
+\frac{\beta\tau_{\mathrm{ign}}}
+{\sqrt2\,w}.
+}
+\]
+
+With
+
+\[
+\tau_{\mathrm{ign}}
+=
+0.377964\ldots,
+\]
+
+we obtain
+
+\[
+\boxed{
+g_c
+=
+0.03273\ldots
+}
+\]
+
+for the reference parameters.
+
+The third mode, carried by the trace, always has the eigenvalue
+\(-\beta\). The change of stability of the rest state therefore does come
+from the \((x,v)\) block.
+
+\section{Equation of the equilibrium branch}
+\label{annexe-resistance-residu}
+
+At equilibrium,
+
+\[
+v^\ast=0,
+\]
+
+and
+
+\[
+\theta^\ast(x,g)
+=
+\frac{\alpha\tanh x+gw}{\beta}.
+\]
+
+Set
+
+\[
+r(x,g)
+=
+\sqrt2\,\theta^\ast(x,g)
+=
+\frac{\sqrt2}{\beta}
+\left(
+\alpha\tanh x+gw
+\right).
+\]
+
+The remaining equation is
+
+\[
+m(r(x,g))x
+-
+\zeta\tanh x
+=
+0.
+\]
+
+We define the residual
+
+\[
+\boxed{
+F(x,g)
+=
+m(r(x,g))x
+-
+\zeta\tanh x.
+}
+\]
+
+Since
+
+\[
+F(0,g)=0
+\]
+
+for every \(g\), the origin forms a branch of equilibria.
+
+For \(x\neq0\), we may divide by \(x\) and define
+
+\[
+G(x,g)
+=
+m(r(x,g))
+-
+\zeta\frac{\tanh x}{x}.
+\]
+
+The function \(\tanh x/x\) is extended continuously at \(x=0\) by the
+value \(1\). We thus obtain a smooth function in a neighborhood of
+\((0,g_c)\).
+
+The non-zero equilibria are the solutions of
+
+\[
+G(x,g)=0.
+\]
+
+\section{Useful derivatives}
+\label{annexe-resistance-derivees-m}
+
+The function
+
+\[
+m(r)
+=
+\frac{1+r^2}
+{1+(1+\lambda)r^2}
+\]
+
+satisfies
+
+\[
+\boxed{
+m'(r)
+=
+-\frac{2\lambda r}
+{\left[
+1+(1+\lambda)r^2
+\right]^2}.
+}
+\]
+
+For \(r>0\),
+
+\[
+m'(r)<0.
+\]
+
+Its second derivative is
+
+\[
+\boxed{
+m''(r)
+=
+-\frac{
+2\lambda
+\left[
+1-3(1+\lambda)r^2
+\right]
+}{
+\left[
+1+(1+\lambda)r^2
+\right]^3
+}.
+}
+\]
+
+We shall use the notation
+
+\[
+r_c=\tau_{\mathrm{ign}},
+\]
+
+\[
+m_1=m'(r_c),
+\qquad
+m_2=m''(r_c),
+\]
+
+\[
+A=\frac{\sqrt2\,\alpha}{\beta},
+\qquad
+B=\frac{\sqrt2\,w}{\beta},
+\]
+
+and
+
+\[
+\delta=g-g_c.
+\]
+
+\section{Transcritical birth of resistance}
+\label{annexe-resistance-transcritique}
+
+In a neighborhood of \((x,\delta)=(0,0)\),
+
+\[
+\tanh x
+=
+x-\frac{x^3}{3}+O(x^5),
+\]
+
+hence
+
+\[
+\frac{\tanh x}{x}
+=
+1-\frac{x^2}{3}+O(x^4).
+\]
+
+Moreover,
+
+\[
+r(x,g)
+=
+r_c
++
+Ax
++
+B\delta
++
+O(x^3).
+\]
+
+To first order,
+
+\[
+\begin{aligned}
+G(x,g)
+&=
+m_1(Ax+B\delta)
++
+O\left(
+x^2+|x\delta|+\delta^2
+\right).
+\end{aligned}
+\]
+
+Thus,
+
+\[
+\frac{\partial G}{\partial x}(0,g_c)
+=
+m_1A
+\neq0.
+\]
+
+The implicit function theorem gives a unique branch
+
+\[
+x=x_{\mathrm{res}}(g)
+\]
+
+of non-zero solutions of \(G(x,g)=0\) passing through
+
+\[
+x_{\mathrm{res}}(g_c)=0.
+\]
+
+Its slope is
+
+\[
+x_{\mathrm{res}}'(g_c)
+=
+-
+\frac{G_g(0,g_c)}
+{G_x(0,g_c)}
+=
+-
+\frac{m_1B}{m_1A}.
+\]
+
+Hence
+
+\[
+\boxed{
+x_{\mathrm{res}}'(g_c)
+=
+-\frac{w}{\alpha}.
+}
+\]
+
+Since \(w>0\) and \(\alpha>0\),
+
+\[
+x_{\mathrm{res}}(g)<0
+\]
+
+for \(g>g_c\) sufficiently close to \(g_c\).
+
+The complete residual is then written
+
+\[
+F(x,g)
+=
+x\,G(x,g).
+\]
+
+The branch \(x=0\) and the branch
+\(x=x_{\mathrm{res}}(g)\) cross at \(g=g_c\), with exchange of
+stability. This is the local form of a transcritical
+bifurcation \cite{kuznetsov2004elements}.
+
+\begin{quote}
+\resultheading{Proposition}{prop:D-bifurcation-transcritique}{}
+The resistant branch is born at \(g=g_c\) through a transcritical
+bifurcation. For \(g>g_c\) close to the threshold, it is
+antiparallel to the influence:
+\[
+x_{\mathrm{res}}(g)<0.
+\]
+\end{quote}
+
+\section{First-order expansion}
+\label{annexe-resistance-premier-ordre}
+
+The preceding computation immediately gives
+
+\[
+\boxed{
+x_{\mathrm{res}}(g)
+=
+-\frac{w}{\alpha}
+(g-g_c)
++
+O\left(
+(g-g_c)^2
+\right).
+}
+\]
+
+For the reference parameters,
+
+\[
+-\frac{w}{\alpha}
+=
+-2.17791\ldots
+\]
+
+The slope comes from a simple compensation. Near \(g_c\),
+
+\[
+\theta^\ast
+=
+\frac{
+\alpha x_{\mathrm{res}}
++
+gw
+}{\beta}
++
+O(x_{\mathrm{res}}^3).
+\]
+
+Substituting
+
+\[
+x_{\mathrm{res}}
+\approx
+-\frac{w}{\alpha}(g-g_c),
+\]
+
+we obtain
+
+\[
+\alpha x_{\mathrm{res}}+gw
+\approx
+-w(g-g_c)+gw
+=
+g_cw.
+\]
+
+To first order, the internal counter-writing therefore neutralizes the excess
+external load above the critical threshold.
+
+\section{Second-order expansion}
+\label{annexe-resistance-second-ordre}
+
+To obtain the quadratic term, all the terms
+of total degree two in \(G\) must be retained.
+
+We have
+
+\[
+G(x,g)
+=
+a_1\delta
++
+a_2x
++
+a_{xx}x^2
++
+a_{xg}x\delta
++
+a_{gg}\delta^2
++
+O\left(
+(|x|+|\delta|)^3
+\right),
+\]
+
+with
+
+\[
+a_1=m_1B,
+\]
+
+\[
+a_2=m_1A,
+\]
+
+\[
+a_{xx}
+=
+\frac12m_2A^2
++
+\frac{\zeta}{3},
+\]
+
+\[
+a_{xg}
+=
+m_2AB,
+\]
+
+\[
+a_{gg}
+=
+\frac12m_2B^2.
+\]
+
+We look for
+
+\[
+x_{\mathrm{res}}(g)
+=
+c_1\delta
++
+c_2\delta^2
++
+O(\delta^3).
+\]
+
+At first order,
+
+\[
+a_1+a_2c_1=0,
+\]
+
+whence
+
+\[
+c_1=-\frac{B}{A}=-\frac{w}{\alpha}.
+\]
+
+At second order,
+
+\[
+a_2c_2
++
+a_{xx}c_1^2
++
+a_{xg}c_1
++
+a_{gg}
+=
+0.
+\]
+
+Thus,
+
+\[
+\boxed{
+c_2
+=
+-
+\frac{
+a_{xx}c_1^2
++
+a_{xg}c_1
++
+a_{gg}
+}{
+a_2
+}.
+}
+\]
+
+For the reference parameters,
+
+\[
+a_{xx}
+=
+5.77917\ldots,
+\]
+
+\[
+a_{xg}
+=
+24.01147\ldots,
+\]
+
+\[
+a_{gg}
+=
+26.14742\ldots
+\]
+
+The three contributions to the numerator are approximately
+
+\[
+27.40,
+\qquad
+-52.31,
+\qquad
+26.15.
+\]
+
+They almost cancel. We obtain
+
+\[
+c_2
+\simeq
+0.3220
+\]
+
+to the precision retained in the numerical computations.
+
+Finally,
+
+\[
+\boxed{
+x_{\mathrm{res}}(g)
+=
+-2.1774(g-g_c)
++
+0.3220(g-g_c)^2
++
+O\left(
+(g-g_c)^3
+\right).
+}
+\]
+
+The near-linearity of the branch therefore does not come from omitting the
+quadratic term. It comes from a compensation between three distinct
+contributions.
+
+\section{The trace is not exactly pinned at the threshold}
+\label{annexe-resistance-marginalite}
+
+At a non-zero equilibrium,
+
+\[
+m(r^\ast)x^\ast
+=
+\zeta\tanh x^\ast.
+\]
+
+Dividing by \(x^\ast\),
+
+\[
+\boxed{
+m(r^\ast)
+=
+\zeta\frac{\tanh x^\ast}{x^\ast}.
+}
+\]
+
+For \(x^\ast\neq0\),
+
+\[
+\left|
+\frac{\tanh x^\ast}{x^\ast}
+\right|
+<1.
+\]
+
+Thus,
+
+\[
+m(r^\ast)<\zeta.
+\]
+
+Near the origin,
+
+\[
+\frac{\tanh x}{x}
+=
+1-\frac{x^2}{3}+O(x^4),
+\]
+
+hence
+
+\[
+\boxed{
+m(r^\ast)
+=
+\zeta
+-
+\frac{\zeta}{3}(x^\ast)^2
++
+O\left(
+(x^\ast)^4
+\right).
+}
+\]
+
+Resistance does not hold the system exactly on the margin
+\(m=\zeta\). It departs from it by a quadratic term.
+
+\section{Jacobian on a forced branch}
+\label{annexe-resistance-jacobien}
+
+Let there be an equilibrium
+
+\[
+(x^\ast,0,\theta^\ast),
+\qquad
+\theta^\ast>0.
+\]
+
+Set
+
+\[
+r^\ast=\sqrt2\,\theta^\ast,
+\]
+
+\[
+\Gamma_\ast=\Gamma(r^\ast),
+\]
+
+\[
+s_\ast=\operatorname{sech}^2x^\ast,
+\]
+
+\[
+c_\ast=\zeta s_\ast,
+\]
+
+\[
+\kappa_\ast
+=
+m(r^\ast)-c_\ast,
+\]
+
+and
+
+\[
+b_\ast
+=
+-\sqrt2\,m'(r^\ast)x^\ast.
+\]
+
+The Jacobian is
+
+\[
+\boxed{
+J_\ast
+=
+\begin{pmatrix}
+0&1&0\\
+-\kappa_\ast&-\Gamma_\ast&b_\ast\\
+\alpha s_\ast&0&-\beta
+\end{pmatrix}.
+}
+\]
+
+Its characteristic polynomial is
+
+\[
+p(s)
+=
+s^3+a_2s^2+a_1s+a_0,
+\]
+
+with
+
+\[
+\boxed{
+a_2
+=
+\Gamma_\ast+\beta,
+}
+\]
+
+\[
+\boxed{
+a_1
+=
+\Gamma_\ast\beta+\kappa_\ast,
+}
+\]
+
+\[
+\boxed{
+a_0
+=
+\beta\kappa_\ast
+-
+\alpha b_\ast s_\ast.
+}
+\]
+
+The Routh--Hurwitz conditions for a cubic polynomial are
+
+\[
+a_2>0,
+\qquad
+a_1>0,
+\qquad
+a_0>0,
+\qquad
+a_2a_1>a_0.
+\]
+
+\section{Sign of the coefficients on the resistant branch}
+\label{annexe-resistance-signe-coefficients}
+
+On the resistant branch,
+
+\[
+x^\ast<0,
+\]
+
+and
+
+\[
+m'(r^\ast)<0.
+\]
+
+Thus,
+
+\[
+b_\ast
+=
+-\sqrt2\,m'(r^\ast)x^\ast
+<0.
+\]
+
+Moreover, the equilibrium equation gives
+
+\[
+m(r^\ast)
+=
+\zeta\frac{\tanh x^\ast}{x^\ast}.
+\]
+
+Hence
+
+\[
+\kappa_\ast
+=
+\zeta
+\left(
+\frac{\tanh x^\ast}{x^\ast}
+-
+\operatorname{sech}^2x^\ast
+\right).
+\]
+
+For \(x\neq0\),
+
+\[
+\frac{\tanh x}{x}
+>
+\operatorname{sech}^2x.
+\]
+
+Indeed, for \(x>0\), this inequality is equivalent to
+
+\[
+\tanh x
+>
+x\,\operatorname{sech}^2x,
+\]
+
+already proved in the study of the function
+\(x/\tanh x\). Both sides are even after division by \(x\),
+so the result also holds for \(x<0\).
+
+Thus,
+
+\[
+\kappa_\ast>0.
+\]
+
+We then obtain
+
+\[
+a_2>0,
+\qquad
+a_1>0,
+\]
+
+and
+
+\[
+a_0
+=
+\beta\kappa_\ast
++
+\alpha|b_\ast|s_\ast
+>0.
+\]
+
+The only condition liable to change sign is therefore
+
+\[
+a_2a_1-a_0.
+\]
+
+A direct computation gives
+
+\[
+\boxed{
+a_2a_1-a_0
+=
+\Gamma_\ast^2\beta
++
+\Gamma_\ast\beta^2
++
+\Gamma_\ast\kappa_\ast
++
+\alpha b_\ast s_\ast.
+}
+\]
+
+Since \(b_\ast<0\), the last term is negative. It reflects the fact
+that, on an antiparallel branch, the trace--state loop
+can destabilize the equilibrium through oscillation.
+
+Near \(g_c\), the negative term is of order \(|x^\ast|\), while
+\(\kappa_\ast\) is of order \((x^\ast)^2\). The positive terms
+\(\Gamma_\ast^2\beta+\Gamma_\ast\beta^2\) remain non-zero. The branch
+is therefore stable immediately after its birth.
+
+\section{Hopf condition}
+\label{annexe-resistance-hopf-condition}
+
+Suppose
+
+\[
+a_2>0,
+\qquad
+a_1>0,
+\qquad
+a_0>0.
+\]
+
+When
+
+\[
+a_2a_1=a_0,
+\]
+
+the polynomial factorizes:
+
+\[
+p(s)
+=
+(s+a_2)(s^2+a_1).
+\]
+
+The eigenvalues are then
+
+\[
+-a_2,
+\qquad
+\pm i\sqrt{a_1}.
+\]
+
+The Hopf angular frequency is therefore
+
+\[
+\boxed{
+\omega_H=\sqrt{a_1}.
+}
+\]
+
+To conclude that there is a Hopf bifurcation, one must still verify that the
+complex pair crosses the imaginary axis with non-zero speed.
+This transversality condition is evaluated numerically along
+the branch \cite{kuznetsov2004elements}.
+
+\section{Numerical localization of the stability loss}
+\label{annexe-resistance-hopf-numerique}
+
+The equilibrium branch is continued numerically in \(g\). For
+each point, the three eigenvalues of the Jacobian are computed.
+
+The change of sign is observed between
+
+\[
+g=0.120
+\]
+
+and
+
+\[
+g=0.132.
+\]
+
+Refined localization gives
+
+\[
+\boxed{
+g_H
+=
+0.1285.
+}
+\]
+
+At this point,
+
+\[
+|x_{\mathrm{res}}(g_H)|
+\simeq
+0.209,
+\]
+
+and
+
+\[
+\boxed{
+\omega_H
+\simeq
+0.334,
+\qquad
+\frac{2\pi}{\omega_H}
+\simeq
+18.8.
+}
+\]
+
+The dominant real part is approximately
+
+\[
+-0.0025
+\]
+
+at \(g=0.120\),
+
+\[
+0
+\]
+
+at \(g=0.1285\), and
+
+\[
++0.0009
+\]
+
+at \(g=0.132\).
+
+The status of these values is \texttt{[PROP-NUM]}:
+
+\begin{itemize}
+\item
+  the Hopf condition is analytical;
+\item
+  the value \(g_H\) is obtained by numerical continuation;
+\item
+  transversality is verified numerically;
+\item
+  the first Lyapunov coefficient has not yet been computed.
+\end{itemize}
+
+The branch does not disappear at \(g_H\). For example, at
+
+\[
+g=0.145,
+\]
+
+it still has a root
+
+\[
+x_{\mathrm{res}}
+=
+-0.2453,
+\]
+
+but its dominant eigenvalue has a positive real part.
+
+It is therefore preferable to speak of a \emph{loss of stability} rather
+than of the disappearance of resistance.
+
+\section{Three thresholds of different nature}
+\label{annexe-resistance-trois-seuils}
+
+The values
+
+\[
+g_c,
+\qquad
+g_{\mathrm{ign}},
+\qquad
+g_H
+\]
+
+do not describe the same phenomenon.
+
+\subsection{\texorpdfstring{$g_c$}{gc}: local bifurcation}
+
+The threshold
+
+\[
+g_c
+=
+0.0327
+\]
+
+is defined by a spectral equality:
+
+\[
+m(r_0(g_c))=\zeta.
+\]
+
+It marks the exchange of stability between the rest state and the resistant
+branch.
+
+\subsection{\texorpdfstring{$g_H$}{gH}: loss of stability of the branch}
+
+The threshold
+
+\[
+g_H
+=
+0.1285
+\]
+
+is defined by the condition
+
+\[
+a_2a_1=a_0.
+\]
+
+It marks the local loss of stability of the resistant branch through the crossing of a complex pair.
+
+\subsection{\texorpdfstring{$g_{\mathrm{ign}}$}{gign}: basin boundary}
+
+Fix an initial condition and a protocol. For the standard
+condition,
+
+\[
+x_0=10^{-3},
+\qquad
+v_0=0,
+\qquad
+\theta_0=0,
+\]
+
+and an abrupt onset of contact, one observes
+
+\[
+\boxed{
+g_{\mathrm{ign}}
+\simeq
+0.0556.
+}
+\]
+
+This value corresponds to no loss of existence or of stability
+of the resistant branch.
+
+At
+
+\[
+g=g_{\mathrm{ign}}+\varepsilon,
+\]
+
+an initial condition placed exactly on the resistant branch remains
+there, whereas the standard initial condition escapes from it.
+
+The threshold must therefore be written
+
+\[
+\boxed{
+g_{\mathrm{ign}}
+=
+g_{\mathrm{ign}}
+(x_0,v_0,\theta_0;\mathcal P),
+}
+\]
+
+where \(\mathcal P\) denotes the protocol by which contact is established.
+
+The hierarchy observed is
+
+\[
+\boxed{
+g_c
+<
+g_{\mathrm{ign}}
+(x_0,v_0,\theta_0;\mathcal P)
+<
+g_H.
+}
+\]
+
+\section{Influence of the protocol}
+\label{annexe-resistance-protocole}
+
+The dependence on \(\mathcal P\) can be shown without changing the final
+target \(g\).
+
+At
+
+\[
+g=0.10,
+\]
+
+three protocols were compared:
+
+\begin{itemize}
+\item
+  abrupt onset of contact;
+\item
+  short ramp of duration \(20\);
+\item
+  slow ramp of duration \(400\).
+\end{itemize}
+
+The first two lead to appropriation. The slow ramp allows
+the trajectory to follow the stable resistant branch and leads to
+resistance.
+
+This result does not constitute an adiabatic theorem. It shows
+numerically that \(g_{\mathrm{ign}}\) is a capture boundary,
+sensitive to the loading history.
+
+\section{Definition of appropriation through basins}
+\label{annexe-resistance-definition-appropriation}
+
+Let
+
+\[
+\Phi_{g,\mathcal P}^T
+\]
+
+be the map that associates with the initial state \(z_0\) the state obtained after
+an interaction of strength \(g\) and duration \(T\), according to the protocol
+\(\mathcal P\).
+
+After the end of the interaction, we return to the autonomous dynamics. For
+a state \(z\), write
+
+\[
+\omega_0(z)
+\]
+
+for its limit set under this dynamics.
+
+\begin{quote}
+\resultheading{Definition}{def:D-appropriation}{}
+The interaction
+\[
+(g,T,\mathcal P)
+\]
+is appropriated from \(z_0\) if
+\[
+\omega_0
+\left(
+\Phi_{g,\mathcal P}^T(z_0)
+\right)
+=
+\mathcal A_1,
+\]
+\[
+\omega_0(z_0)
+=
+\mathcal A_0,
+\]
+with
+\[
+\mathcal A_1\neq\mathcal A_0,
+\]
+where \(\mathcal A_0\) and \(\mathcal A_1\) are autonomous attractors
+of the receiving system.
+\end{quote}
+
+This definition does not require the attractors to be fixed
+points. It applies also to the invariant hybrid regimes described
+in the preceding appendix.
+
+It excludes:
+
+\begin{itemize}
+\item
+  a transient response that disappears after decoupling;
+\item
+  a copy maintained solely by the presence of the source system;
+\item
+  a direct transmission of the memory support of the source system.
+\end{itemize}
+
+\section{Minimum exposure duration}
+\label{annexe-resistance-duree-minimale}
+
+For a strength \(g\), an initial condition \(z_0\) and a
+protocol \(\mathcal P\), we define
+
+\[
+\boxed{
+T^\ast
+(g;z_0,\mathcal P)
+=
+\inf
+\left\{
+T>0:
+(g,T,\mathcal P)
+\text{ is appropriated from }z_0
+\right\}.
+}
+\]
+
+When the set is empty,
+
+\[
+T^\ast=+\infty.
+\]
+
+The abbreviated notation
+
+\[
+T^\ast(g)
+\]
+
+therefore assumes that the initial condition and the protocol are fixed.
+
+\section{Load trajectory used in the predictor}
+\label{annexe-resistance-charge-lineaire}
+
+The predictor is constructed near the rest state. In the equation for the
+trace, we first neglect the internal contribution
+
+\[
+\alpha\tanh x.
+\]
+
+For a rectangular exposure of duration \(T\), with
+
+\[
+\theta(0)=0,
+\]
+
+the approximate load is
+
+\[
+\theta_{g,T}^{(0)}(t)
+=
+\frac{gw}{\beta}
+\left(
+1-e^{-\beta t}
+\right)
+\]
+
+for
+
+\[
+0\leq t\leq T.
+\]
+
+After decoupling,
+
+\[
+\theta_{g,T}^{(0)}(t)
+=
+\frac{gw}{\beta}
+\left(
+1-e^{-\beta T}
+\right)
+e^{-\beta(t-T)}
+\]
+
+for
+
+\[
+t\geq T.
+\]
+
+The corresponding norm is
+
+\[
+r_{g,T}^{(0)}(t)
+=
+\sqrt2
+\left|
+\theta_{g,T}^{(0)}(t)
+\right|.
+\]
+
+\section{Non-autonomous linear system}
+\label{annexe-resistance-systeme-lineaire}
+
+We linearize the dynamics of \((x,v)\) along this load:
+
+\[
+\frac{\mathrm d}{\mathrm dt}
+\begin{pmatrix}
+x_{\mathrm{lin}}\\
+v_{\mathrm{lin}}
+\end{pmatrix}
+=
+A_{g,T}(t)
+\begin{pmatrix}
+x_{\mathrm{lin}}\\
+v_{\mathrm{lin}}
+\end{pmatrix},
+\]
+
+with
+
+\[
+\boxed{
+A_{g,T}(t)
+=
+\begin{pmatrix}
+0&1\\
+\zeta-m(r_{g,T}^{(0)}(t))
+&
+-\Gamma(r_{g,T}^{(0)}(t))
+\end{pmatrix}.
+}
+\]
+
+The initial condition is
+
+\[
+x_{\mathrm{lin}}(0)=x_0,
+\qquad
+v_{\mathrm{lin}}(0)=v_0.
+\]
+
+Write
+
+\[
+x_u>0
+\]
+
+for the position of the positive autonomous saddle equilibrium on the diagonal.
+For the reference parameters,
+
+\[
+x_u=0.0717.
+\]
+
+The predictor considers that appropriation becomes possible when
+the linearized trajectory reaches this threshold before the load is
+forgotten.
+
+An operational definition without any arbitrary cut-off time is
+
+\[
+\boxed{
+T_{\mathrm{lin}}^\ast(g)
+=
+\inf
+\left\{
+T>0:
+\sup_{t\geq0}
+x_{\mathrm{lin}}(t;g,T)
+\geq
+x_u
+\right\}.
+}
+\]
+
+The supremum is finite in the cases studied, since the load eventually
+decreases and the autonomous rest state becomes stable again.
+
+\section{Status of the predictor}
+\label{annexe-resistance-statut-predicteur}
+
+The preceding construction is not a proof of equivalence between the
+linear system and the complete nonlinear dynamics.
+
+It rests on three approximations:
+
+\begin{enumerate}
+\item
+  the internal contribution \(\alpha\tanh x\) is neglected in the
+  reference load;
+\item
+  the dynamics of \((x,v)\) is linearized around the rest state;
+\item
+  the crossing of \(x_u\) is used as an approximation of the
+  crossing of the complete separatrix.
+\end{enumerate}
+
+The result therefore has the status \texttt{[PROP-NUM]}.
+
+It nevertheless possesses two important properties:
+
+\begin{itemize}
+\item
+  no parameter is fitted to the values of \(T^\ast\);
+\item
+  the threshold \(x_u\) comes from the autonomous landscape, computed independently.
+\end{itemize}
+
+\section{Comparison with the complete dynamics}
+\label{annexe-resistance-comparaison-Tstar}
+
+In what follows, the reference protocol is the rectangular exposure with an
+abrupt onset of contact.
+
+For the standard initial condition and the rectangular protocol, we
+obtain:
+
+\[
+\begin{array}{c|cc}
+g
+&
+T_{\mathrm{lin}}^\ast(g)
+&
+T^\ast(g)\text{ measured}
+\\
+\hline
+0.05
+&
++\infty
+&
++\infty
+\\
+0.08
+&
+31.6
+&
+31.7
+\\
+0.10
+&
+24.8
+&
+24.8
+\\
+0.15
+&
+17.8
+&
+17.9
+\\
+0.20
+&
+14.9
+&
+15.0
+\\
+0.30
+&
+12.2
+&
+12.3
+\end{array}
+\]
+
+The relative discrepancy remains below \(0.5\,\%\) for the finite values
+tested.
+
+In the zone where the trajectory is captured by the resistant branch,
+the predictor correctly classifies
+
+\[
+T^\ast=+\infty.
+\]
+
+This agreement shows that the appropriation boundary is
+mainly governed by three ingredients:
+
+\[
+\boxed{
+\text{loading of the trace}
++
+\text{temporary instability of the rest state}
++
+\text{crossing of the autonomous saddle}.
+}
+\]
+
+\section{Why prolonging the exposure does not always suffice}
+\label{annexe-resistance-prolonger-exposition}
+
+For
+
+\[
+g_c<g<g_{\mathrm{ign}}
+\]
+
+under the reference protocol, the resistant branch is stable.
+
+A longer exposure therefore does not necessarily bring the
+trajectory closer to the basin of the positive well. On the contrary, it leaves more
+time for the transient to be captured by the resistant equilibrium.
+
+After decoupling, the external load disappears. The forced resistant
+branch moves and then ceases to exist as an equilibrium of the
+autonomous system. The trajectory then returns toward the rest state.
+
+We thus obtain a situation in which
+
+\[
+\text{contact duration}\to\infty
+\]
+
+does not imply
+
+\[
+\text{appropriation}.
+\]
+
+This property distinguishes resistance from a mere ignition
+delay.
+
+\section{Exact reductions under mutual coupling}
+\label{annexe-resistance-couplage-mutuel}
+
+Consider two identical systems, symmetrically coupled.
+
+\subsection{Aligned subspace}
+
+If
+
+\[
+h_B=h_A=h,
+\]
+
+then
+
+\[
+\tanh(h_B)=\tanh(h_A).
+\]
+
+The trace equation becomes
+
+\[
+\dot\tau
+=
+(\alpha+g)\tanh h
+-
+\beta\tau.
+\]
+
+The coupling is therefore exactly equivalent to the replacement
+
+\[
+\boxed{
+\alpha_{\mathrm{eff}}
+=
+\alpha+g.
+}
+\]
+
+This reduction is valid only in the invariant aligned subspace
+and for identical systems with symmetric coupling.
+
+\subsection{Antipodal subspace}
+
+If
+
+\[
+h_B=-h_A=h,
+\]
+
+then
+
+\[
+\tanh(h_B)=-\tanh(h_A).
+\]
+
+The trace equation becomes
+
+\[
+\dot\tau
+=
+(\alpha-g)\tanh h
+-
+\beta\tau.
+\]
+
+We obtain
+
+\[
+\boxed{
+\alpha_{\mathrm{eff}}
+=
+\alpha-g.
+}
+\]
+
+When \(g>\alpha\), the effective coefficient becomes negative. The
+subspace remains formally invariant, but the interpretation as
+a reinforced internal writing no longer applies in the same way.
+
+\section{Competition threshold}
+\label{annexe-resistance-seuil-competition}
+
+For a value
+
+\[
+k_{\mathrm{eff}}
+=
+\frac{\alpha_{\mathrm{eff}}}{\beta},
+\]
+
+the equation of an active equilibrium with \(q\) non-zero components is
+
+\[
+x
+=
+\zeta
+\Lambda_q(x;k_{\mathrm{eff}})
+\tanh x,
+\]
+
+with
+
+\[
+\Lambda_q(x;k)
+=
+1+
+\frac{
+\lambda qk^2\tanh^2x
+}{
+1+qk^2\tanh^2x
+}.
+\]
+
+For \(x>0\), this equation is equivalent to
+
+\[
+\zeta
+=
+\frac{x}
+{
+\Lambda_q(x;k_{\mathrm{eff}})
+\tanh x
+}.
+\]
+
+Define
+
+\[
+\boxed{
+\zeta_{\min}(k)
+=
+\min_{x>0}
+\frac{x}
+{
+\Lambda_q(x;k)\tanh x
+}.
+}
+\]
+
+An active state exists if
+
+\[
+\zeta\geq\zeta_{\min}(k).
+\]
+
+In the antipodal subspace,
+
+\[
+k
+=
+\frac{\alpha-g}{\beta}.
+\]
+
+The competition threshold therefore satisfies
+
+\[
+\boxed{
+\zeta_{\min}
+\left(
+\frac{\alpha-g_{\mathrm{comp}}}{\beta}
+\right)
+=
+\zeta.
+}
+\]
+
+For the reference parameters and the branch with two active
+components, numerical solution gives
+
+\[
+\boxed{
+g_{\mathrm{comp}}
+=
+0.3757.
+}
+\]
+
+Below this threshold, the antipodal states still exist. Above it, they are
+no longer available.
+
+The formula is analytical; the numerical value comes from the
+minimization and from the solution of a scalar equation.
+
+\section{Summary of statuses}
+\label{annexe-resistance-resume-statuts}
+
+The results are distributed as follows.
+
+\subsection{Analytical results}
+
+\begin{itemize}
+\item
+  invariance of exact rest;
+\item
+  formula for \(g_c\);
+\item
+  local existence of the resistant branch;
+\item
+  the transcritical character of its birth;
+\item
+  slope
+  \[
+  -w/\alpha;
+  \]
+\item
+  formula for the quadratic term;
+\item
+  correction to exact marginality;
+\item
+  Jacobian and Routh--Hurwitz conditions;
+\item
+  algebraic Hopf condition;
+\item
+  definition of appropriation through basins;
+\item
+  exact reductions
+  \[
+  \alpha_{\mathrm{eff}}=\alpha\pm g.
+  \]
+\end{itemize}
+
+\subsection{Analytical results completed numerically}
+
+\begin{itemize}
+\item
+  quadratic coefficient
+  \[
+  0.3220;
+  \]
+\item
+  localization
+  \[
+  g_H=0.1285;
+  \]
+\item
+  angular frequency
+  \[
+  \omega_H\simeq0.334;
+  \]
+\item
+  threshold
+  \[
+  g_{\mathrm{comp}}=0.3757;
+  \]
+\item
+  predictor of
+  \[
+  T^\ast(g).
+  \]
+\end{itemize}
+
+\subsection{Basin or protocol facts}
+
+\begin{itemize}
+\item
+  value
+  \[
+  g_{\mathrm{ign}}\simeq0.0556
+  \]
+  for the standard initial condition;
+\item
+  protection by a slow ramp;
+\item
+  ejection toward the positive well after the loss of stability.
+\end{itemize}
+
+\section{Limits}
+\label{annexe-resistance-limites}
+
+This appendix does not prove:
+
+\begin{itemize}
+\item
+  the subcriticality or supercriticality of the Hopf bifurcation;
+\item
+  the global geometry of the separatrix;
+\item
+  a closed formula for
+  \(g_{\mathrm{ign}}\);
+\item
+  the exactness of the linear predictor for all initial
+  conditions;
+\item
+  the persistence of the complete triad outside the internal diagonal;
+\item
+  the stability of the branches under asymmetric coupling.
+\end{itemize}
+
+The result required in what follows is nevertheless established:
+
+\[
+\boxed{
+\begin{minipage}{0.86\linewidth}
+A continuous influence does not directly create a motion. It
+displaces the stability of the rest state. At the first threshold, a stable
+antiparallel branch appears and produces a resistance. An initial
+condition may leave its basin before the structural loss of stability of this
+branch: this is the capture threshold \(g_{\mathrm{ign}}\). When the
+branch finally loses its stability through Hopf, it persists as a
+configuration but can no longer retain the trajectory.
+\end{minipage}
+}
+\]

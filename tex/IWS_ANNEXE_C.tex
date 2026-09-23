@@ -1,0 +1,1954 @@
+\section{Purpose of the appendix}
+\label{annexe-reduction-objet}
+
+This appendix establishes the mathematical link between the first two
+books. It answers four questions:
+
+\begin{enumerate}
+\item
+  in what sense does an exactly homogeneous network remain homogeneous?
+\item
+  which reduced system then describes its dynamics?
+\item
+  which equilibria structure the autonomous landscape of this system?
+\item
+  which scalar reduction is used in Book II to study
+  resistance and appropriation?
+\end{enumerate}
+
+Two points must be made precise from the outset.
+
+First, homogeneity between the nodes of the network and equality of the
+internal components are two different reductions. We shall
+write them \(\Delta\) and \(\mathcal D\) respectively.
+
+Second, the priority rule treats a Kairos cascade node
+by node. The set \(\Delta\) is therefore not invariant after each
+elementary jump. It is invariant along flows and between the beginning
+and the end of a complete cascade. This distinction will be proved
+explicitly.
+
+\section{Two distinct reductions}
+\label{annexe-reduction-deux-reductions}
+
+\subsection{Homogeneity between nodes}
+
+For a network of \(N\) nodes, we define
+
+\[
+\Delta
+=
+\left\{
+H_i=h,\;
+V_i=v,\;
+\tau_i=\theta,\;
+P_i=p
+\quad
+\text{for all }i
+\right\}.
+\]
+
+The reduced variables
+
+\[
+h,v,\theta\in\mathbb R^d,
+\qquad
+p\in\mathbb R_+
+\]
+
+then describe the common state of the nodes.
+
+\subsection{Diagonal of the internal components}
+
+When \(d=2\), we also introduce
+
+\[
+\mathcal D
+=
+\left\{
+h=(x,x),\;
+v=(y,y),\;
+\theta=(\vartheta,\vartheta)
+\right\}.
+\]
+
+This second reduction no longer concerns equality between the nodes.
+It concerns equality between the two components of one and the same
+reduced state.
+
+One may therefore have:
+
+\[
+\text{network homogeneity}
+\quad\text{without}\quad
+\text{equality of the components},
+\]
+
+or use successively
+
+\[
+\text{complete network}
+\longrightarrow
+\Delta
+\longrightarrow
+\mathcal D.
+\]
+
+It is this double reduction that leads to the scalar system of
+Book II.
+
+\section{Invariance of \texorpdfstring{$\Delta$}{Delta} along flows}
+\label{annexe-reduction-invariance-flot}
+
+The normalized relational matrix is
+
+\[
+\widetilde A
+=
+\operatorname{Deg}(A+I)^{-1}(A+I).
+\]
+
+It is row-stochastic:
+
+\[
+\sum_{j=1}^N\widetilde A_{ij}=1.
+\]
+
+Suppose that at some instant \(t_0\),
+
+\[
+H_i=h,\qquad
+V_i=v,\qquad
+\tau_i=\theta,\qquad
+P_i=p
+\]
+
+for every \(i\), and that the input is uniform:
+
+\[
+u_i(t)=u(t).
+\]
+
+Then
+
+\[
+(\widetilde A H)_i
+=
+\sum_j\widetilde A_{ij}h
+=
+h
+\]
+
+for every \(i\), independently of the structure of the graph.
+
+The continuous equations therefore become, for each node,
+
+\[
+\dot H_i=v,
+\]
+
+\[
+\dot V_i
+=
+-\Gamma(\theta)v
+-
+M(\theta)h
++
+\zeta\tanh(h)
++
+u(t),
+\]
+
+\[
+\dot\tau_i
+=
+\alpha\tanh(h)-\beta\theta,
+\]
+
+\[
+\dot P_i
+=
+\kappa_1\|h\|
++
+\kappa_2\|v\|
+-
+\kappa_3p.
+\]
+
+The derivatives are the same for all nodes. Uniqueness of the
+continuous solution then implies that the equalities between nodes are
+preserved.
+
+\begin{quote}
+\resultheading{Proposition}{prop:C-invariance-flot-delta}{}
+For every graph, every uniform input and every initial condition
+in \(\Delta\), the flow remains in \(\Delta\) until the next
+event.
+\end{quote}
+
+This result depends only on the row-stochasticity of
+\(\widetilde A\). It depends neither on the regularity of the graph nor on its
+mean degree.
+
+\section{Effect of a Kairos cascade}
+\label{annexe-reduction-cascade}
+
+Suppose now that the state lies in \(\Delta\) and that
+
+\[
+p=\Theta.
+\]
+
+All the nodes therefore reach the threshold at the same instant. The
+priority rule first selects a node \(i^\ast\). After this jump,
+
+\[
+P_{i^\ast}^+=r_P\Theta,
+\qquad
+V_{i^\ast}^+=r_Vv,
+\]
+
+while the other nodes still satisfy
+
+\[
+P_j=\Theta,
+\qquad
+V_j=v.
+\]
+
+The intermediate state generally no longer belongs to \(\Delta\).
+
+Continuous time does not, however, advance during the cascade. The
+pressures of the nodes not yet treated remain equal to \(\Theta\).
+The node already treated satisfies
+
+\[
+r_P\Theta<\Theta
+\]
+
+and cannot be selected a second time within the same
+cascade. After at most \(N\) jumps, each node has been treated exactly
+once.
+
+At the end of the cascade,
+
+\[
+H_i^+=h,
+\qquad
+\tau_i^+=\theta,
+\]
+
+\[
+V_i^+=r_Vv,
+\qquad
+P_i^+=r_P\Theta
+\]
+
+for every \(i\).
+
+The rewiring may produce a non-symmetric graph under the action of
+tie-breaking by index, but it does not directly modify the
+states \(H\), \(V\), \(\tau\) and \(P\). After the cascade,
+\(\widetilde A H=h\) remains true since each row of
+\(\widetilde A\) sums to one.
+
+\begin{quote}
+\resultheading{Proposition}{prop:C-invariance-cascade-delta}{}
+The set \(\Delta\) is preserved by the flow and by the map
+that associates with a state preceding a cascade the state obtained after the
+complete cascade.
+\end{quote}
+
+One must therefore distinguish:
+
+\[
+\boxed{
+\text{invariance after each elementary jump: false in general}
+}
+\]
+
+and
+
+\[
+\boxed{
+\text{invariance between two complete cascades: true}.
+}
+\]
+
+If every instantaneous cascade is grouped into a single composite jump,
+\(\Delta\) is an invariant manifold of the hybrid system so
+grouped.
+
+\section{Reduced system on \texorpdfstring{$\Delta$}{Delta}}
+\label{annexe-reduction-systeme-delta}
+
+On \(\Delta\), the continuous dynamics is
+
+\[
+\dot h=v,
+\]
+
+\[
+\dot v
+=
+-\Gamma(\theta)v
+-
+M(\theta)h
++
+\zeta\tanh(h)
++
+u(t),
+\]
+
+\[
+\dot\theta
+=
+\alpha\tanh(h)-\beta\theta,
+\]
+
+\[
+\dot p
+=
+\kappa_1\|h\|
++
+\kappa_2\|v\|
+-
+\kappa_3p.
+\]
+
+After a complete cascade,
+
+\[
+h^+=h^-,
+\qquad
+\theta^+=\theta^-,
+\]
+
+\[
+v^+=r_Vv^-,
+\qquad
+p^+=r_P\Theta.
+\]
+
+The graph has disappeared from the reduced continuous equations. It continues to
+evolve at the Kairos events, but it cannot differentiate the states
+as long as these remain exactly homogeneous.
+
+The pressure \(p\) feeds back on \((h,v,\theta)\) only at the moment of the
+events, through the relaxation of \(v\). Between the events, the
+subsystem
+
+\[
+(h,v,\theta)\in\mathbb R^{3d}
+\]
+
+is autonomous when \(u=0\).
+
+\section{Structural equilibria of the autonomous subsystem}
+\label{annexe-reduction-equilibres}
+
+We call here a \emph{structural equilibrium} an equilibrium of the
+subsystem \((h,v,\theta)\). The pressure will be treated separately.
+
+Set
+
+\[
+k=\frac{\alpha}{\beta},
+\qquad
+s=\tanh(h),
+\]
+
+where \(\tanh\) is applied componentwise.
+
+At equilibrium,
+
+\[
+v^\ast=0,
+\]
+
+and
+
+\[
+\theta^\ast
+=
+k\,s^\ast.
+\]
+
+The equation for \(v\) gives
+
+\[
+M(\theta^\ast)h^\ast
+=
+\zeta s^\ast.
+\]
+
+Since \(Q(\theta)=M(\theta)^{-1}\),
+
+\[
+h^\ast
+=
+\zeta Q(\theta^\ast)s^\ast.
+\]
+
+Now
+
+\[
+Q(\theta)
+=
+I_d
++
+\frac{\lambda}{1+\|\theta\|^2}
+\theta\theta^\top.
+\]
+
+Since \(\theta^\ast=ks^\ast\),
+
+\[
+\begin{aligned}
+Q(\theta^\ast)s^\ast
+&=
+s^\ast
++
+\frac{\lambda}
+{1+k^2\|s^\ast\|^2}
+(ks^\ast)(ks^\ast)^\top s^\ast
+\\
+&=
+\left[
+1+
+\frac{\lambda k^2\|s^\ast\|^2}
+{1+k^2\|s^\ast\|^2}
+\right]s^\ast.
+\end{aligned}
+\]
+
+Thus,
+
+\[
+h^\ast
+=
+\zeta\Lambda(h^\ast)\tanh(h^\ast),
+\]
+
+with
+
+\[
+\Lambda(h)
+=
+1+
+\frac{\lambda k^2\|\tanh(h)\|^2}
+{1+k^2\|\tanh(h)\|^2}.
+\]
+
+The factor \(\zeta\Lambda(h^\ast)\) is common to all the
+components.
+
+\section{Why all non-zero components have the same
+amplitude}
+\label{annexe-reduction-amplitude-commune}
+
+A non-zero component \(y\) of an equilibrium satisfies
+
+\[
+y=C\tanh(y),
+\qquad
+C>0.
+\]
+
+For \(y>0\), this equation is equivalent to
+
+\[
+C=\frac{y}{\tanh y}.
+\]
+
+The function
+
+\[
+\varphi(y)=\frac{y}{\tanh y}
+\]
+
+is strictly increasing on \((0,\infty)\). Indeed,
+
+\[
+\varphi'(y)
+=
+\frac{\tanh y-y\,\operatorname{sech}^2y}
+{\tanh^2y}.
+\]
+
+Set
+
+\[
+g(y)
+=
+\tanh y-y\,\operatorname{sech}^2y.
+\]
+
+We have \(g(0)=0\) and
+
+\[
+g'(y)
+=
+2y\,\operatorname{sech}^2y\,\tanh y
+>0
+\]
+
+for \(y>0\). Hence \(g(y)>0\), and then \(\varphi'(y)>0\).
+
+For a given value of \(C\), there therefore exists at most one positive
+solution. Since \(\tanh\) is odd, the non-zero solutions are
+\(\pm x\).
+
+If \(q\) components of \(h^\ast\) are non-zero, then
+
+\[
+\|s^\ast\|^2
+=
+q\tanh^2x.
+\]
+
+The common amplitude \(x>0\) satisfies
+
+\[
+\boxed{
+x
+=
+\zeta\Lambda_q(x)\tanh x
+}
+\]
+
+with
+
+\[
+\boxed{
+\Lambda_q(x)
+=
+1+
+\frac{\lambda qk^2\tanh^2x}
+{1+qk^2\tanh^2x}.
+}
+\]
+
+\begin{quote}
+\resultheading{Proposition}{prop:C-equilibres-structurels}{}
+Every structural equilibrium satisfies
+\[
+v^\ast=0,
+\qquad
+\theta^\ast=k\tanh(h^\ast),
+\]
+and the components of \(h^\ast\) belong to
+\[
+\{0,\pm x_q\},
+\]
+where \(x_q\) is a positive root of the preceding equation and \(q\)
+is the number of non-zero components.
+\end{quote}
+
+This proposition classifies the possible form of the equilibria. The number
+of positive roots of the scalar equation depends on the parameters.
+
+\section{Expansion near the origin}
+\label{annexe-reduction-developpement-origine}
+
+For small \(x\),
+
+\[
+\tanh x
+=
+x-\frac{x^3}{3}+O(x^5),
+\]
+
+and
+
+\[
+\tanh^2x
+=
+x^2+O(x^4).
+\]
+
+Consequently,
+
+\[
+\Lambda_q(x)
+=
+1+\lambda qk^2x^2+O(x^4).
+\]
+
+The non-zero equation, divided by \(x\), becomes
+
+\[
+1
+=
+\zeta
+\left[
+1+
+\left(
+\lambda qk^2-\frac13
+\right)x^2
++
+O(x^4)
+\right].
+\]
+
+When
+
+\[
+\lambda qk^2>\frac13,
+\]
+
+the small root is therefore approximately
+
+\[
+\boxed{
+x_{u,q}
+\approx
+\sqrt{
+\frac{1/\zeta-1}
+{\lambda qk^2-1/3}
+}.
+}
+\]
+
+This formula is a local approximation. It does not by itself prove
+the existence of a high root.
+
+\section{A simple condition for structural extinction}
+\label{annexe-reduction-extinction-structurelle}
+
+For every \(x>0\),
+
+\[
+\tanh x<x,
+\]
+
+and
+
+\[
+\Lambda_q(x)<1+\lambda.
+\]
+
+If
+
+\[
+\zeta(1+\lambda)\leq1,
+\]
+
+then
+
+\[
+\zeta\Lambda_q(x)\tanh x
+<
+\zeta(1+\lambda)x
+\leq x.
+\]
+
+The equation
+
+\[
+x=\zeta\Lambda_q(x)\tanh x
+\]
+
+therefore has no positive solution.
+
+\begin{quote}
+\resultheading{Proposition}{prop:C-extinction-structurelle}{}
+If
+\[
+\zeta(1+\lambda)\leq1,
+\]
+the origin is the only structural equilibrium on \(\Delta\).
+\end{quote}
+
+The condition is sufficient. When
+\(\zeta(1+\lambda)>1\), the existence of an active equilibrium still depends
+on the complete form of the equation.
+
+\section{Local stability of the origin}
+\label{annexe-reduction-stabilite-origine}
+
+At the origin,
+
+\[
+M(0)=I_d,
+\qquad
+\Gamma(0)=\gamma_0,
+\qquad
+D\tanh(0)=I_d.
+\]
+
+The term
+
+\[
+\|\theta\|v
+\]
+
+is of second order in a neighborhood of \((\theta,v)=(0,0)\). It therefore does not contribute
+to the linearization, despite the non-differentiability of the
+norm at zero.
+
+The linearization is
+
+\[
+\delta\dot h=\delta v,
+\]
+
+\[
+\delta\dot v
+=
+-(1-\zeta)\delta h
+-
+\gamma_0\delta v,
+\]
+
+\[
+\delta\dot\theta
+=
+\alpha\delta h
+-
+\beta\delta\theta.
+\]
+
+The matrix is block triangular. Its characteristic polynomial
+is
+
+\[
+\boxed{
+(s+\beta)^d
+\left(
+s^2+\gamma_0s+1-\zeta
+\right)^d.
+}
+\]
+
+Since \(\beta>0\) and \(\gamma_0>0\), the origin is locally
+exponentially stable if
+
+\[
+\boxed{\zeta<1}.
+\]
+
+It is unstable if \(\zeta>1\). The case \(\zeta=1\) is
+non-hyperbolic.
+
+\section{Trace threshold that destabilizes rest}
+\label{annexe-reduction-seuil-trace}
+
+Book II considers a system held near
+
+\[
+h=0,
+\qquad
+v=0,
+\]
+
+while its trace may be loaded by an external influence.
+
+In the direction of the trace, the eigenvalue of the preconditioner
+is
+
+\[
+m(r)
+=
+\frac{1+r^2}
+{1+(1+\lambda)r^2},
+\qquad
+r=\|\theta\|.
+\]
+
+For a momentarily fixed trace, the linear dynamics of the
+position in this direction is
+
+\[
+\ddot x
++
+\Gamma(r)\dot x
++
+\bigl(m(r)-\zeta\bigr)x
+=
+0.
+\]
+
+The rest state loses stability when
+
+\[
+m(r)=\zeta.
+\]
+
+The equation gives
+
+\[
+1+r^2
+=
+\zeta
+\left[
+1+(1+\lambda)r^2
+\right].
+\]
+
+Thus,
+
+\[
+r^2
+=
+\frac{1-\zeta}
+{\zeta(1+\lambda)-1}.
+\]
+
+A finite positive threshold exists if and only if
+
+\[
+\frac{1}{1+\lambda}<\zeta<1.
+\]
+
+We then obtain
+
+\[
+\boxed{
+\tau_{\mathrm{ign}}
+=
+\sqrt{
+\frac{1-\zeta}
+{\zeta(1+\lambda)-1}
+}.
+}
+\]
+
+For the reference parameters,
+
+\[
+\zeta=0.8,
+\qquad
+\lambda=2,
+\]
+
+hence
+
+\[
+\boxed{
+\tau_{\mathrm{ign}}
+=
+0.377964\ldots
+}
+\]
+
+The threshold concerns the norm of the trace. On the internal diagonal
+\(\theta=(\vartheta,\vartheta)\),
+
+\[
+\|\theta\|=\sqrt2\,|\vartheta|.
+\]
+
+\section{Global extinction when the trace does not act on the restoring term}
+\label{annexe-reduction-extinction-lambda-zero}
+
+Take
+
+\[
+\lambda=0.
+\]
+
+Then
+
+\[
+M(\theta)=I_d
+\]
+
+whatever the trace. The subsystem \((h,v)\) satisfies
+
+\[
+\dot h=v,
+\]
+
+\[
+\dot v
+=
+-\Gamma(\theta)v
+-h
++
+\zeta\tanh h.
+\]
+
+Suppose \(\zeta<1\). Define
+
+\[
+\mathcal V(h,v)
+=
+\frac12\|v\|^2
++
+\frac12\|h\|^2
+-
+\zeta
+\sum_{k=1}^d\log\cosh(h_k).
+\]
+
+Since
+
+\[
+\frac{\partial}{\partial h_k}
+\log\cosh(h_k)
+=
+\tanh(h_k),
+\]
+
+its derivative is
+
+\[
+\begin{aligned}
+\dot{\mathcal V}
+&=
+v\cdot\dot v
++
+\bigl(h-\zeta\tanh h\bigr)\cdot\dot h
+\\
+&=
+-\Gamma(\theta)\|v\|^2
+\\
+&\leq
+-\gamma_0\|v\|^2.
+\end{aligned}
+\]
+
+The function \(\mathcal V\) is coercive. Indeed,
+
+\[
+\log\cosh y\leq |y|,
+\]
+
+and the quadratic term dominates as \(\|h\|\to\infty\).
+
+It is also strictly convex in \(h\), since
+
+\[
+D_h^2\mathcal V
+=
+I_d
+-
+\zeta\,
+\operatorname{diag}
+\bigl(\operatorname{sech}^2h_k\bigr)
+\succeq
+(1-\zeta)I_d.
+\]
+
+Its unique minimum is therefore \(h=0\), \(v=0\).
+
+The set where \(\dot{\mathcal V}=0\) forces \(v=0\). For a
+trajectory to remain in this set, one must also have
+
+\[
+\dot v
+=
+-h+\zeta\tanh h
+=
+0.
+\]
+
+Since \(\zeta<1\), this equation has only the solution \(h=0\). Finally,
+
+\[
+\dot\theta=-\beta\theta
+\]
+
+on this set.
+
+LaSalle's invariance principle therefore gives
+
+\[
+\boxed{
+(h(t),v(t),\theta(t))
+\longrightarrow
+(0,0,0).
+}
+\]
+
+The active state of the reference regime therefore does not exist without
+the weakening of the restoring term produced by the trace.
+
+\section{Stability of an equilibrium in dimension one}
+\label{annexe-reduction-stabilite-d1}
+
+In dimension \(d=1\), write
+
+\[
+x=h,
+\qquad
+\vartheta=\theta.
+\]
+
+The autonomous dynamics is
+
+\[
+\dot x=v,
+\]
+
+\[
+\dot v
+=
+-\Gamma(\vartheta)v
+-
+m(\vartheta)x
++
+\zeta\tanh x,
+\]
+
+\[
+\dot\vartheta
+=
+\alpha\tanh x-\beta\vartheta,
+\]
+
+with
+
+\[
+m(\vartheta)
+=
+\frac{1+\vartheta^2}
+{1+(1+\lambda)\vartheta^2}.
+\]
+
+At a non-zero equilibrium,
+
+\[
+\vartheta^\ast
+=
+k\tanh x^\ast.
+\]
+
+Set
+
+\[
+s_\ast
+=
+\operatorname{sech}^2x^\ast,
+\]
+
+\[
+c_\ast
+=
+\zeta s_\ast,
+\]
+
+\[
+m_\ast
+=
+m(\vartheta^\ast),
+\]
+
+and
+
+\[
+b_\ast
+=
+-m'(\vartheta^\ast)x^\ast
+=
+\frac{
+2\lambda\vartheta^\ast x^\ast
+}{
+\left[
+1+(1+\lambda)(\vartheta^\ast)^2
+\right]^2
+}.
+\]
+
+The product \(\vartheta^\ast x^\ast\) is positive, hence \(b_\ast>0\).
+
+The Jacobian is
+
+\[
+J_\ast
+=
+\begin{pmatrix}
+0 & 1 & 0\\
+-(m_\ast-c_\ast) & -\Gamma_\ast & b_\ast\\
+\alpha s_\ast & 0 & -\beta
+\end{pmatrix},
+\]
+
+where
+
+\[
+\Gamma_\ast
+=
+\gamma_0+\gamma_1|\vartheta^\ast|.
+\]
+
+Its characteristic polynomial is
+
+\[
+p(s)
+=
+s^3+a_2s^2+a_1s+a_0,
+\]
+
+with
+
+\[
+a_2
+=
+\Gamma_\ast+\beta,
+\]
+
+\[
+a_1
+=
+\Gamma_\ast\beta
++
+m_\ast-c_\ast,
+\]
+
+\[
+a_0
+=
+\beta(m_\ast-c_\ast)
+-
+\alpha b_\ast s_\ast.
+\]
+
+For a real cubic polynomial, the Routh--Hurwitz conditions are
+
+\[
+a_2>0,
+\qquad
+a_1>0,
+\qquad
+a_0>0,
+\qquad
+a_2a_1>a_0.
+\]
+
+\subsection{Relation between \texorpdfstring{$a_0$}{a0} and the equilibrium branch}
+
+Define
+
+\[
+G(x)
+=
+m\!\left(k\tanh x\right)x
+-
+\zeta\tanh x.
+\]
+
+The non-zero equilibria are the zeros of \(G\). Differentiating,
+
+\[
+\begin{aligned}
+G'(x)
+={}&
+m_\ast
+-
+\zeta s_\ast
++
+m'(\vartheta^\ast)
+\left(
+ks_\ast
+\right)x^\ast
+\\
+={}&
+m_\ast-c_\ast
+-
+\frac{\alpha}{\beta}
+b_\ast s_\ast.
+\end{aligned}
+\]
+
+Consequently,
+
+\[
+\boxed{
+a_0
+=
+\beta G'(x^\ast).
+}
+\]
+
+If the branch crosses the axis with \(G'(x^\ast)<0\), then
+\(a_0<0\) and the equilibrium is unstable.
+
+For the reference parameters, the low root has
+\(a_0<0\), while the high root satisfies all the Routh--Hurwitz
+conditions.
+
+\section{Classification in dimension two}
+\label{annexe-reduction-classification-d2}
+
+For the reference parameters,
+
+\[
+\zeta=0.8,
+\qquad
+\lambda=2,
+\qquad
+\alpha=0.45,
+\qquad
+\beta=0.12,
+\]
+
+\[
+\gamma_0=0.25,
+\qquad
+\gamma_1=1.25,
+\qquad
+d=2.
+\]
+
+The scalar equation has the following positive roots:
+
+\[
+\begin{array}{c|cc}
+q & \text{low root} & \text{high root}\\
+\hline
+1 & 0.1021426 & 2.2376194\\
+2 & 0.0717413 & 2.2958568
+\end{array}
+\]
+
+The exact status of this table is numerical: the roots are
+obtained by root isolation followed by numerical solution of the scalar equation. Their
+possible form, by contrast, is given analytically by
+Proposition~\ref{prop:C-equilibres-structurels}.
+
+We obtain:
+
+\begin{itemize}
+\item
+  the origin;
+\item
+  for \(q=1\), axis points
+  \[
+  (\pm x,0),
+  \qquad
+  (0,\pm x);
+  \]
+\item
+  for \(q=2\), points with two active components
+  \[
+  (\pm x,\pm x),
+  \]
+  with independent choice of the signs.
+\end{itemize}
+
+Each family exists with a low root and a high root.
+
+\section{Why the axis points are not attracting}
+\label{annexe-reduction-instabilite-axe}
+
+Consider an axis point
+
+\[
+h^\ast=(x^\ast,0),
+\qquad
+\theta^\ast=(\vartheta^\ast,0),
+\]
+
+with
+
+\[
+\vartheta^\ast=k\tanh x^\ast.
+\]
+
+The longitudinal dynamics, in the first component, is that of the
+scalar system above.
+
+Let us study a perturbation in the second component. At equilibrium,
+
+\[
+M(\theta^\ast)
+=
+\begin{pmatrix}
+m(\vartheta^\ast)&0\\
+0&1
+\end{pmatrix}.
+\]
+
+The infinitesimal rotation of the direction of the trace produces the
+coefficient
+
+\[
+b_\perp
+=
+\frac{
+\lambda\vartheta^\ast x^\ast
+}{
+1+(1+\lambda)(\vartheta^\ast)^2
+}.
+\]
+
+The transverse block is
+
+\[
+J_\perp^{\mathrm{axe}}
+=
+\begin{pmatrix}
+0&1&0\\
+-(1-\zeta)&-\Gamma_\ast&b_\perp\\
+\alpha&0&-\beta
+\end{pmatrix}.
+\]
+
+Its constant term is
+
+\[
+\boxed{
+a_{0,\perp}^{\mathrm{axe}}
+=
+\beta(1-\zeta)-\alpha b_\perp.
+}
+\]
+
+For the high root \(x^\ast=2.2376194\),
+
+\[
+\beta(1-\zeta)=0.024,
+\]
+
+whereas
+
+\[
+\alpha b_\perp
+=
+0.178700\ldots
+\]
+
+Thus,
+
+\[
+a_{0,\perp}^{\mathrm{axe}}
+=
+-0.154700\ldots<0.
+\]
+
+The block has a positive eigenvalue:
+
+\[
+\max\Re\operatorname{spec}
+\left(
+J_\perp^{\mathrm{axe}}
+\right)
+=
+0.113981\ldots
+\]
+
+The high axis point is therefore stable along the axis, but unstable
+with respect to the ignition of the extinguished component.
+
+\section{Stability of the points with two active components}
+\label{annexe-reduction-stabilite-diagonale}
+
+Consider, by symmetry,
+
+\[
+h^\ast=(x^\ast,x^\ast),
+\qquad
+\theta^\ast=(\vartheta^\ast,\vartheta^\ast).
+\]
+
+The other choices of signs have the same spectrum.
+
+Set
+
+\[
+e_+
+=
+\frac{1}{\sqrt2}(1,1),
+\qquad
+e_-
+=
+\frac{1}{\sqrt2}(1,-1).
+\]
+
+The linearization splits into two blocks of dimension three:
+
+\begin{itemize}
+\item
+  a longitudinal block in the direction \(e_+\);
+\item
+  an internal disagreement block between the components, in the direction \(e_-\).
+\end{itemize}
+
+Write
+
+\[
+r_\ast
+=
+\|\theta^\ast\|
+=
+\sqrt2\,|\vartheta^\ast|,
+\]
+
+\[
+h_\ast^\parallel
+=
+\sqrt2\,|x^\ast|,
+\]
+
+\[
+s_\ast
+=
+\operatorname{sech}^2x^\ast.
+\]
+
+\[
+\Gamma_\ast
+=
+\gamma_0+\gamma_1 r_\ast .
+\]
+
+Here \(\Gamma_\ast\) is evaluated at \(\|\theta^\ast\|=r_\ast\), and not at
+\(|\vartheta^\ast|\) as in the one-dimensional section.
+
+For the longitudinal block,
+
+\[
+\kappa_+
+=
+m(r_\ast)-\zeta s_\ast,
+\]
+
+and
+
+\[
+b_+
+=
+\frac{
+2\lambda r_\ast h_\ast^\parallel
+}{
+\left[
+1+(1+\lambda)r_\ast^2
+\right]^2
+}.
+\]
+
+For the internal disagreement block,
+
+\[
+\kappa_-
+=
+1-\zeta s_\ast,
+\]
+
+and
+
+\[
+b_-
+=
+\frac{
+\lambda r_\ast h_\ast^\parallel
+}{
+1+(1+\lambda)r_\ast^2
+}.
+\]
+
+The two blocks have the form
+
+\[
+J_\pm
+=
+\begin{pmatrix}
+0&1&0\\
+-\kappa_\pm&-\Gamma_\ast&b_\pm\\
+\alpha s_\ast&0&-\beta
+\end{pmatrix}.
+\]
+
+Their characteristic polynomials are
+
+\[
+p_\pm(s)
+=
+s^3
++
+(\Gamma_\ast+\beta)s^2
++
+(\Gamma_\ast\beta+\kappa_\pm)s
++
+\left(
+\beta\kappa_\pm
+-
+\alpha b_\pm s_\ast
+\right).
+\]
+
+For the low root
+
+\[
+x^\ast=0.0717413,
+\]
+
+the longitudinal block has a negative constant term:
+
+\[
+a_{0,+}
+=
+-0.0332873\ldots
+\]
+
+and the equilibrium is unstable.
+
+For the high root
+
+\[
+x^\ast=2.2958568,
+\]
+
+the coefficients are:
+
+\[
+\begin{array}{c|ccc}
+ & a_2 & a_1 & a_0\\
+\hline
+\text{longitudinal}
+&
+6.866096
+&
+1.119207
+&
+0.036982
+\\
+\text{disagreement}
+&
+6.866096
+&
+1.777746
+&
+0.108829
+\end{array}
+\]
+
+The four Routh--Hurwitz conditions are satisfied in both
+blocks. A separate evaluation gives
+\[
+\max\Re\operatorname{spec}(J_+)
+=
+-0.0458575\ldots,
+\qquad
+\max\Re\operatorname{spec}(J_-)
+=
+-0.0971661\ldots.
+\]
+The complete spectrum therefore satisfies
+
+\[
+\boxed{
+\max\Re\operatorname{spec}(J_\ast)
+=
+-0.0458575\ldots
+}
+\]
+
+The high root with two active components is therefore locally
+exponentially stable on the reduced system.
+
+\section{Autonomous landscape at the reference parameters}
+\label{annexe-reduction-paysage-reference}
+
+The preceding computations give the following landscape for
+\((h,v,\theta)\) on \(\Delta\).
+
+\[
+\begin{array}{l|c|c}
+\text{family} & \|h^\ast\| & \max\Re\operatorname{spec}(J_\ast)\\
+\hline
+\text{origin}
+&
+0
+&
+-0.12
+\\
+\text{axis, low root}
+&
+0.102143
+&
++0.141613
+\\
+\text{axis, high root}
+&
+2.237619
+&
++0.113981
+\\
+\text{two components, low root}
+&
+0.101458
+&
++0.143662
+\\
+\text{two components, high root}
+&
+3.246832
+&
+-0.0458575
+\end{array}
+\]
+
+There therefore exist simultaneously:
+
+\begin{itemize}
+\item
+  a locally stable rest state;
+\item
+  four stable active states, corresponding to the four choices of signs
+  \[
+  (\pm x_2,\pm x_2);
+  \]
+\item
+  unstable equilibria that constitute natural candidates for locally structuring the separations between basins.
+\end{itemize}
+
+The coexistence of several local attractors implies that their
+basins contain disjoint open sets. The state reached therefore depends
+on the initial condition.
+
+This conclusion is analytical as regards coexistence and
+local stability, modulo the numerical evaluation of the roots and of the
+Routh--Hurwitz inequalities. The global geometry of the separatrices
+is not proved.
+
+\section{Pressure and the meaning of the word ``well''}
+\label{annexe-reduction-pression-puits}
+
+The origin is a genuine equilibrium of the complete hybrid system:
+
+\[
+h=v=\theta=0,
+\qquad
+p=0.
+\]
+
+For a structural active state,
+
+\[
+h=h^\ast,
+\qquad
+v=0,
+\qquad
+\theta=\theta^\ast,
+\]
+
+the pressure satisfies
+
+\[
+\dot p
+=
+\kappa_1\|h^\ast\|
+-
+\kappa_3p.
+\]
+
+Its continuous equilibrium value would be
+
+\[
+p_\infty
+=
+\frac{\kappa_1}{\kappa_3}
+\|h^\ast\|.
+\]
+
+For the reference active well,
+
+\[
+\|h^\ast\|
+=
+3.246832,
+\]
+
+hence
+
+\[
+p_\infty
+=
+3.896198
+>
+\Theta=1.25.
+\]
+
+The pressure therefore reaches the threshold periodically. Since \(v=0\), the
+relaxation
+
+\[
+v^+=r_Vv^-
+\]
+
+does not modify the structural state. Only the pressure and the structure
+of the graph evolve.
+
+After a cascade,
+
+\[
+p(0)=r_P\Theta.
+\]
+
+The solution is
+
+\[
+p(t)
+=
+p_\infty
++
+\left(
+r_P\Theta-p_\infty
+\right)e^{-\kappa_3t}.
+\]
+
+The next threshold is reached after
+
+\[
+\boxed{
+\Delta_p
+=
+\frac{1}{\kappa_3}
+\log
+\left(
+\frac{p_\infty-r_P\Theta}
+{p_\infty-\Theta}
+\right).
+}
+\]
+
+For the reference parameters,
+
+\[
+\Delta_p
+=
+0.535537\ldots
+\]
+
+Thus the ``active well'' is exactly a fixed point in the
+projection \((h,v,\theta)\), but in the complete hybrid system it
+corresponds to an invariant regime comprising repeated
+Kairos cascades.
+
+The definition of appropriation through basins remains correct if
+the autonomous attractor \(\mathcal A\) denotes this hybrid set.
+For convenience, the body of the text often uses the word ``well'' for
+its structural projection.
+
+\section{Scalar reduction used in Book II}
+\label{annexe-reduction-scalaire-tome-ii}
+
+Consider now the internal diagonal
+
+\[
+h=(x,x),
+\qquad
+v=(y,y),
+\qquad
+\theta=(\vartheta,\vartheta).
+\]
+
+The function \(\tanh\) preserves this diagonal:
+
+\[
+\tanh(h)
+=
+(\tanh x,\tanh x).
+\]
+
+The trace is parallel to \(h\), and
+
+\[
+\|\theta\|
+=
+\sqrt2\,|\vartheta|.
+\]
+
+In the direction of the trace,
+
+\[
+M(\theta)h
+=
+m(\sqrt2|\vartheta|)h,
+\]
+
+with
+
+\[
+m(r)
+=
+\frac{1+r^2}
+{1+(1+\lambda)r^2}.
+\]
+
+The autonomous dynamics becomes
+
+\[
+\dot x=y,
+\]
+
+\[
+\dot y
+=
+-\Gamma(\sqrt2|\vartheta|)y
+-
+m(\sqrt2|\vartheta|)x
++
+\zeta\tanh x,
+\]
+
+\[
+\dot\vartheta
+=
+\alpha\tanh x-\beta\vartheta.
+\]
+
+If an external system writes into the trace with a constant
+projection \(w\) and a strength \(g\), only the last equation is
+modified:
+
+\[
+\boxed{
+\dot\vartheta
+=
+\alpha\tanh x
++
+gw
+-
+\beta\vartheta.
+}
+\]
+
+This is the scalar system used to study the resistant branch.
+
+The diagonal \(\mathcal D\) is invariant because:
+
+\begin{itemize}
+\item
+  the two components receive the same input;
+\item
+  \(\tanh\) acts componentwise;
+\item
+  \(M(\theta)\) preserves the direction of \(\theta\);
+\item
+  the initial conditions have equal components.
+\end{itemize}
+
+The reduction is exact on \(\mathcal D\). It does not describe the
+perturbations that make the two components different.
+
+\section{Scope for the complete network}
+\label{annexe-reduction-portee-reseau}
+
+For a frozen graph, the transverse stability of a homogeneous state can
+be studied by decomposing the perturbations along the eigenmodes
+of \(\widetilde A\).
+
+When the graph is undirected,
+\(\widetilde A\) is similar to the symmetric matrix
+
+\[
+\operatorname{Deg}(A+I)^{-1/2}
+(A+I)
+\operatorname{Deg}(A+I)^{-1/2}.
+\]
+
+Its eigenvalues are therefore real. Let \(\rho\) be one of them.
+
+Around a homogeneous state \((h^\ast,0,\theta^\ast)\), the flow block
+associated with the mode \(\rho\) is
+
+\[
+J(\rho)
+=
+\begin{pmatrix}
+0&I_d&0\\
+-M_\ast+\zeta\rho S_\ast
+&
+-\Gamma_\ast I_d
+&
+-D_\ast
+\\
+\alpha\rho S_\ast
+&
+0
+&
+-\beta I_d
+\end{pmatrix},
+\]
+
+where
+
+\[
+S_\ast
+=
+\operatorname{diag}
+\left(
+\operatorname{sech}^2h_k^\ast
+\right),
+\]
+
+and \(D_\ast\) is the linear map
+
+\[
+\eta
+\longmapsto
+DM(\theta^\ast)[\eta]h^\ast.
+\]
+
+The mode \(\rho=1\) is the homogeneous mode and recovers the Jacobian studied
+above. The blocks \(J(\rho)\) with \(\rho\neq1\) are the
+\emph{network-transverse modal blocks}: they compare the nodes of the network.
+They must not be confused with the internal disagreement block \(J_-\), which
+compares the two internal components of one and the same reduced state.
+
+This formula proves the modal reduction of the flow for a frozen
+graph. It does not by itself constitute a proof of stability of the
+hybrid system with rewiring: a complete analysis would have to include
+the sensitivity of the Kairos event times and the saltation matrices.
+
+At the parameters and graphs tested, the transverse modes decay
+numerically. This fact belongs to the register of numerical
+validations, not to that of the theorems established here.
+
+\section{Results established and limits}
+\label{annexe-reduction-resultats-limites}
+
+This appendix establishes analytically:
+
+\begin{itemize}
+\item
+  the invariance of \(\Delta\) along flows;
+\item
+  its recovery after each complete cascade;
+\item
+  the reduced system on \(\Delta\);
+\item
+  the structural classification of the equilibria;
+\item
+  the local stability of the origin;
+\item
+  the threshold
+  \(\tau_{\mathrm{ign}}\);
+\item
+  global extinction when \(\lambda=0\) and \(\zeta<1\);
+\item
+  the Jacobians and the stability criteria of the branches;
+\item
+  the exact scalar reduction used in Book II.
+\end{itemize}
+
+The numerical values of the roots and of the spectra have the status
+\texttt{[PROP-NUM]}.
+
+Not proved here:
+
+\begin{itemize}
+\item
+  the global geometry of the basins;
+\item
+  transverse hybrid stability with variable event instants
+  and an evolving graph;
+\item
+  the existence and stability of the mixed states of the complete network;
+\item
+  a global classification of the landscape for all parameters.
+\end{itemize}
+
+The result required in what follows is nevertheless acquired:
+
+\[
+\boxed{
+\begin{minipage}{0.86\linewidth}
+The reduced autonomous system possesses simultaneously a stable rest state and four stable active regimes. The basins of these attractors contain disjoint open sets; the global geometry of their separations is not established here. An external influence can modify the accessibility of these regimes without creating them artificially: after decoupling, the regime reached still belongs to the autonomous landscape of the receiving system.
+\end{minipage}
+}
+\]

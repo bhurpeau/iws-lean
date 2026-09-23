@@ -1,0 +1,519 @@
+\section{Purpose and scope of the appendix}
+\label{annexe-L-objet}
+
+This appendix closes the formal grammar of Book III. Appendices G to
+K have successively defined the admissible histories, the reduction to
+surviving content, the sufficient slow summaries, the geometry of the
+boundaries and presentation equivalence. It remains to identify the
+canonical geometry carried by the question that traverses them all:
+\emph{what separation depth is associated with two systems?}
+
+The answer is the separation depth
+\(
+\ell_{c,\mathfrak B,\rho}
+\)
+already introduced in Appendix G. Its decreasing transformation
+generates a pseudo-ultrametric on the systems and an ultrametric
+on their observation quotient. This geometry is not a physical
+distance between states. It measures a common depth of decision.
+
+All the results are relative to:
+\begin{itemize}
+\item a set of systems or initial conditions \(\mathfrak X\);
+\item a declared class of histories \(\mathfrak B\);
+\item a readout resolution \(\rho\);
+\item a finite-valued complexity \(c:\mathfrak B\to\mathbb R_+\).
+\end{itemize}
+
+\begin{encadre}[title={Guiding result}]
+Two systems are close when every simple history assigns them
+the same response. Their distance is governed by the separation depth,
+the infimum of the complexities of the histories that separate them. The
+ultrametric property then expresses that a pair cannot become separable
+earlier than one of the two pairs obtained by interposing a third system.
+\end{encadre}
+
+\section{Responses, indistinguishability and separators}
+\label{annexe-L-separateurs}
+
+For \(X\in\mathfrak X\), the response map at resolution \(\rho\) is
+\[
+\mathcal R_X^\rho:\mathfrak B\longrightarrow\mathcal Y_\rho.
+\]
+Two systems are response-equivalent when
+\[
+X\sim_{\mathfrak B,\rho}Y
+\quad\Longleftrightarrow\quad
+\mathcal R_X^\rho(\mathcal H)
+=
+\mathcal R_Y^\rho(\mathcal H)
+\quad
+\text{for every }\mathcal H\in\mathfrak B.
+\]
+
+The set of separating histories of a pair is
+\begin{equation}
+\label{eq:annexe-L-separateurs}
+\operatorname{Sep}_{\mathfrak B,\rho}(X,Y)
+=
+\left\{
+\mathcal H\in\mathfrak B
+\;\middle|\;
+\mathcal R_X^\rho(\mathcal H)
+\neq
+\mathcal R_Y^\rho(\mathcal H)
+\right\}.
+\end{equation}
+It is symmetric in \(X,Y\), and it is empty exactly when
+\(X\sim_{\mathfrak B,\rho}Y\).
+
+\resultstep{def:L-profondeur-separabilite}
+\paragraph{Definition \theproposition{} --- separation depth.}
+We set
+\begin{equation}
+\label{eq:annexe-L-ell}
+\boxed{
+\ell_{c,\mathfrak B,\rho}(X,Y)
+=
+\inf\left\{
+ c(\mathcal H)
+ \;\middle|\;
+ \mathcal H\in
+ \operatorname{Sep}_{\mathfrak B,\rho}(X,Y)
+\right\},
+}
+\end{equation}
+with the convention \(\inf\varnothing=+\infty\).
+
+Thus,
+\[
+X\sim_{\mathfrak B,\rho}Y
+\quad\Longleftrightarrow\quad
+\ell_{c,\mathfrak B,\rho}(X,Y)=+\infty.
+\]
+The complexity does not define the equivalence: it only grades the
+histories that break it. At fixed \((\mathfrak B,\rho)\), changing \(c\)
+therefore does not modify the quotient, but may modify its geometry.
+
+\section{The strong triangle inequality}
+\label{annexe-L-inegalite}
+
+\resultstep{prop:L-inegalite-ultrametrique}
+\begin{encadre}[title={Proposition \theproposition{} --- Ultrametric inequality for separation depth}]
+For all \(X,Y,Z\in\mathfrak X\),
+\begin{equation}
+\label{eq:annexe-L-ell-forte}
+\boxed{
+\ell_{c,\mathfrak B,\rho}(X,Z)
+\geq
+\min\!\left\{
+\ell_{c,\mathfrak B,\rho}(X,Y),
+\ell_{c,\mathfrak B,\rho}(Y,Z)
+\right\}
+}
+\end{equation}
+\end{encadre}
+
+\paragraph{Proof.}
+Write
+\[
+a=
+\min\!\left
+\{
+\ell(X,Y),\ell(Y,Z)
+\right\},
+\]
+the indices being omitted in the proof. For every history
+\(\mathcal H\in\mathfrak B\) such that \(c(\mathcal H)<a\), the definition
+of the infimum imposes
+\[
+\mathcal R_X^\rho(\mathcal H)
+=
+\mathcal R_Y^\rho(\mathcal H)
+\quad\text{and}\quad
+\mathcal R_Y^\rho(\mathcal H)
+=
+\mathcal R_Z^\rho(\mathcal H).
+\]
+By transitivity of equality,
+\[
+\mathcal R_X^\rho(\mathcal H)
+=
+\mathcal R_Z^\rho(\mathcal H).
+\]
+No history of complexity strictly less than \(a\) therefore separates
+\(X\) and \(Z\). By definition of the depth,
+\(
+\ell(X,Z)\geq a
+\).
+\hfill\(\square\)
+
+The proof requires neither concatenation of the histories, nor continuity of the
+dynamics, nor a binary output. It uses only the fact that each
+system defines a response function on one and the same class of probes.
+
+\section{Pseudo-ultrametric and quotient}
+\label{annexe-L-distance}
+
+Let
+\(
+\varphi:[0,+\infty]\to[0,+\infty)
+\)
+be a strictly decreasing function such that
+\(
+\varphi(+\infty)=0
+\).
+The canonical choice used here is
+\[
+\varphi(r)=e^{-r},
+\qquad
+\varphi(+\infty)=0.
+\]
+We define
+\begin{equation}
+\label{eq:annexe-L-distance}
+\boxed{
+d_{c,\mathfrak B,\rho}(X,Y)
+=
+\exp\!\left[-\ell_{c,\mathfrak B,\rho}(X,Y)\right].
+}
+\end{equation}
+
+\resultstep{cor:L-geometrie-ultrametrique}
+\begin{encadre}[title={Corollary \theproposition{} --- Ultrametric geometry}]
+The function \(d_{c,\mathfrak B,\rho}\) is a pseudo-ultrametric on
+\(\mathfrak X\):
+\[
+d(X,Z)
+\leq
+\max\{d(X,Y),d(Y,Z)\}.
+\]
+It factors into an ultrametric on the quotient
+\[
+\mathfrak X/\!\sim_{\mathfrak B,\rho}.
+\]
+\end{encadre}
+
+\paragraph{Proof.}
+Symmetry comes from that of the set of separators, and
+\(d(X,X)=0\) since \(\ell(X,X)=+\infty\). Since the negative
+exponential is decreasing, Proposition~\ref{prop:L-inegalite-ultrametrique} gives the strong triangle inequality.
+Finally,
+\[
+d(X,Y)=0
+\quad\Longleftrightarrow\quad
+\ell(X,Y)=+\infty
+\quad\Longleftrightarrow\quad
+X\sim_{\mathfrak B,\rho}Y.
+\]
+Separation of points is therefore exact after passage to the quotient.
+\hfill\(\square\)
+
+\begin{encadre}[title={What the proposition does not assume}]
+It does not assume that the infimum is attained, that the histories are
+indexed by integers, that the complexity is additive, that the
+budgets are finite, nor that the systems possess a common vector
+representation. The only metric requirement is that \(c\) take finite
+non-negative values on the admissible histories.
+\end{encadre}
+
+\section{Depth filtration}
+\label{annexe-L-filtration}
+
+For \(b\geq0\), introduce the strict budget
+\[
+\mathfrak B_{<b}^{c}
+=
+\left\{
+\mathcal H\in\mathfrak B
+\;\middle|\;
+c(\mathcal H)<b
+\right\}
+\]
+and the relation
+\[
+X\equiv_bY
+\quad\Longleftrightarrow\quad
+X\sim_{\mathfrak B_{<b}^{c},\rho}Y.
+\]
+
+\resultstep{cor:L-boules-budgets}
+\begin{encadre}[title={Corollary \theproposition{} --- Balls and budgets}]
+For all \(X,Y\in\mathfrak X\),
+\begin{equation}
+\label{eq:annexe-L-boules}
+\boxed{
+X\equiv_bY
+\quad\Longleftrightarrow\quad
+\ell_{c,\mathfrak B,\rho}(X,Y)\geq b
+\quad\Longleftrightarrow\quad
+d_{c,\mathfrak B,\rho}(X,Y)\leq e^{-b}.
+}
+\end{equation}
+The closed ball of radius \(e^{-b}\) around \([X]\) therefore gathers the
+classes that all the histories of complexity strictly less than
+\(b\) leave indistinguishable from \([X]\).
+\end{encadre}
+
+This strict formulation avoids assuming that the infimum is attained.
+When the complexity levels are discrete, it recovers the usual
+level-by-level reading: the classes split exactly at the levels
+where new separating histories appear.
+
+If \(b_1\leq b_2\), then
+\[
+\mathfrak B_{<b_1}^{c}
+\subseteq
+\mathfrak B_{<b_2}^{c}
+\quad\text{and}\quad
+\equiv_{b_2}
+\subseteq
+\equiv_{b_1}.
+\]
+The family \((\equiv_b)_{b\geq0}\) forms a decreasing filtration of
+equivalence relations. It is the hierarchical structure of which
+the ultrametric is the numerical writing.
+
+\section{Separation tree}
+\label{annexe-L-arbre}
+
+In any ultrametric space, two balls of the same radius are either
+disjoint or identical; more generally, two balls that
+meet are nested. Here this property has a direct reading:
+at a given depth, two indistinguishability classes cannot
+partially overlap. They coincide or they separate.
+
+A finite set of classes may therefore be represented by a dendrogram:
+\begin{itemize}
+\item the leaves are the final classes of the quotient;
+\item a node of height \(b\) represents a class of \(\equiv_b\);
+\item a bifurcation marks the appearance of a separating history of
+corresponding complexity.
+\end{itemize}
+
+\begin{encadre}[title={Interpretation --- common depth of decision}]
+The common height of two leaves is neither a proximity of states, nor
+a resemblance of trajectories. It is the quantity of history under
+which the two systems remain interchangeable for the declared
+observer. The tree thus carries a behavioral taxonomy relative to
+\((\mathfrak B,\rho,c)\).
+\end{encadre}
+
+The tree adds no result to the quotient: it gives a
+representation of it. It must not be reified as a phylogeny, a
+genealogical causality or an intrinsic distance between mechanisms.
+
+\section{Observer monotonicity}
+\label{annexe-L-monotonie}
+
+Consider two observation frameworks such that
+\[
+\mathfrak B_1\subseteq\mathfrak B_2,
+\qquad
+\rho_1\preceq\rho_2.
+\]
+By Proposition~\ref{prop:G-monotonie-observabilite} of Appendix G,
+\[
+\sim_{\mathfrak B_2,\rho_2}
+\subseteq
+\sim_{\mathfrak B_1,\rho_1}.
+\]
+The enriched observer can only split the former classes.
+
+If one and the same complexity \(c\) is defined on \(\mathfrak B_2\), then
+for every pair
+\begin{equation}
+\label{eq:annexe-L-monotonie-ell}
+\ell_{c,\mathfrak B_2,\rho_2}(X,Y)
+\leq
+\ell_{c,\mathfrak B_1,\rho_1}(X,Y),
+\end{equation}
+with the convention that the comparison bears on the same readouts
+after projection of \(\rho_2\) onto \(\rho_1\). Consequently,
+\[
+d_{c,\mathfrak B_2,\rho_2}(X,Y)
+\geq
+ d_{c,\mathfrak B_1,\rho_1}(X,Y).
+\]
+The more the observer can act or read, the earlier the differences may
+appear.
+
+This monotonicity does not directly compare two different complexities.
+A change of \(c\) regrades the separators and may reorder the
+depths without modifying the quotient at fixed budget.
+
+\section{Invariance under change of presentation}
+\label{annexe-L-invariance}
+
+Let \(P\) and \(P'\) be two presentations such that, for every
+admissible history,
+\[
+\mathcal R_P^\rho(\mathcal H)
+=
+\mathcal R_{P'}^\rho(\mathcal H).
+\]
+They possess exactly the same separating histories relative
+to any third system compared, after the declared identification of the
+initial conditions.
+
+\resultstep{cor:L-invariance-rebapteme}
+\begin{encadre}[title={Corollary \theproposition{} --- Invariance under renaming}]
+Every presentation equivalence that preserves the response maps
+preserves \(\ell_{c,\mathfrak B,\rho}\), hence
+\(d_{c,\mathfrak B,\rho}\). In particular, the two presentations of
+Theorem~\ref{thm:K-equivalence-plasticite} induce the same ultrametric on their
+corresponding classes.
+\end{encadre}
+
+\paragraph{Proof.}
+Since the response maps are identical, the relations
+\(
+\mathcal R_X^\rho(\mathcal H)
+\neq
+\mathcal R_Y^\rho(\mathcal H)
+\)
+are identical history by history. The sets of separators,
+their infima under \(c\), and then their images under \(r\mapsto e^{-r}\)
+coincide. \hfill\(\square\)
+
+The invariance is therefore immediate, but conceptually decisive: the
+geometry of separability belongs to the observable behavior, not to the
+partition chosen between state and law.
+
+\section{Compatibility with the sufficient summaries}
+\label{annexe-L-resumes}
+
+Suppose that a summary
+\[
+z:\mathfrak X\longrightarrow Z
+\]
+is sufficient for the class \((\mathfrak B,\rho)\), that is, that there
+exist maps \(\overline{\mathcal R}_z^\rho\) such that
+\[
+\mathcal R_X^\rho
+=
+\overline{\mathcal R}_{z(X)}^\rho.
+\]
+Then
+\[
+z(X)=z(Y)
+\quad\Longrightarrow\quad
+\ell(X,Y)=+\infty.
+\]
+The summary therefore contracts only pairs at zero distance.
+
+Conversely, the observation quotient provides the minimal
+behavioral summary in the set-theoretic sense; it coincides with the
+Nerode quotient when the budget is complete: the class \([X]\) contains exactly
+the information necessary to reproduce the response map on
+\(\mathfrak B\). This minimality does not automatically provide a
+finite, regular or physically interpretable coordinate. Appendices
+H, I and K give additional conditions under
+which a concrete summary \(s\), \(z_4\) or \(z_5\) realizes this
+factorization on a declared domain.
+
+\section{Founding three-system example}
+\label{annexe-L-exemple}
+
+For the triple of this example, with the complexity equal to the number
+of episodes,
+\[
+\ell(a,b)=2,
+\qquad
+\ell(a,c)=\ell(b,c)=1.
+\]
+Thus,
+\[
+d(a,b)=e^{-2}
+<
+ d(a,c)=d(b,c)=e^{-1}.
+\]
+The triangle is isosceles with a short base, the characteristic signature of an
+ultrametric. At level \(b=1\), the three systems still belong
+to the same class for the histories of complexity strictly less
+than one. At the next level, system \(c\) separates while \(a\) and \(b\)
+remain grouped until the appearance of their unique separating history
+of complexity two in the declared grid.
+
+This example validates a finite instance; it does not intervene in the
+proof of Proposition~\ref{prop:L-inegalite-ultrametrique}.
+
+\section{Limits of scope}
+\label{annexe-L-limites}
+
+\paragraph{Non-canonical complexity.}
+The equivalence relation depends on \((\mathfrak B,\rho)\), but the
+height of the branches depends on \(c\). Two complexities may produce
+the same quotient and metrically different dendrograms. They are
+comparable only if a declared monotone transformation relates them.
+
+\paragraph{Non-nested budgets.}
+Two families of probes incomparable under inclusion do not define
+a common filtration. Their quotients and their trees may be
+compared through an encompassing framework, but no direct monotonicity must
+be asserted.
+
+\paragraph{Incompatible resolutions.}
+Comparing two readouts requires a projection from the fine resolution onto the coarse resolution. Without this compatibility, the outputs do not inhabit the same space and Proposition~\ref{prop:G-monotonie-observabilite} does not apply.
+
+\paragraph{Pseudodistance before the quotient.}
+Two systems distinct as modeling objects may be at zero distance if they are indistinguishable within the declared class. The distance becomes separating only on the observation quotient.
+
+\paragraph{Infimum not attained.}
+A pair may possess separators of complexity arbitrarily close to \(b\) without a minimal separator. The formulations by strict budgets and closed balls remain exact; the expression ``first history'' must not then be used.
+
+\paragraph{Stochastic outputs.}
+If the response is a probability law rather than a value, the criterion of equality or of separation of the laws must be declared. The proof remains valid as soon as each system provides a determined response object and the equality of these objects is transitive.
+
+\paragraph{Non-causal tree.}
+The dendrogram encodes a hierarchy of observability. It demonstrates neither ancestry, nor common mechanism, nor historical succession between the systems compared.
+
+\paragraph{Finite sample.}
+A tree reconstructed numerically on a finite grid bears only on the systems and histories effectively computed. It provides a lower approximation of the separability available in a richer class.
+
+\section{Logical dependencies}
+\label{annexe-L-dependances}
+
+The formal chain is now closed:
+\[
+\boxed{
+\begin{aligned}
+\text{histories and responses (G)}
+&\Longrightarrow \text{surviving content (H)}\\
+&\Longrightarrow \text{slow summary (I)}\\
+&\Longrightarrow \text{boundaries (J)}\\
+&\Longrightarrow \text{equivalent presentations (K)}\\
+&\Longrightarrow \text{ultrametric separability (L)}.
+\end{aligned}
+}
+\]
+
+The arrow toward L is not, however, a proof dependency at every stage: Proposition~\ref{prop:L-inegalite-ultrametrique} requires only the response maps defined in G. Appendices H to K explain which concrete objects can carry these maps and why their geometry is stable under the admissible reductions and renamings.
+
+\section{Table of notation}
+\label{annexe-L-notations}
+
+\begin{center}
+\begin{tabular}{ll}
+\hline
+Symbol & Meaning \\
+\hline
+\(\mathfrak X\) & systems or initial conditions compared \\
+\(\mathfrak B\) & declared class of histories \\
+\(\rho\) & readout resolution \\
+\(c\) & complexity of the histories \\
+\(\mathcal R_X^\rho\) & response map of the system \(X\) \\
+\(\operatorname{Sep}(X,Y)\) & histories separating \(X\) and \(Y\) \\
+\(\ell(X,Y)\) & separation depth \\
+\(d(X,Y)\) & \(e^{-\ell(X,Y)}\) \\
+\(\equiv_b\) & indistinguishability under the budget \(c<b\) \\
+\hline
+\end{tabular}
+\end{center}
+
+\section{Conclusion}
+\label{annexe-L-conclusion}
+
+The separation depth provides the observation quotient with its natural geometry. A history no longer serves only to produce an outcome: it possesses a complexity that situates the level at which two interiors cease to be interchangeable. The strong triangle inequality turns these levels into a tree, the budgets into nested balls and the sufficient summaries into factorizations of the quotient.
+
+This geometry is relative to the observer, but not arbitrary. It is invariant under every change of presentation that preserves the executions, in particular under the plastic equivalence of Theorem~\ref{thm:K-equivalence-plasticite}. Book III can thus close on a single sentence: one interior is distinguished from another by a separation depth, the infimum of the complexities of histories capable of making their responses diverge.
