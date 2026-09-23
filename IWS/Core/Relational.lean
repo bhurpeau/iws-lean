@@ -160,6 +160,18 @@ lemma norm_blockTanh_sub_le (y z : InternalVec d) :
   rw [EuclideanSpace.norm_eq (blockTanh y - blockTanh z), EuclideanSpace.norm_eq (y - z)]
   exact Real.sqrt_le_sqrt hsum
 
+/-- `blockTanh` est (globalement) continue, conséquence immédiate de son caractère
+1-lipschitzien (`norm_blockTanh_sub_le`). Brique nécessaire à la continuité globale de
+`F_A_V`/`F_A_tau` (`IWS/Core/VectorField.lean`), pour l'application de la théorie de
+Carathéodory (§annexe-existence-locale) : contrairement aux bornes de type Lipschitz déjà
+établies ailleurs (seulement valables sur une boule), cette continuité est globale, exactement
+ce dont `IsCaratheodory.comp_continuous` (`IWS/Vendor/Caratheodory.lean`) a besoin. -/
+theorem continuous_blockTanh : Continuous (fun y : InternalVec d => blockTanh y) := by
+  have hlip : LipschitzWith 1 (fun y : InternalVec d => blockTanh y) :=
+    LipschitzWith.of_dist_le_mul fun y z => by
+      simpa [dist_eq_norm] using norm_blockTanh_sub_le y z
+  exact hlip.continuous
+
 theorem norm_tanh_matMul_sub_le (G : Graph N) (H K : Fin N → InternalVec d) :
   ‖vecTanh (matMul (normalizedAdjacencyMatrix G) H) - vecTanh (matMul (normalizedAdjacencyMatrix G) K)‖ ≤ ‖H - K‖ := by
   apply pi_norm_le_iff_of_nonneg (by positivity) |>.mpr

@@ -1,6 +1,8 @@
 import IWS.Core.State
-import IWS.Core.ShermanMorrison
+import IWS.Vendor.ShermanMorrison
 import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Topology.Instances.Matrix
+import Mathlib.Analysis.Normed.Group.Continuity
 set_option linter.style.header false
 
 namespace IWS
@@ -143,8 +145,28 @@ lemma Qmat_posDef (lam : ℝ) (tau : InternalVec d) (hlam : 0 ≤ lam)
 noncomputable def Mmat (lam : ℝ) (tau : InternalVec d) : Matrix (Fin d) (Fin d) ℝ :=
   1 - (lam / (1 + (1 + lam) * ‖tau‖ ^ 2)) • Matrix.of (fun i j => tau i * tau j)
 
+/-- Action « propre » de `M(τ)` sur un vecteur `y : InternalVec d` (même espace, norme
+euclidienne), sans le mélange explicite de coercions
+`(EuclideanSpace.equiv (Fin d) ℝ).symm (Mmat lam tau *ᵥ (⇑y : Fin d → ℝ))` répété partout
+ci-dessous. Introduit pour l'écriture du champ de vecteurs `F_A` (`IWS/Core/VectorField.lean`) ;
+les énoncés déjà établis (`Mmat_mulVec_norm_le`, etc.) restent sous leur forme originelle, `rfl`
+faisant le pont avec cette nouvelle notation si besoin. -/
+noncomputable def Mmat_apply (lam : ℝ) (tau y : InternalVec d) : InternalVec d :=
+  (EuclideanSpace.equiv (Fin d) ℝ).symm (Mmat lam tau *ᵥ (⇑y : Fin d → ℝ))
+
+/-- `Mmat_apply` est linéaire en son second argument (le vecteur) : `M(τ)H-M(τ)K=M(τ)(H-K)`.
+Utilisé pour décomposer `M(τ)H-M(σ)K` (§annexe-existence-lipschitz, `IWS/Core/VectorField.lean`)
+en `M(τ)(H-K) + (M(τ)K-M(σ)K)`. -/
+lemma Mmat_apply_sub (lam : ℝ) (tau H K : InternalVec d) :
+    Mmat_apply lam tau H - Mmat_apply lam tau K = Mmat_apply lam tau (H - K) := by
+  ext i
+  show (∑ j, Mmat lam tau i j * H j) - (∑ j, Mmat lam tau i j * K j)
+    = ∑ j, Mmat lam tau i j * (H j - K j)
+  rw [← Finset.sum_sub_distrib]
+  exact Finset.sum_congr rfl (fun j _ => by ring)
+
 /-- Annexe A : « En appliquant la formule de Sherman--Morrison, on obtient `M(τ) = Q(τ)⁻¹` ».
-On applique le lemme `sherman_morrison` de `IWS/Core/ShermanMorrison.lean` à
+On applique le lemme `sherman_morrison` de `IWS/Vendor/ShermanMorrison.lean` à
 `Q(τ) = I_d + u τᵀ` avec `u = c τ`, `c = λ/(1+‖τ‖²)` (voir `hB_eq` ci-dessous), exactement la
 mise en forme utilisée par PART_I.tex, §« Calcul de `M(τ)` ». Toute l'algèbre interne reste en
 forme "somme" (`∑ k, tau k ^ 2`, comme avant le passage à `InternalVec d`) ; le pont
@@ -1139,5 +1161,86 @@ theorem DMmat_mulVec_norm_le_of_le (lam alpha beta taubar : ℝ) (tau h y : Inte
       ≤ L_M lam * ‖h‖ * ‖y‖ := hbase
     _ ≤ L_M lam * (alpha * Real.sqrt d + beta * taubar) * ‖y‖ :=
         mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hh hLM) hy
+
+/- ===================================================================
+   Régularité de la friction (Annexe A, §annexe-existence-friction)
+
+   La friction Γ(τ)=γ₀+γ₁‖τ‖₂ est globalement lipschitzienne, par l'inégalité triangulaire
+   inverse |‖τ‖₂-‖σ‖₂| ≤ ‖τ-σ‖₂ (`abs_norm_sub_norm_le`). Le .tex note aussi que Γ n'est pas
+   différentiable en τ=0 lorsque γ₁>0, mais précise explicitement que la différentiabilité n'est
+   pas nécessaire à l'existence et à l'unicité des solutions — cette remarque négative n'est donc
+   pas formalisée : rien en aval ne s'appuie dessus.
+   =================================================================== -/
+
+/-- La friction `Γ(τ)=γ₀+γ₁‖τ‖₂` (Annexe A, §annexe-existence-friction). -/
+noncomputable def Gamma (gamma0 gamma1 : ℝ) (tau : InternalVec d) : ℝ :=
+  gamma0 + gamma1 * ‖tau‖
+
+/-- **`Γ` est globalement lipschitzienne** : `|Γ(τ)-Γ(σ)| ≤ γ₁‖τ-σ‖₂`, par l'inégalité
+triangulaire inverse sur la norme euclidienne. -/
+theorem abs_Gamma_sub_le (gamma0 gamma1 : ℝ) (tau sigma : InternalVec d)
+    (hgamma1 : 0 ≤ gamma1) :
+    |Gamma gamma0 gamma1 tau - Gamma gamma0 gamma1 sigma| ≤ gamma1 * ‖tau - sigma‖ := by
+  have heq : Gamma gamma0 gamma1 tau - Gamma gamma0 gamma1 sigma
+      = gamma1 * (‖tau‖ - ‖sigma‖) := by
+    show (gamma0 + gamma1 * ‖tau‖) - (gamma0 + gamma1 * ‖sigma‖) = gamma1 * (‖tau‖ - ‖sigma‖)
+    ring
+  rw [heq, abs_mul, abs_of_nonneg hgamma1]
+  exact mul_le_mul_of_nonneg_left (abs_norm_sub_norm_le tau sigma) hgamma1
+
+/-! ## Continuité globale (brique pour la théorie de Carathéodory, §annexe-existence-locale)
+
+Les bornes de type Lipschitz ci-dessus (`abs_Gamma_sub_le`, et celles de
+`IWS/Core/VectorField.lean` pour `Mmat_apply`) ne sont valables que sur des boules (la
+« constante » y croît avec le rayon) : c'est précisément pourquoi l'existence-unicité de la
+trajectoire est *locale* (§annexe-existence-locale du .tex), pas globale. La CONTINUITÉ, en
+revanche, est globale — `Gamma`, `Mmat`, `Mmat_apply` sont des compositions de fonctions
+continues sur tout l'espace (le dénominateur de `Mmat` ne s'annule jamais pour `λ≥0`). C'est
+cette continuité globale qu'exploite `IsCaratheodory.comp_continuous`
+(`IWS/Vendor/Caratheodory.lean`) pour la mesurabilité en `t` de `t↦f(t,γ(t))`. -/
+
+/-- `Γ` est continue en `τ` (composition affine de la norme, continue). -/
+theorem continuous_Gamma (gamma0 gamma1 : ℝ) :
+    Continuous (fun tau : InternalVec d => Gamma gamma0 gamma1 tau) := by
+  show Continuous (fun tau : InternalVec d => gamma0 + gamma1 * ‖tau‖)
+  exact continuous_const.add (continuous_const.mul continuous_norm)
+
+/-- `M(τ)` est continue en `τ`, pour `λ≥0` fixé : le dénominateur `1+(1+λ)‖τ‖²` ne s'annule
+jamais (il est `≥1`). -/
+theorem continuous_Mmat (lam : ℝ) (hlam : 0 ≤ lam) :
+    Continuous (fun tau : InternalVec d => Mmat lam tau) := by
+  have hdenom_pos : ∀ tau : InternalVec d, (0 : ℝ) < 1 + (1 + lam) * ‖tau‖ ^ 2 := by
+    intro tau
+    have h1 : (0 : ℝ) ≤ (1 + lam) * ‖tau‖ ^ 2 := by positivity
+    linarith
+  have hdenom_ne : ∀ tau : InternalVec d, (1 + (1 + lam) * ‖tau‖ ^ 2 : ℝ) ≠ 0 :=
+    fun tau => (hdenom_pos tau).ne'
+  have hdenom_cont : Continuous (fun tau : InternalVec d => (1 : ℝ) + (1 + lam) * ‖tau‖ ^ 2) :=
+    continuous_const.add (continuous_const.mul (continuous_norm.pow 2))
+  have hfrac_cont : Continuous (fun tau : InternalVec d => lam / (1 + (1 + lam) * ‖tau‖ ^ 2)) :=
+    continuous_const.div hdenom_cont hdenom_ne
+  have hmat_cont : Continuous (fun tau : InternalVec d => Matrix.of (fun i j => tau i * tau j)) :=
+    continuous_matrixOf.mpr
+      (continuous_pi fun i => continuous_pi fun j =>
+        (PiLp.continuous_apply (p := (2 : ENNReal)) (β := fun _ : Fin d => ℝ) i).mul
+          (PiLp.continuous_apply (p := (2 : ENNReal)) (β := fun _ : Fin d => ℝ) j))
+  show Continuous (fun tau : InternalVec d =>
+    1 - (lam / (1 + (1 + lam) * ‖tau‖ ^ 2)) • Matrix.of (fun i j => tau i * tau j))
+  exact continuous_const.sub (hfrac_cont.smul hmat_cont)
+
+/-- `M(τ)·y` est continue conjointement en `(τ,y)`, pour `λ≥0` fixé. -/
+theorem continuous_Mmat_apply (lam : ℝ) (hlam : 0 ≤ lam) :
+    Continuous (fun p : InternalVec d × InternalVec d => Mmat_apply lam p.1 p.2) := by
+  have hA : Continuous (fun p : InternalVec d × InternalVec d => Mmat lam p.1) :=
+    (continuous_Mmat lam hlam).comp continuous_fst
+  have hB : Continuous (fun p : InternalVec d × InternalVec d => (⇑p.2 : Fin d → ℝ)) :=
+    continuous_pi fun i =>
+      (PiLp.continuous_apply (p := (2 : ENNReal)) (β := fun _ : Fin d => ℝ) i).comp continuous_snd
+  have hmulVec : Continuous
+      (fun p : InternalVec d × InternalVec d => Mmat lam p.1 *ᵥ (⇑p.2 : Fin d → ℝ)) :=
+    Continuous.matrix_mulVec hA hB
+  show Continuous (fun p : InternalVec d × InternalVec d =>
+    (EuclideanSpace.equiv (Fin d) ℝ).symm (Mmat lam p.1 *ᵥ (⇑p.2 : Fin d → ℝ)))
+  exact (EuclideanSpace.equiv (Fin d) ℝ).symm.continuous.comp hmulVec
 
 end IWS
