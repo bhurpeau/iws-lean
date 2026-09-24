@@ -4,6 +4,7 @@ import Mathlib.Analysis.Normed.Lp.PiLp
 
 -- ===== SimpleGraph =====
 import Mathlib.Combinatorics.SimpleGraph.Basic
+import Mathlib.Combinatorics.SimpleGraph.Finite
 
 -- ===== Matrix =====
 import Mathlib.LinearAlgebra.Matrix.Defs
