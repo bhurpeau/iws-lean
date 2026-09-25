@@ -20,7 +20,6 @@ name = "mathlib"
 scope = "leanprover-community"
 rev = "v4.33.1"
 
-
 [[require]]
 name = "checkdecls"
 git = "https://github.com/PatrickMassot/checkdecls.git"
@@ -28,6 +27,7 @@ git = "https://github.com/PatrickMassot/checkdecls.git"
 [[require]]
 name = "«doc-gen4»"
 git = "https://github.com/leanprover/doc-gen4"
-rev = "main"
+rev = "v4.33.1"
+
 [[lean_lib]]
 name = "IWS"

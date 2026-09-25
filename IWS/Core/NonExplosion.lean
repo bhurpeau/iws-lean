@@ -5,6 +5,7 @@ import Mathlib.Analysis.ODE.Gronwall
 import Mathlib.Topology.Order.Monotone
 import Mathlib.Topology.Order.Lattice
 import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
+import Mathlib.Topology.MetricSpace.Pseudo.Defs
 set_option linter.style.header false
 
 namespace IWS
@@ -1090,6 +1091,46 @@ theorem gronwall_Y (z : ℝ → ContinuousState N d) (t0 T B : ℝ) (hT : t0 ≤
   have hYT := hle T ⟨hT, le_refl T⟩
   linarith [hYT, hfin]
 
+/-- **Version "pour tout `t≤T`"** de `gronwall_Y` : extrait la borne pour CHAQUE `t∈[t0,T]`, pas
+seulement au point terminal `T` — nécessaire pour borner `Y` (et donc `H`,`V`) uniformément sur
+tout un intervalle `[t0,t]`, ingrédient requis par la borne sur `P` (`abs_P_le_max`, section
+suivante), qui a besoin d'une constante `R` valable sur tout l'intervalle d'intégration, pas
+seulement à l'instant final. Même démonstration que `gronwall_Y`, en conservant la quantification
+universelle de `le_gronwallBound_of_liminf_deriv_right_le` au lieu de la spécialiser en `T`. -/
+theorem gronwall_Y_forall (z : ℝ → ContinuousState N d) (t0 T B : ℝ) (hT : t0 ≤ T)
+    (hAC : AbsolutelyContinuousOnInterval (fun s => Y z s) t0 T)
+    (hcont : Continuous (fun s => Y z s))
+    (hDini : ∀ᵐ t ∂volume.restrict (Set.Icc t0 T), deriv (fun s => Y z s) t ≤ Y z t + B) :
+    ∀ t ∈ Set.Icc t0 T, Y z t ≤ (Y z t0 + B) * Real.exp (t - t0) - B := by
+  have hle : ∀ t ∈ Set.Icc t0 T, Y z t ≤ phiOfY z t0 B t :=
+    integral_deriv_Y_le_forall z t0 T B hT hAC hcont hDini
+  have hφderiv : ∀ x, HasDerivAt (phiOfY z t0 B) (Y z x + B) x :=
+    hasDerivAt_phiOfY z t0 B hcont
+  have hφcont : ContinuousOn (phiOfY z t0 B) (Set.Icc t0 T) :=
+    fun x _ => (hφderiv x).continuousAt.continuousWithinAt
+  have hφa : phiOfY z t0 B t0 ≤ Y z t0 := by
+    show Y z t0 + ∫ s in t0..t0, (Y z s + B) ≤ Y z t0
+    rw [intervalIntegral.integral_same, add_zero]
+  have hbound : ∀ x ∈ Set.Ico t0 T, Y z x + B ≤ 1 * phiOfY z t0 B x + B := by
+    intro x hx
+    have h1 := hle x ⟨hx.1, hx.2.le⟩
+    linarith
+  have hslope : ∀ x ∈ Set.Ico t0 T, ∀ r, Y z x + B < r →
+      ∃ᶠ zz in 𝓝[>] x, (zz - x)⁻¹ * (phiOfY z t0 B zz - phiOfY z t0 B x) < r := by
+    intro x _ r hr
+    exact (eventually_slope_le (hφderiv x).hasDerivWithinAt hr).frequently
+  have hgron := le_gronwallBound_of_liminf_deriv_right_le hφcont hslope hφa hbound
+  intro t ht
+  have h1 := hgron t ht
+  have heq : gronwallBound (Y z t0) 1 B (t - t0) = (Y z t0 + B) * Real.exp (t - t0) - B := by
+    have h := congrFun
+      (gronwallBound_of_K_ne_0 (δ := Y z t0) (K := (1 : ℝ)) (ε := B) one_ne_zero) (t - t0)
+    simp only [one_mul, div_one] at h
+    rw [h]; ring
+  rw [heq] at h1
+  have h2 := hle t ht
+  linarith [h1, h2]
+
 end MaxOverNodes
 
 /-! ## Variation de la constante pour `P_i`
@@ -1129,6 +1170,73 @@ theorem hasDerivAt_P_of_volterra (kappa1 kappa2 kappa3 : ℝ)
   have hint := intervalIntegral.integral_hasDerivAt_right (hcont.intervalIntegrable t0 s)
     (hcont.stronglyMeasurableAtFilter volume (𝓝 s)) hcont.continuousAt
   exact hint.const_add ((z t0).P i)
+
+/-- Analogue `ContinuousOn` de `continuous_F_A_P_apply`, sur un ensemble `s` quelconque : même
+combinaison de continuité (norme, `const_mul`, `add`, `sub`), restreinte à `s`. -/
+private theorem continuousOn_F_A_P_apply (kappa1 kappa2 kappa3 : ℝ)
+    (z : ℝ → ContinuousState N d) (i : Fin N) (s : Set ℝ)
+    (hzH : ContinuousOn (fun t => (z t).H i) s) (hzV : ContinuousOn (fun t => (z t).V i) s)
+    (hzP : ContinuousOn (fun t => (z t).P i) s) :
+    ContinuousOn (fun t => F_A_P kappa1 kappa2 kappa3 (z t) i) s := by
+  show ContinuousOn (fun t => kappa1 * ‖(z t).H i‖ + kappa2 * ‖(z t).V i‖ - kappa3 * (z t).P i) s
+  exact ((hzH.norm.const_mul kappa1).add (hzV.norm.const_mul kappa2)).sub (hzP.const_mul kappa3)
+
+/-- **Variante LOCALE de `hasDerivAt_P_of_volterra`** : mêmes hypothèses, mais `hzH`/`hzV`/`hzP`
+en `ContinuousOn (Icc t0 t1)` et `hvolterra` restreint à `Icc t0 t1`, conclusion en
+`HasDerivWithinAt` plutôt que `HasDerivAt` plein. Exactement ce que porte `IsFlowSegment` (Volterra
+restreint au segment) — nécessaire pour recoller `P_i` sur une fenêtre anti-Zénon qui peut
+chevaucher plusieurs segments, sans jamais supposer une équation de Volterra globale qui n'a
+aucune raison d'exister au niveau d'une `HybridExecution`. Preuve : FTC via
+`intervalIntegral.integral_hasDerivWithinAt_right` (variante « within » de
+`integral_hasDerivAt_right`, instanciée via l'instance `FTCFilter.nhdsIcc` de mathlib — valide
+précisément pour un point `s ∈ Icc t0 t1` avec `s`,`t` (filtres) tous deux `𝓝[Icc t0 t1] s`),
+`StronglyMeasurableAtFilter` étant obtenue directement depuis `ContinuousOn.aestronglyMeasurable`
+(témoin `Icc t0 t1` lui-même). -/
+theorem hasDerivWithinAt_P_of_volterra_on (kappa1 kappa2 kappa3 : ℝ)
+    (z : ℝ → ContinuousState N d) (i : Fin N) (t0 t1 : ℝ)
+    (hzH : ContinuousOn (fun s => (z s).H i) (Icc t0 t1))
+    (hzV : ContinuousOn (fun s => (z s).V i) (Icc t0 t1))
+    (hzP : ContinuousOn (fun s => (z s).P i) (Icc t0 t1))
+    (hvolterra : ∀ s ∈ Icc t0 t1, (z s).P i
+      = (z t0).P i + ∫ u in t0..s, F_A_P kappa1 kappa2 kappa3 (z u) i)
+    (s : ℝ) (hs : s ∈ Icc t0 t1) :
+    HasDerivWithinAt (fun s => (z s).P i) (F_A_P kappa1 kappa2 kappa3 (z s) i) (Icc t0 t1) s := by
+  have hcont : ContinuousOn (fun u => F_A_P kappa1 kappa2 kappa3 (z u) i) (Icc t0 t1) :=
+    continuousOn_F_A_P_apply kappa1 kappa2 kappa3 z i (Icc t0 t1) hzH hzV hzP
+  have hsub : Set.uIcc t0 s ⊆ Icc t0 t1 := by
+    rw [Set.uIcc_of_le hs.1]
+    exact Set.Icc_subset_Icc (le_refl t0) hs.2
+  have hint : IntervalIntegrable (fun u => F_A_P kappa1 kappa2 kappa3 (z u) i) volume t0 s :=
+    (hcont.mono hsub).intervalIntegrable
+  have hmeas : StronglyMeasurableAtFilter (fun u => F_A_P kappa1 kappa2 kappa3 (z u) i)
+      (𝓝[Icc t0 t1] s) volume :=
+    ⟨Icc t0 t1, self_mem_nhdsWithin, hcont.aestronglyMeasurable measurableSet_Icc⟩
+  have hcontWithin : ContinuousWithinAt (fun u => F_A_P kappa1 kappa2 kappa3 (z u) i)
+      (Icc t0 t1) s := hcont s hs
+  have : Fact (s ∈ Icc t0 t1) := ⟨hs⟩
+  have hfd := intervalIntegral.integral_hasDerivWithinAt_right hint (t := Icc t0 t1)
+    (s := Icc t0 t1) hmeas hcontWithin
+  have hfd2 := hfd.const_add ((z t0).P i)
+  exact hfd2.congr hvolterra (hvolterra s hs)
+
+/-- **Bascule dérivée-à-droite locale → globale.** Si `f` a une dérivée dans `Icc a b` en un point
+`x∈Icc a b` (typiquement obtenue localement, via `hasDerivWithinAt_P_of_volterra_on` sur UN
+segment `Icc a b`, en un point `x` quelconque du segment, pas nécessairement son extrémité gauche
+`a`) et que `x<b`, alors elle est valide dans `Ici x` tout entier — seul le comportement de `f`
+PRÈS de `x` compte, car `Icc a b` est un voisinage de `x` DANS `Ici x` dès que `a≤x` (`Iio b` est
+un voisinage de `x` dans `ℝ` puisque `x<b`, donc `Ici x∩Iio b⊆Icc a b` — tout `y≥x≥a` avec `y<b`
+est bien dans `Icc a b` — est un voisinage de `x` dans `Ici x`). Nécessaire pour appliquer
+`image_le_of_deriv_right_le_deriv_boundary` (qui exige `Ici x`) à partir d'informations qui ne
+sont, par construction d'`IsFlowSegment`, valables que sur UN segment `Icc t0 t1`, sans jamais
+supposer que `f` soit définie/dérivable au-delà de `b`. -/
+theorem hasDerivWithinAt_Ici_of_Icc {f : ℝ → ℝ} {f' a x b : ℝ} (ha : a ≤ x) (hb : x < b)
+    (h : HasDerivWithinAt f f' (Icc a b) x) : HasDerivWithinAt f f' (Ici x) x := by
+  have hIio : Iio b ∈ 𝓝 x := Iio_mem_nhds hb
+  have hIioWithin : Iio b ∈ 𝓝[Ici x] x := mem_nhdsWithin_of_mem_nhds hIio
+  have hInter : Ici x ∩ Iio b ∈ 𝓝[Ici x] x := Filter.inter_mem self_mem_nhdsWithin hIioWithin
+  have hsubset : Ici x ∩ Iio b ⊆ Icc a b := fun y hy => ⟨le_trans ha hy.1, hy.2.le⟩
+  have hmem : Icc a b ∈ 𝓝[Ici x] x := Filter.mem_of_superset hInter hsubset
+  exact HasDerivWithinAt.mono_of_mem_nhdsWithin h hmem
 
 /-- **Variation de la constante pour `Ṗ_i+κ₃P_i=κ₁‖H_i‖₂+κ₂‖V_i‖₂`** : le long d'une trajectoire de
 Carathéodory dont `P_i` satisfait l'équation intégrale associée à `F_A_P`, `P_i` satisfait la
@@ -1208,6 +1316,32 @@ theorem P_eq_variationOfConstants (kappa1 kappa2 kappa3 : ℝ)
   have he2 : Real.exp (-(kappa3 * t)) * Real.exp (kappa3 * r) = Real.exp (-kappa3 * (t - r)) := by
     rw [← Real.exp_add]; congr 1; ring
   rw [← mul_assoc, he2]
+
+/-- **`P_i` reste positive ou nulle** (Annexe A : « le saut... préserve également `P_i≥0` » —
+préservation le long du FLOT CONTINU, préalable implicite à la majoration `Ṗ_i≤(κ₁+κ₂)R_T` de
+`annexe-existence-non-zenon`, qui laisse tomber le terme `-κ₃P_i`). Conséquence immédiate de
+`P_eq_variationOfConstants` : le préfacteur exponentiel est positif et l'intégrande
+`κ₁‖H_i‖+κ₂‖V_i‖` est positif (`κ₁,κ₂≥0`), donc toute la somme reste positive dès que
+`P_i(t0)≥0`. -/
+theorem P_nonneg (kappa1 kappa2 kappa3 : ℝ) (hkappa1 : 0 ≤ kappa1) (hkappa2 : 0 ≤ kappa2)
+    (z : ℝ → ContinuousState N d) (i : Fin N) (t0 t : ℝ) (ht : t0 ≤ t)
+    (h0 : 0 ≤ (z t0).P i)
+    (hzH : Continuous (fun s => (z s).H i)) (hzV : Continuous (fun s => (z s).V i))
+    (hzP : Continuous (fun s => (z s).P i))
+    (hvolterra : ∀ s, (z s).P i
+      = (z t0).P i + ∫ u in t0..s, F_A_P kappa1 kappa2 kappa3 (z u) i) :
+    0 ≤ (z t).P i := by
+  rw [P_eq_variationOfConstants kappa1 kappa2 kappa3 z i t0 t hzH hzV hzP hvolterra]
+  have hterm1 : 0 ≤ Real.exp (-kappa3 * (t - t0)) * (z t0).P i :=
+    mul_nonneg (Real.exp_pos _).le h0
+  have hterm2 : 0 ≤ ∫ s in t0..t,
+      Real.exp (-kappa3 * (t - s)) * (kappa1 * ‖(z s).H i‖ + kappa2 * ‖(z s).V i‖) := by
+    apply intervalIntegral.integral_nonneg ht
+    intro s _
+    have h1 : 0 ≤ kappa1 * ‖(z s).H i‖ := mul_nonneg hkappa1 (norm_nonneg _)
+    have h2 : 0 ≤ kappa2 * ‖(z s).V i‖ := mul_nonneg hkappa2 (norm_nonneg _)
+    exact mul_nonneg (Real.exp_pos _).le (by linarith)
+  linarith [hterm1, hterm2]
 
 /-! ## Premier instant de saut
 
@@ -1295,7 +1429,7 @@ tranche couvre le nœud sélectionné `i*` et la similarité `s(i,j)`. -/
 
 section JumpWellDefined
 
-open scoped Classical
+attribute [local instance] Classical.propDecidable
 
 /-- La similarité cosinus entre deux traces (Annexe A / Partie I, `s(i,j)`), nulle si l'une des
 deux traces est nulle. -/
@@ -1400,6 +1534,7 @@ private theorem simRank_injective (z : ContinuousState N d) (i : Fin N) :
 total). Volontairement un simple `def`, PAS une `instance` globale : il ne doit remplacer nulle
 part l'ordre standard de `Fin N` utilisé ailleurs dans ce fichier — il n'est activé que localement,
 via `letI`, au moment du tri. -/
+@[instance_reducible]
 private noncomputable def simOrder (z : ContinuousState N d) (i : Fin N) : LinearOrder (Fin N) :=
   LinearOrder.lift' (simRank z i) (simRank_injective z i)
 
@@ -1616,6 +1751,1988 @@ theorem card_edgeFinset_rewiredGraph (G : Graph N) (z : ContinuousState N d) (i 
   omega
 
 end JumpWellDefined
+
+/-! ## Événements simultanés
+
+Formalise `annexe-existence-evenements-simultanes` (Annexe A) : plusieurs pressions peuvent
+atteindre `Θ` au même instant, auquel cas les sauts élémentaires sont appliqués successivement
+sans faire avancer le temps continu (`t1-evenements-simultanes`, Partie I). Après le saut du nœud
+sélectionné `i* = jumpNode z Θ h`, `P_{i^\ast}^+=r_P\Theta<\Theta` tandis que les pressions des
+autres nœuds sont inchangées : le nœud sélectionné sort donc de l'ensemble des indices au seuil et
+aucun nouvel indice n'y entre. En itérant ce saut élémentaire par récursion structurelle sur `ℕ`
+(`cascadeState`, qui s'arrête dès que l'ensemble au seuil est vide), ce cardinal décroît
+strictement à chaque étape tant que l'ensemble est non vide, d'où la borne encadrée du .tex : au
+plus `N` sauts dans une cascade instantanée (`thresholdSet_cascadeState_eq_empty_of_le_N`). -/
+
+section SimultaneousEvents
+
+attribute [local instance] Classical.propDecidable
+
+/-- **L'ensemble des indices au seuil** : les nœuds dont la pression vaut exactement `Θ`. -/
+noncomputable def thresholdSet (z : ContinuousState N d) (Θ : ℝ) : Finset (Fin N) :=
+  Finset.univ.filter (fun i => z.P i = Θ)
+
+theorem mem_thresholdSet (z : ContinuousState N d) (Θ : ℝ) (i : Fin N) :
+    i ∈ thresholdSet z Θ ↔ z.P i = Θ := by
+  unfold thresholdSet
+  simp
+
+theorem thresholdSet_nonempty_iff (z : ContinuousState N d) (Θ : ℝ) :
+    (thresholdSet z Θ).Nonempty ↔ ∃ i, z.P i = Θ := by
+  constructor
+  · rintro ⟨i, hi⟩
+    exact ⟨i, (mem_thresholdSet z Θ i).mp hi⟩
+  · rintro ⟨i, hi⟩
+    exact ⟨i, (mem_thresholdSet z Θ i).mpr hi⟩
+
+theorem card_thresholdSet_le (z : ContinuousState N d) (Θ : ℝ) :
+    (thresholdSet z Θ).card ≤ N := by
+  have h := Finset.card_le_univ (thresholdSet z Θ)
+  simpa only [Fintype.card_fin] using h
+
+theorem jumpNode_mem_thresholdSet (z : ContinuousState N d) (Θ : ℝ) (h : ∃ i, z.P i = Θ) :
+    jumpNode z Θ h ∈ thresholdSet z Θ :=
+  (mem_thresholdSet z Θ (jumpNode z Θ h)).mpr (jumpNode_eq_Theta z Θ h)
+
+/-- **Saut élémentaire de pression** (`P_{i^\ast}^+=r_P\Theta`,
+`annexe-existence-saut-bien-defini`) : si un indice est au seuil, le nœud sélectionné
+`jumpNode z Θ h` voit sa pression remplacée par `r_P Θ` tandis que les pressions des autres nœuds
+sont inchangées. Si aucun indice n'est au seuil, l'état est laissé inchangé (convention de
+stabilisation utilisée par `cascadeState`). -/
+noncomputable def jumpStep (z : ContinuousState N d) (Θ rP : ℝ) : ContinuousState N d :=
+  if h : ∃ i, z.P i = Θ then
+    { z with P := fun i => if i = jumpNode z Θ h then rP * Θ else z.P i }
+  else z
+
+theorem jumpStep_eq_of_exists (z : ContinuousState N d) (Θ rP : ℝ) (h : ∃ i, z.P i = Θ) :
+    jumpStep z Θ rP
+      = { z with P := fun i => if i = jumpNode z Θ h then rP * Θ else z.P i } := by
+  unfold jumpStep
+  rw [dif_pos h]
+
+theorem jumpStep_eq_self_of_not_exists (z : ContinuousState N d) (Θ rP : ℝ)
+    (h : ¬ ∃ i, z.P i = Θ) :
+    jumpStep z Θ rP = z := by
+  unfold jumpStep
+  rw [dif_neg h]
+
+theorem jumpStep_P_jumpNode (z : ContinuousState N d) (Θ rP : ℝ) (h : ∃ i, z.P i = Θ) :
+    (jumpStep z Θ rP).P (jumpNode z Θ h) = rP * Θ := by
+  rw [jumpStep_eq_of_exists z Θ rP h]
+  show (if jumpNode z Θ h = jumpNode z Θ h then rP * Θ else z.P (jumpNode z Θ h)) = rP * Θ
+  rw [if_pos rfl]
+
+theorem jumpStep_P_eq_self (z : ContinuousState N d) (Θ rP : ℝ) (h : ∃ i, z.P i = Θ)
+    (j : Fin N) (hj : j ≠ jumpNode z Θ h) :
+    (jumpStep z Θ rP).P j = z.P j := by
+  rw [jumpStep_eq_of_exists z Θ rP h]
+  show (if j = jumpNode z Θ h then rP * Θ else z.P j) = z.P j
+  rw [if_neg hj]
+
+/-- **`P_{i^\ast}^+=r_P\Theta<\Theta`.** Nécessite `Θ>0` (le seuil est strictement positif) et
+`r_P<1`, conformément à l'hypothèse `0≤r_P,r_V<1` du .tex. -/
+theorem jumpStep_P_jumpNode_lt {Θ rP : ℝ} (hΘ : 0 < Θ) (hrP : rP < 1)
+    (z : ContinuousState N d) (h : ∃ i, z.P i = Θ) :
+    (jumpStep z Θ rP).P (jumpNode z Θ h) < Θ := by
+  rw [jumpStep_P_jumpNode z Θ rP h]
+  have hlt : rP * Θ < 1 * Θ := mul_lt_mul_of_pos_right hrP hΘ
+  rwa [one_mul] at hlt
+
+/-- **Le nœud sélectionné sort de l'ensemble au seuil, et aucun nouvel indice n'y entre.**
+Traduction exacte du .tex : « le nœud sélectionné sort donc de l'ensemble des indices au seuil,
+tandis qu'aucun nouvel indice n'y entre sans écoulement du temps ». -/
+theorem thresholdSet_jumpStep {Θ rP : ℝ} (hΘ : 0 < Θ) (hrP : rP < 1)
+    (z : ContinuousState N d) (h : ∃ i, z.P i = Θ) :
+    thresholdSet (jumpStep z Θ rP) Θ = (thresholdSet z Θ).erase (jumpNode z Θ h) := by
+  ext i
+  rw [mem_thresholdSet, Finset.mem_erase, mem_thresholdSet]
+  by_cases hij : i = jumpNode z Θ h
+  · subst hij
+    have hlt := jumpStep_P_jumpNode_lt hΘ hrP z h
+    constructor
+    · intro hi
+      exact absurd hi (ne_of_lt hlt)
+    · intro hi
+      exact absurd rfl hi.1
+  · have heq := jumpStep_P_eq_self z Θ rP h i hij
+    rw [heq]
+    constructor
+    · intro hi
+      exact ⟨hij, hi⟩
+    · intro hi
+      exact hi.2
+
+/-- Le cardinal de l'ensemble au seuil baisse d'exactement `1` à chaque saut élémentaire. -/
+theorem card_thresholdSet_jumpStep {Θ rP : ℝ} (hΘ : 0 < Θ) (hrP : rP < 1)
+    (z : ContinuousState N d) (h : ∃ i, z.P i = Θ) :
+    (thresholdSet (jumpStep z Θ rP) Θ).card = (thresholdSet z Θ).card - 1 := by
+  rw [thresholdSet_jumpStep hΘ hrP z h,
+    Finset.card_erase_of_mem (jumpNode_mem_thresholdSet z Θ h)]
+
+/-- **Cascade instantanée** : itération du saut élémentaire par récursion structurelle sur `ℕ`, à
+temps continu fixé. La récursion s'arrête d'elle-même dès que l'ensemble au seuil est vide
+(`jumpStep_eq_self_of_not_exists`), ce qui traduit « les sauts sont appliqués successivement sans
+faire avancer le temps continu » : `cascadeState z Θ rP k` est l'état obtenu après `k` sauts
+élémentaires (ou moins, si la cascade s'est arrêtée avant). -/
+noncomputable def cascadeState (z : ContinuousState N d) (Θ rP : ℝ) : ℕ → ContinuousState N d
+  | 0 => z
+  | (k + 1) => jumpStep (cascadeState z Θ rP k) Θ rP
+
+theorem cascadeState_succ (z : ContinuousState N d) (Θ rP : ℝ) (k : ℕ) :
+    cascadeState z Θ rP (k + 1) = jumpStep (cascadeState z Θ rP k) Θ rP := rfl
+
+/-- **Décroissance du cardinal le long de la cascade** : après `k` sauts élémentaires, il reste au
+plus `card(ensemble au seuil initial) - k` indices au seuil. -/
+theorem card_thresholdSet_cascadeState_le {Θ rP : ℝ} (hΘ : 0 < Θ) (hrP : rP < 1)
+    (z : ContinuousState N d) (k : ℕ) :
+    (thresholdSet (cascadeState z Θ rP k) Θ).card ≤ (thresholdSet z Θ).card - k := by
+  induction k with
+  | zero => exact le_refl _
+  | succ k ih =>
+    by_cases hnm : (thresholdSet (cascadeState z Θ rP k) Θ).Nonempty
+    · have hex : ∃ i, (cascadeState z Θ rP k).P i = Θ :=
+        (thresholdSet_nonempty_iff (cascadeState z Θ rP k) Θ).mp hnm
+      rw [cascadeState_succ, card_thresholdSet_jumpStep hΘ hrP (cascadeState z Θ rP k) hex]
+      omega
+    · rw [Finset.not_nonempty_iff_eq_empty] at hnm
+      have hnex : ¬ ∃ i, (cascadeState z Θ rP k).P i = Θ := by
+        rintro ⟨i, hi⟩
+        have hmem : i ∈ thresholdSet (cascadeState z Θ rP k) Θ :=
+          (mem_thresholdSet _ Θ i).mpr hi
+        rw [hnm] at hmem
+        exact absurd hmem (Finset.notMem_empty i)
+      have heq : cascadeState z Θ rP (k + 1) = cascadeState z Θ rP k := by
+        rw [cascadeState_succ,
+          jumpStep_eq_self_of_not_exists (cascadeState z Θ rP k) Θ rP hnex]
+      rw [heq, hnm, Finset.card_empty]
+      exact Nat.zero_le _
+
+/-- **Une cascade instantanée compte au plus `card(ensemble au seuil initial)` sauts** : dès que
+`k` atteint ce cardinal, l'ensemble au seuil est vide et la cascade est stabilisée. -/
+theorem thresholdSet_cascadeState_eq_empty_of_le {Θ rP : ℝ} (hΘ : 0 < Θ) (hrP : rP < 1)
+    (z : ContinuousState N d) {k : ℕ} (hk : (thresholdSet z Θ).card ≤ k) :
+    thresholdSet (cascadeState z Θ rP k) Θ = ∅ := by
+  have hle := card_thresholdSet_cascadeState_le hΘ hrP z k
+  have hzero : (thresholdSet (cascadeState z Θ rP k) Θ).card = 0 := by omega
+  exact Finset.card_eq_zero.mp hzero
+
+/-- **Il y a au plus `N` sauts dans une cascade instantanée** (`annexe-existence-evenements-
+simultanes`, énoncé encadré du .tex) : dès que `k ≥ N`, la cascade issue de `z` à seuil `Θ` avec
+taux de relaxation `r_P` est stabilisée. -/
+theorem thresholdSet_cascadeState_eq_empty_of_le_N {Θ rP : ℝ} (hΘ : 0 < Θ) (hrP : rP < 1)
+    (z : ContinuousState N d) {k : ℕ} (hk : N ≤ k) :
+    thresholdSet (cascadeState z Θ rP k) Θ = ∅ :=
+  thresholdSet_cascadeState_eq_empty_of_le hΘ hrP z (le_trans (card_thresholdSet_le z Θ) hk)
+
+end SimultaneousEvents
+
+/-! ## Borne sur un horizon fini malgré les sauts (ingrédient local)
+
+Formalise l'ingrédient local de `annexe-existence-borne-horizon-fini` (Annexe A) : « lors d'un
+saut, `H^+=H^-`, et `‖V_{i^\ast}^+‖_2=r_V‖V_{i^\ast}^-‖_2\leq\|V_{i^\ast}^-\|_2`. La quantité
+`Y=\max_i(\|H_i\|_2+\|V_i\|_2)` ne peut donc pas augmenter lors d'un saut. » Conformément à ce qui
+a été décidé pour « Événements simultanés », cette section ne couvre que ce lemme local
+(`stateY_jumpStepV_le`) : la borne complète `Y(t,j)\leq(Y(0,0)+B)e^T-B=:R_T` sur toute une
+exécution hybride sera assemblée à la section finale « Existence et unicité de l'exécution
+hybride », une fois la structure d'exécution hybride elle-même formalisée. -/
+
+section JumpEnergyMonotone
+
+attribute [local instance] Classical.propDecidable
+variable [NeZero N]
+
+/-- **Analogue ponctuel de `Y`** pour un état isolé (et non une trajectoire) :
+`stateY z = max_i(‖H_i‖+‖V_i‖)`. Permet d'énoncer la monotonie du saut sans construire de
+trajectoire ad hoc ; `Y_eq_stateY` relie les deux. -/
+noncomputable def stateY (z : ContinuousState N d) : ℝ :=
+  Finset.univ.sup' finUniv_nonempty (fun i => ‖z.H i‖ + ‖z.V i‖)
+
+theorem le_stateY (z : ContinuousState N d) (i : Fin N) :
+    ‖z.H i‖ + ‖z.V i‖ ≤ stateY z := by
+  show ‖z.H i‖ + ‖z.V i‖ ≤ Finset.univ.sup' finUniv_nonempty (fun i => ‖z.H i‖ + ‖z.V i‖)
+  exact Finset.le_sup' (fun i => ‖z.H i‖ + ‖z.V i‖) (Finset.mem_univ i)
+
+theorem exists_eq_stateY (z : ContinuousState N d) :
+    ∃ i, ‖z.H i‖ + ‖z.V i‖ = stateY z := by
+  obtain ⟨i, -, hi⟩ := Finset.exists_mem_eq_sup' finUniv_nonempty (fun i => ‖z.H i‖ + ‖z.V i‖)
+  exact ⟨i, hi.symm⟩
+
+theorem Y_eq_stateY (z : ℝ → ContinuousState N d) (t : ℝ) : Y z t = stateY (z t) := rfl
+
+/-- **Saut élémentaire de vitesse** (`V_{i^\ast}^+=r_V V_{i^\ast}^-`,
+`annexe-existence-borne-horizon-fini`) : mise à jour de `V` au saut, sur le même modèle que
+`jumpStep` pour `P` (§ « Événements simultanés »). Le saut physique réel combine les deux
+simultanément ; ils sont formalisés séparément ici car ils portent sur des composantes
+indépendantes de `ContinuousState`, ce qui suffit pour l'énoncé de monotonie de `Y` visé par cette
+section (qui ne dépend que de `H` et `V`). -/
+noncomputable def jumpStepV (z : ContinuousState N d) (Θ rV : ℝ) : ContinuousState N d :=
+  if h : ∃ i, z.P i = Θ then
+    { z with V := fun i => if i = jumpNode z Θ h then rV • z.V i else z.V i }
+  else z
+
+omit [NeZero N] in
+theorem jumpStepV_eq_of_exists (z : ContinuousState N d) (Θ rV : ℝ) (h : ∃ i, z.P i = Θ) :
+    jumpStepV z Θ rV
+      = { z with V := fun i => if i = jumpNode z Θ h then rV • z.V i else z.V i } := by
+  unfold jumpStepV
+  rw [dif_pos h]
+
+omit [NeZero N] in
+theorem jumpStepV_eq_self_of_not_exists (z : ContinuousState N d) (Θ rV : ℝ)
+    (h : ¬ ∃ i, z.P i = Θ) :
+    jumpStepV z Θ rV = z := by
+  unfold jumpStepV
+  rw [dif_neg h]
+
+omit [NeZero N] in
+/-- **`H^+=H^-`** : le saut de vitesse ne modifie pas `H`. -/
+theorem jumpStepV_H (z : ContinuousState N d) (Θ rV : ℝ) (h : ∃ i, z.P i = Θ) (i : Fin N) :
+    (jumpStepV z Θ rV).H i = z.H i := by
+  rw [jumpStepV_eq_of_exists z Θ rV h]
+
+omit [NeZero N] in
+theorem jumpStepV_V_jumpNode (z : ContinuousState N d) (Θ rV : ℝ) (h : ∃ i, z.P i = Θ) :
+    (jumpStepV z Θ rV).V (jumpNode z Θ h) = rV • z.V (jumpNode z Θ h) := by
+  rw [jumpStepV_eq_of_exists z Θ rV h]
+  show (if jumpNode z Θ h = jumpNode z Θ h then rV • z.V (jumpNode z Θ h)
+      else z.V (jumpNode z Θ h)) = rV • z.V (jumpNode z Θ h)
+  rw [if_pos rfl]
+
+omit [NeZero N] in
+theorem jumpStepV_V_eq_self (z : ContinuousState N d) (Θ rV : ℝ) (h : ∃ i, z.P i = Θ)
+    (j : Fin N) (hj : j ≠ jumpNode z Θ h) :
+    (jumpStepV z Θ rV).V j = z.V j := by
+  rw [jumpStepV_eq_of_exists z Θ rV h]
+  show (if j = jumpNode z Θ h then rV • z.V j else z.V j) = z.V j
+  rw [if_neg hj]
+
+omit [NeZero N] in
+/-- **`‖V_{i^\ast}^+‖\leq\|V_{i^\ast}^-\|`.** Nécessite `0\leq r_V\leq1`, conformément à
+l'hypothèse `0\leq r_V<1` du .tex (`\leq` suffit ici, `<` n'est pas nécessaire). -/
+theorem norm_jumpStepV_V_jumpNode_le (z : ContinuousState N d) (Θ rV : ℝ) (h : ∃ i, z.P i = Θ)
+    (hrV0 : 0 ≤ rV) (hrV1 : rV ≤ 1) :
+    ‖(jumpStepV z Θ rV).V (jumpNode z Θ h)‖ ≤ ‖z.V (jumpNode z Θ h)‖ := by
+  rw [jumpStepV_V_jumpNode z Θ rV h, norm_smul, Real.norm_eq_abs, abs_of_nonneg hrV0]
+  calc rV * ‖z.V (jumpNode z Θ h)‖
+      ≤ 1 * ‖z.V (jumpNode z Θ h)‖ := mul_le_mul_of_nonneg_right hrV1 (norm_nonneg _)
+    _ = ‖z.V (jumpNode z Θ h)‖ := one_mul _
+
+/-- **Le saut ne peut pas augmenter `Y`** (Annexe A, `annexe-existence-borne-horizon-fini`) :
+traduction exacte de « lors d'un saut, `H^+=H^-` et `‖V_{i^\ast}^+‖\leq\|V_{i^\ast}^-\|` [...] la
+quantité `Y` ne peut donc pas augmenter lors d'un saut ». -/
+theorem stateY_jumpStepV_le (z : ContinuousState N d) (Θ rV : ℝ) (h : ∃ i, z.P i = Θ)
+    (hrV0 : 0 ≤ rV) (hrV1 : rV ≤ 1) :
+    stateY (jumpStepV z Θ rV) ≤ stateY z := by
+  obtain ⟨i, hi⟩ := exists_eq_stateY (jumpStepV z Θ rV)
+  rw [← hi, jumpStepV_H z Θ rV h i]
+  by_cases hij : i = jumpNode z Θ h
+  · subst hij
+    have hle := norm_jumpStepV_V_jumpNode_le z Θ rV h hrV0 hrV1
+    have hle2 := le_stateY z (jumpNode z Θ h)
+    linarith
+  · rw [jumpStepV_V_eq_self z Θ rV h i hij]
+    exact le_stateY z i
+
+end JumpEnergyMonotone
+
+/-! ## Absence d'accumulation de sauts en temps fini (ingrédient local)
+
+Formalise l'ingrédient calculatoire de `annexe-existence-non-zenon` (Annexe A) : après un saut,
+`P_i^+=r_P\Theta`; si sa dérivée à droite reste bornée par une constante `K>0` pendant au moins
+`\delta_T=(1-r_P)\Theta/K` de temps continu à partir de `t_0`, il faut au moins `\delta_T` de
+temps continu avant de pouvoir revenir à `\Theta`. Comme convenu, cette section ne formalise que
+ce fait de calcul pur — un énoncé sur une fonction `f:\R\to\R` quelconque munie d'une borne sur
+sa dérivée, indépendant de toute structure d'exécution hybride, qui n'existe pas encore dans le
+développement.
+Le comptage global sur `[0,T]` (`N(1+T/\delta_T)` sauts au maximum) attend la section d'assemblage
+finale, où `f` sera instanciée sur la vraie trajectoire `P_i` munie de sa borne
+`K_T=\kappa_1R_T+\kappa_2R_T`. -/
+
+section AntiZenoDelay
+
+/-- **`\delta_T=(1-r_P)\Theta/K>0`.** -/
+theorem deltaT_pos {Θ rP K : ℝ} (hΘ : 0 < Θ) (hrP1 : rP < 1) (hK : 0 < K) :
+    0 < (1 - rP) * Θ / K :=
+  div_pos (mul_pos (by linarith) hΘ) hK
+
+/-- **Délai minimal avant un nouveau franchissement du seuil** (Annexe A,
+`annexe-existence-non-zenon`) : si `f` (destinée à représenter `P_i`) part de `r_P\Theta` en `t_0`
+et que sa dérivée à droite reste bornée par `K` pendant `\delta_T` de temps continu à partir de
+`t_0`, alors `f` reste strictement en dessous de `\Theta` sur tout cet intervalle. Traduction
+directe de « pour atteindre
+à nouveau `\Theta`, il doit gagner au moins `(1-r_P)\Theta` [...] le temps continu séparant deux
+sauts successifs du même nœud est donc au moins `\delta_T` ». S'appuie sur le théorème de
+comparaison de mathlib `image_le_of_deriv_right_le_deriv_boundary`
+(`Analysis/Calculus/MeanValue.lean`), appliqué à la fonction affine majorante
+`B(x)=r_P\Theta+K(x-t_0)`. -/
+theorem lt_Theta_of_hasDerivWithinAt_le {Θ rP K : ℝ} (hΘ : 0 < Θ) (hrP1 : rP < 1) (hK : 0 < K)
+    (t0 : ℝ) (f f' : ℝ → ℝ)
+    (hcont : ContinuousOn f (Icc t0 (t0 + (1 - rP) * Θ / K)))
+    (hderiv : ∀ x ∈ Ico t0 (t0 + (1 - rP) * Θ / K), HasDerivWithinAt f (f' x) (Ici x) x)
+    (hbound : ∀ x ∈ Ico t0 (t0 + (1 - rP) * Θ / K), f' x ≤ K)
+    (hf0 : f t0 = rP * Θ) :
+    ∀ t ∈ Ico t0 (t0 + (1 - rP) * Θ / K), f t < Θ := by
+  set B : ℝ → ℝ := fun x => (rP * Θ - K * t0) + K * x with hBdef
+  have hBderiv : ∀ x, HasDerivAt B K x := by
+    intro x
+    show HasDerivAt (fun y => (rP * Θ - K * t0) + K * y) K x
+    have h1 : HasDerivAt (fun y : ℝ => K * y) K x := by
+      simpa using (hasDerivAt_id x).const_mul K
+    simpa using h1.const_add (rP * Θ - K * t0)
+  have hBcont : ContinuousOn B (Icc t0 (t0 + (1 - rP) * Θ / K)) :=
+    fun x _ => (hBderiv x).continuousAt.continuousWithinAt
+  have hBderivWithin : ∀ x ∈ Ico t0 (t0 + (1 - rP) * Θ / K), HasDerivWithinAt B K (Ici x) x :=
+    fun x _ => (hBderiv x).hasDerivWithinAt
+  have hBt0 : B t0 = rP * Θ := by
+    show (rP * Θ - K * t0) + K * t0 = rP * Θ
+    ring
+  have ha : f t0 ≤ B t0 := by rw [hBt0, hf0]
+  have hfB := image_le_of_deriv_right_le_deriv_boundary hcont hderiv ha hBcont hBderivWithin hbound
+  intro t ht
+  have htIcc : t ∈ Icc t0 (t0 + (1 - rP) * Θ / K) := ⟨ht.1, ht.2.le⟩
+  have hle : f t ≤ B t := hfB htIcc
+  have ht2 : t - t0 < (1 - rP) * Θ / K := by linarith [ht.2]
+  have hmul : (t - t0) * K < (1 - rP) * Θ := (lt_div_iff₀ hK).mp ht2
+  have hBtΘ : B t < Θ := by
+    show (rP * Θ - K * t0) + K * t < Θ
+    have hexpand : (t - t0) * K = K * t - K * t0 := by ring
+    have hexpand2 : (1 - rP) * Θ = Θ - rP * Θ := by ring
+    linarith [hmul, hexpand, hexpand2]
+  linarith
+
+end AntiZenoDelay
+
+/-! ## Cardinal d'une suite séparée dans un intervalle (ingrédient combinatoire pur)
+
+Premier maillon de l'étape 0.e (`prop:A-absence-zenon`) : le fait purement combinatoire — aucun
+contenu ODE — qui transforme un délai minimal `δ` entre événements consécutifs en une borne sur
+LEUR NOMBRE total dans un intervalle `[a,b]` : au plus `1+(b-a)/δ`. C'est exactement le calcul
+« chaque nœud saute au plus `1+T/δ_T` fois » du .tex, isolé de son instanciation physique (qui
+viendra ensuite via `lt_Theta_of_hasDerivWithinAt_le`). Preuve par injection dans les
+`⌊(b-a)/δ⌋+1` "cases" de largeur `δ` : deux points de la même case sont à distance `<δ`, donc le
+séparateur minimal `δ` force des cases distinctes, d'où `Finset.card_le_card_of_injOn`. -/
+
+section SeparatedSequenceCard
+
+theorem card_le_one_add_div_of_pairwise_sep {s : Finset ℝ} {a b δ : ℝ} (hδ : 0 < δ) (hab : a ≤ b)
+    (hs : ∀ x ∈ s, a ≤ x ∧ x ≤ b)
+    (hsep : ∀ x ∈ s, ∀ y ∈ s, x ≠ y → δ ≤ |x - y|) :
+    (s.card : ℝ) ≤ 1 + (b - a) / δ := by
+  have hbnn : (0 : ℝ) ≤ (b - a) / δ := div_nonneg (by linarith) hδ.le
+  set f : ℝ → ℕ := fun x => ⌊(x - a) / δ⌋₊ with hfdef
+  have hmaps : ∀ x ∈ s, f x ∈ Finset.range (⌊(b - a) / δ⌋₊ + 1) := by
+    intro x hx
+    obtain ⟨hxa, hxb⟩ := hs x hx
+    rw [Finset.mem_range]
+    show ⌊(x - a) / δ⌋₊ < ⌊(b - a) / δ⌋₊ + 1
+    have hle : (x - a) / δ ≤ (b - a) / δ := div_le_div_of_nonneg_right (by linarith) hδ.le
+    have hle2 : ⌊(x - a) / δ⌋₊ ≤ ⌊(b - a) / δ⌋₊ := Nat.floor_mono hle
+    omega
+  have hinj : Set.InjOn f s := by
+    intro x hx y hy hfxy
+    by_contra hne
+    have hsepxy := hsep x hx y hy hne
+    have hxa0 : (0 : ℝ) ≤ (x - a) / δ := div_nonneg (by linarith [(hs x hx).1]) hδ.le
+    have hya0 : (0 : ℝ) ≤ (y - a) / δ := div_nonneg (by linarith [(hs y hy).1]) hδ.le
+    have hn1 : ((f x : ℕ) : ℝ) ≤ (x - a) / δ := Nat.floor_le hxa0
+    have hn2 : (x - a) / δ < ((f x : ℕ) : ℝ) + 1 := Nat.lt_floor_add_one _
+    have hm1 : ((f y : ℕ) : ℝ) ≤ (y - a) / δ := Nat.floor_le hya0
+    have hm2 : (y - a) / δ < ((f y : ℕ) : ℝ) + 1 := Nat.lt_floor_add_one _
+    rw [hfxy] at hn1 hn2
+    have heq1 : (x - a) / δ - (y - a) / δ = (x - y) / δ := by ring
+    have heq2 : (y - a) / δ - (x - a) / δ = (y - x) / δ := by ring
+    have hxy1 : (x - y) / δ < 1 := by rw [← heq1]; linarith
+    have hxy2 : (y - x) / δ < 1 := by rw [← heq2]; linarith
+    have hxy1' : x - y < δ := (div_lt_one hδ).mp hxy1
+    have hxy2' : y - x < δ := (div_lt_one hδ).mp hxy2
+    have hlt' : |x - y| < δ := by
+      rw [abs_lt]
+      exact ⟨by linarith, hxy1'⟩
+    linarith [hsepxy]
+  have hcard := Finset.card_le_card_of_injOn f hmaps hinj
+  rw [Finset.card_range] at hcard
+  have hcardR : (s.card : ℝ) ≤ ((⌊(b - a) / δ⌋₊ + 1 : ℕ) : ℝ) := by exact_mod_cast hcard
+  have hfloorR : ((⌊(b - a) / δ⌋₊ : ℕ) : ℝ) ≤ (b - a) / δ := Nat.floor_le hbnn
+  push_cast at hcardR
+  linarith [hcardR, hfloorR]
+
+end SeparatedSequenceCard
+
+/-! ## Instanciation physique du délai anti-Zénon
+
+Deuxième maillon de l'étape 0.e (`prop:A-absence-zenon`) : applique le lemme de comparaison pur
+`lt_Theta_of_hasDerivWithinAt_le` (`AntiZenoDelay` ci-dessus) à la VRAIE trajectoire `P_i`, en
+utilisant `P_nonneg` pour justifier `Ṗ_i≤(κ₁+κ₂)R_T` (en laissant tomber `-κ₃P_i≤0`) et une borne
+`R_T` sur `‖H_i‖,‖V_i‖` (fournie ici comme hypothèse — son instanciation concrète via
+`exists_norm_stateVec_le_uniform` viendra à l'assemblage final). -/
+
+section AntiZenoInstantiation
+
+theorem P_lt_Theta_on_delay_window (kappa1 kappa2 kappa3 Theta rP RT : ℝ)
+    (hTheta : 0 < Theta) (hrP0 : 0 ≤ rP) (hrP1 : rP < 1)
+    (hkappa1 : 0 ≤ kappa1) (hkappa2 : 0 ≤ kappa2) (hkappa3 : 0 ≤ kappa3)
+    (hK : 0 < (kappa1 + kappa2) * RT)
+    (z : ℝ → ContinuousState N d) (i : Fin N) (t0 : ℝ)
+    (hf0 : (z t0).P i = rP * Theta)
+    (hzH : Continuous (fun s => (z s).H i)) (hzV : Continuous (fun s => (z s).V i))
+    (hzP : Continuous (fun s => (z s).P i))
+    (hvolterra : ∀ s, (z s).P i
+      = (z t0).P i + ∫ u in t0..s, F_A_P kappa1 kappa2 kappa3 (z u) i)
+    (hRT : ∀ s ∈ Set.Ico t0 (t0 + (1 - rP) * Theta / ((kappa1 + kappa2) * RT)),
+      ‖(z s).H i‖ ≤ RT ∧ ‖(z s).V i‖ ≤ RT) :
+    ∀ t ∈ Set.Ico t0 (t0 + (1 - rP) * Theta / ((kappa1 + kappa2) * RT)), (z t).P i < Theta := by
+  set K : ℝ := (kappa1 + kappa2) * RT with hKdef
+  have hP0nn : 0 ≤ (z t0).P i := by rw [hf0]; exact mul_nonneg hrP0 hTheta.le
+  have hcont : ContinuousOn (fun s => (z s).P i)
+      (Set.Icc t0 (t0 + (1 - rP) * Theta / K)) :=
+    hzP.continuousOn
+  have hderiv : ∀ x ∈ Set.Ico t0 (t0 + (1 - rP) * Theta / K),
+      HasDerivWithinAt (fun s => (z s).P i) (F_A_P kappa1 kappa2 kappa3 (z x) i)
+        (Set.Ici x) x :=
+    fun x _ =>
+      (hasDerivAt_P_of_volterra kappa1 kappa2 kappa3 z i t0 hzH hzV hzP hvolterra x)
+        |>.hasDerivWithinAt
+  have hbound : ∀ x ∈ Set.Ico t0 (t0 + (1 - rP) * Theta / K),
+      F_A_P kappa1 kappa2 kappa3 (z x) i ≤ K := by
+    intro x hx
+    have hRTx := hRT x hx
+    have hPnn : 0 ≤ (z x).P i :=
+      P_nonneg kappa1 kappa2 kappa3 hkappa1 hkappa2 z i t0 x hx.1 hP0nn hzH hzV hzP hvolterra
+    show kappa1 * ‖(z x).H i‖ + kappa2 * ‖(z x).V i‖ - kappa3 * (z x).P i ≤ K
+    have h1 : kappa1 * ‖(z x).H i‖ ≤ kappa1 * RT := mul_le_mul_of_nonneg_left hRTx.1 hkappa1
+    have h2 : kappa2 * ‖(z x).V i‖ ≤ kappa2 * RT := mul_le_mul_of_nonneg_left hRTx.2 hkappa2
+    have h3 : 0 ≤ kappa3 * (z x).P i := mul_nonneg hkappa3 hPnn
+    rw [hKdef]
+    have hdist : (kappa1 + kappa2) * RT = kappa1 * RT + kappa2 * RT := by ring
+    rw [hdist]
+    linarith [h1, h2, h3]
+  exact lt_Theta_of_hasDerivWithinAt_le hTheta hrP1 hK t0 (fun s => (z s).P i)
+    (fun s => F_A_P kappa1 kappa2 kappa3 (z s) i) hcont hderiv hbound hf0
+
+end AntiZenoInstantiation
+
+/-! ## Continuation globale malgré les sauts — étape 0.a : pas minimal d'existence locale
+
+Premier sous-morceau de la preuve de continuation `prop:A-non-explosion-flot` : une formule
+EXPLICITE pour un quadruplet `(a,r,L,K)` valide dans `IsCaratheodoryPicardLindelof`
+(`CaratheodoryPicardLindelof.lean`), donc pour la durée d'existence locale garantie par
+`isCaratheodoryPicardLindelof_F_A_bundle` (`VectorFieldBundle.lean`), en fonction seulement d'un
+majorant `R` sur la norme de l'état de départ. On fixe le rayon de boule à `a:=1` (n'importe
+quelle constante strictement positive conviendrait) et la marge à `r:=1/2`, et on choisit `L`
+comme la SOMME des quatre membres de droite de `hLH`,`hLV`,`hLtau`,`hLP` (`norm_F_A_bundle_le`)
+évalués en `A:=R+1` : chaque terme étant positif, la somme majore individuellement chacun
+d'eux, ce qui vérifie les quatre inégalités sans comparaison de maximum. Le pas d'existence
+garanti est alors `stepSize R := 1/(2*boundL R)`, strictement positif dès que `R≥0`. -/
+
+section ContinuationStepSize
+
+/-- Un majorant explicite, fonction de `R:=‖x₀‖`, valide pour la constante `L` de
+`IsCaratheodoryPicardLindelof` : la somme des quatre bornes requises par `norm_F_A_bundle_le`
+(`hLH`,`hLV`,`hLtau`,`hLP`) évaluées en `A:=R+1`, le rayon de boule `a:=1` étant fixé une fois
+pour toutes. -/
+noncomputable def boundL (gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax : ℝ) (d : ℕ)
+    (R : ℝ) : ℝ :=
+  (R + 1) + ((gamma0 + gamma1 * (R + 1)) * (R + 1) + (R + 1) + |zeta| * Real.sqrt d + umax)
+    + (alpha * Real.sqrt d + beta * (R + 1))
+    + (kappa1 * (R + 1) + kappa2 * (R + 1) + kappa3 * (R + 1))
+
+theorem boundL_pos (gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax : ℝ) (d : ℕ)
+    (R : ℝ) (hR : 0 ≤ R) (hgamma0 : 0 ≤ gamma0) (hgamma1 : 0 ≤ gamma1) (halpha : 0 ≤ alpha)
+    (hbeta : 0 ≤ beta) (hkappa1 : 0 ≤ kappa1) (hkappa2 : 0 ≤ kappa2) (hkappa3 : 0 ≤ kappa3)
+    (humax : 0 ≤ umax) :
+    0 < boundL gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R := by
+  unfold boundL
+  positivity
+
+/-- Le pas de temps d'existence locale garanti à partir d'un état de norme au plus `R` : la moitié
+de la marge `r:=1/2` divisée par le majorant `boundL R`, de sorte que `L*Δt ≤ a-r` (la condition
+`mul_max_le` de `IsCaratheodoryPicardLindelof`) est satisfaite pour tout `Δt ≤ stepSize R`. -/
+noncomputable def stepSize (gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax : ℝ) (d : ℕ)
+    (R : ℝ) : ℝ :=
+  1 / (2 * boundL gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R)
+
+theorem stepSize_pos (gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax : ℝ) (d : ℕ)
+    (R : ℝ) (hR : 0 ≤ R) (hgamma0 : 0 ≤ gamma0) (hgamma1 : 0 ≤ gamma1) (halpha : 0 ≤ alpha)
+    (hbeta : 0 ≤ beta) (hkappa1 : 0 ≤ kappa1) (hkappa2 : 0 ≤ kappa2) (hkappa3 : 0 ≤ kappa3)
+    (humax : 0 ≤ umax) :
+    0 < stepSize gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R := by
+  unfold stepSize
+  have hL := boundL_pos gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R hR
+    hgamma0 hgamma1 halpha hbeta hkappa1 hkappa2 hkappa3 humax
+  have h2L : 0 < 2 * boundL gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R := by
+    linarith
+  exact div_pos one_pos h2L
+
+/-! ### Étape 0.b : uniformité du pas sur tout un segment
+
+`boundL`/`stepSize` sont évalués en le majorant `R` de `‖x₀‖` À L'INSTANT DE DÉPART du pas de
+Picard-Lindelöf local. Pour pouvoir répéter ce pas un nombre FIXE de fois sur tout un segment
+`[t0,T]` (sous-étapes 0.d/0.e), il faut un pas UNIFORME sur tout le segment, obtenu ainsi : la
+borne de Grönwall `gronwall_Y` (section `MaxOverNodes` ci-dessus) donne un majorant `R_T` de
+`Y` valable en tout point de `[t0,T]` dès que l'existence y est acquise jusque-là — c'est le
+« pire cas » (le plus grand majorant rencontré sur le segment). Comme `boundL` est croissante en
+`R` (chaque terme de la somme l'est, tous les coefficients étant positifs), `stepSize` est
+DÉCROISSANTE en `R` : le pas `stepSize R_T` calculé sur ce pire cas reste donc valide (plus
+petit, mais toujours strictement positif) en tout point intermédiaire où le majorant réel est
+plus petit que `R_T`. -/
+
+theorem boundL_le_boundL (gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax : ℝ) (d : ℕ)
+    {R1 R2 : ℝ} (hR1 : 0 ≤ R1) (hR12 : R1 ≤ R2)
+    (hgamma0 : 0 ≤ gamma0) (hgamma1 : 0 ≤ gamma1) (halpha : 0 ≤ alpha) (hbeta : 0 ≤ beta)
+    (hkappa1 : 0 ≤ kappa1) (hkappa2 : 0 ≤ kappa2) (hkappa3 : 0 ≤ kappa3) :
+    boundL gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R1
+      ≤ boundL gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R2 := by
+  have hR2 : 0 ≤ R2 := le_trans hR1 hR12
+  unfold boundL
+  gcongr
+
+theorem stepSize_le_stepSize (gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax : ℝ)
+    (d : ℕ) {R1 R2 : ℝ} (hR1 : 0 ≤ R1) (hR12 : R1 ≤ R2)
+    (hgamma0 : 0 ≤ gamma0) (hgamma1 : 0 ≤ gamma1) (halpha : 0 ≤ alpha) (hbeta : 0 ≤ beta)
+    (hkappa1 : 0 ≤ kappa1) (hkappa2 : 0 ≤ kappa2) (hkappa3 : 0 ≤ kappa3) (humax : 0 ≤ umax) :
+    stepSize gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R2
+      ≤ stepSize gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R1 := by
+  unfold stepSize
+  have hL1 := boundL_pos gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R1 hR1
+    hgamma0 hgamma1 halpha hbeta hkappa1 hkappa2 hkappa3 humax
+  have hLle := boundL_le_boundL gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d hR1 hR12
+    hgamma0 hgamma1 halpha hbeta hkappa1 hkappa2 hkappa3
+  have h2L1 : 0 < 2 * boundL gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R1 := by
+    linarith
+  have h2Lle : 2 * boundL gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R1
+      ≤ 2 * boundL gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R2 := by
+    linarith
+  exact one_div_le_one_div_of_le h2L1 h2Lle
+
+/-! ### Étape 0.c (1/2) : bornes explicites pour la constante de Lipschitz `K`
+
+Pour câbler `boundL`/`stepSize` avec `isCaratheodoryPicardLindelof_F_A_bundle`
+(`VectorFieldBundle.lean`), il faut aussi une borne explicite pour la constante de Lipschitz `K`
+(les hypothèses `hKH`,`hKV`,`hKtau`,`hKP` de `lipschitz_F_A_bundle_le`) — `boundK` joue pour `K`
+le même rôle que `boundL` pour `L` : somme des quatre bornes requises, évaluées en `A:=R+1`. Les
+quatre lemmes `boundL_ge_term*`/`boundK_ge_term*` isolent, pour chaque hypothèse `hLH`/`hLV`/…
+et `hKH`/`hKV`/…, le fait que le terme correspondant est majoré par la somme complète (les trois
+autres termes étant positifs) — c'est exactement ce qu'il faudra invoquer à l'étape suivante pour
+vérifier ces huit hypothèses. -/
+
+theorem L_M_nonneg {lam : ℝ} (hlam : 0 ≤ lam) : 0 ≤ L_M lam := by
+  unfold L_M
+  positivity
+
+theorem boundL_ge_termH (gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax : ℝ) (d : ℕ)
+    (R : ℝ) (hR : 0 ≤ R) (hgamma0 : 0 ≤ gamma0) (hgamma1 : 0 ≤ gamma1) (halpha : 0 ≤ alpha)
+    (hbeta : 0 ≤ beta) (hkappa1 : 0 ≤ kappa1) (hkappa2 : 0 ≤ kappa2) (hkappa3 : 0 ≤ kappa3)
+    (humax : 0 ≤ umax) :
+    (R + 1) ≤ boundL gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R := by
+  unfold boundL
+  have h2 : 0 ≤ (gamma0 + gamma1 * (R + 1)) * (R + 1) + (R + 1) + |zeta| * Real.sqrt d + umax := by
+    positivity
+  have h3 : 0 ≤ alpha * Real.sqrt d + beta * (R + 1) := by positivity
+  have h4 : 0 ≤ kappa1 * (R + 1) + kappa2 * (R + 1) + kappa3 * (R + 1) := by positivity
+  linarith
+
+theorem boundL_ge_termV (gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax : ℝ) (d : ℕ)
+    (R : ℝ) (hR : 0 ≤ R) (hgamma0 : 0 ≤ gamma0) (hgamma1 : 0 ≤ gamma1) (halpha : 0 ≤ alpha)
+    (hbeta : 0 ≤ beta) (hkappa1 : 0 ≤ kappa1) (hkappa2 : 0 ≤ kappa2) (hkappa3 : 0 ≤ kappa3)
+    (humax : 0 ≤ umax) :
+    (gamma0 + gamma1 * (R + 1)) * (R + 1) + (R + 1) + |zeta| * Real.sqrt d + umax
+      ≤ boundL gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R := by
+  unfold boundL
+  have h3 : 0 ≤ alpha * Real.sqrt d + beta * (R + 1) := by positivity
+  have h4 : 0 ≤ kappa1 * (R + 1) + kappa2 * (R + 1) + kappa3 * (R + 1) := by positivity
+  linarith
+
+theorem boundL_ge_termTau (gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax : ℝ) (d : ℕ)
+    (R : ℝ) (hR : 0 ≤ R) (hgamma0 : 0 ≤ gamma0) (hgamma1 : 0 ≤ gamma1) (halpha : 0 ≤ alpha)
+    (hbeta : 0 ≤ beta) (hkappa1 : 0 ≤ kappa1) (hkappa2 : 0 ≤ kappa2) (hkappa3 : 0 ≤ kappa3)
+    (humax : 0 ≤ umax) :
+    alpha * Real.sqrt d + beta * (R + 1)
+      ≤ boundL gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R := by
+  unfold boundL
+  have h2 : 0 ≤ (gamma0 + gamma1 * (R + 1)) * (R + 1) + (R + 1) + |zeta| * Real.sqrt d + umax := by
+    positivity
+  have h4 : 0 ≤ kappa1 * (R + 1) + kappa2 * (R + 1) + kappa3 * (R + 1) := by positivity
+  linarith
+
+theorem boundL_ge_termP (gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax : ℝ) (d : ℕ)
+    (R : ℝ) (hR : 0 ≤ R) (hgamma0 : 0 ≤ gamma0) (hgamma1 : 0 ≤ gamma1) (halpha : 0 ≤ alpha)
+    (hbeta : 0 ≤ beta) (hkappa1 : 0 ≤ kappa1) (hkappa2 : 0 ≤ kappa2) (hkappa3 : 0 ≤ kappa3)
+    (humax : 0 ≤ umax) :
+    kappa1 * (R + 1) + kappa2 * (R + 1) + kappa3 * (R + 1)
+      ≤ boundL gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R := by
+  unfold boundL
+  have h2 : 0 ≤ (gamma0 + gamma1 * (R + 1)) * (R + 1) + (R + 1) + |zeta| * Real.sqrt d + umax := by
+    positivity
+  have h3 : 0 ≤ alpha * Real.sqrt d + beta * (R + 1) := by positivity
+  linarith
+
+/-- Analogue de `boundL` pour la constante de Lipschitz `K` : somme des quatre bornes requises
+par `lipschitz_F_A_bundle_le` (`hKH`,`hKV`,`hKtau`,`hKP`), évaluées en `A:=R+1`. -/
+noncomputable def boundK (lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 : ℝ) (d : ℕ)
+    (R : ℝ) : ℝ :=
+  1 + (gamma0 + 2 * gamma1 * (R + 1) + 1 + L_M lam * (R + 1) + |zeta|)
+    + (alpha + beta) + (kappa1 + kappa2 + kappa3)
+
+theorem boundK_pos (lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 : ℝ) (d : ℕ)
+    (R : ℝ) (hR : 0 ≤ R) (hlam : 0 ≤ lam) (hgamma0 : 0 ≤ gamma0) (hgamma1 : 0 ≤ gamma1)
+    (halpha : 0 ≤ alpha) (hbeta : 0 ≤ beta)
+    (hkappa1 : 0 ≤ kappa1) (hkappa2 : 0 ≤ kappa2) (hkappa3 : 0 ≤ kappa3) :
+    0 < boundK lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 d R := by
+  have hLM : 0 ≤ L_M lam := L_M_nonneg hlam
+  unfold boundK
+  positivity
+
+theorem boundK_le_boundK (lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 : ℝ) (d : ℕ)
+    {R1 R2 : ℝ} (hR1 : 0 ≤ R1) (hR12 : R1 ≤ R2) (hlam : 0 ≤ lam)
+    (hgamma0 : 0 ≤ gamma0) (hgamma1 : 0 ≤ gamma1) (halpha : 0 ≤ alpha) (hbeta : 0 ≤ beta)
+    (hkappa1 : 0 ≤ kappa1) (hkappa2 : 0 ≤ kappa2) (hkappa3 : 0 ≤ kappa3) :
+    boundK lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 d R1
+      ≤ boundK lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 d R2 := by
+  have hR2 : 0 ≤ R2 := le_trans hR1 hR12
+  have hLM : 0 ≤ L_M lam := L_M_nonneg hlam
+  unfold boundK
+  gcongr
+
+theorem boundK_ge_termH (lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 : ℝ) (d : ℕ)
+    (R : ℝ) (hR : 0 ≤ R) (hlam : 0 ≤ lam) (hgamma0 : 0 ≤ gamma0) (hgamma1 : 0 ≤ gamma1)
+    (halpha : 0 ≤ alpha) (hbeta : 0 ≤ beta)
+    (hkappa1 : 0 ≤ kappa1) (hkappa2 : 0 ≤ kappa2) (hkappa3 : 0 ≤ kappa3) :
+    (1 : ℝ) ≤ boundK lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 d R := by
+  have hLM : 0 ≤ L_M lam := L_M_nonneg hlam
+  unfold boundK
+  have h2 : 0 ≤ gamma0 + 2 * gamma1 * (R + 1) + 1 + L_M lam * (R + 1) + |zeta| := by positivity
+  have h3 : 0 ≤ alpha + beta := by linarith
+  have h4 : 0 ≤ kappa1 + kappa2 + kappa3 := by linarith
+  linarith
+
+theorem boundK_ge_termV (lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 : ℝ) (d : ℕ)
+    (R : ℝ) (hR : 0 ≤ R) (hlam : 0 ≤ lam) (hgamma0 : 0 ≤ gamma0) (hgamma1 : 0 ≤ gamma1)
+    (halpha : 0 ≤ alpha) (hbeta : 0 ≤ beta)
+    (hkappa1 : 0 ≤ kappa1) (hkappa2 : 0 ≤ kappa2) (hkappa3 : 0 ≤ kappa3) :
+    gamma0 + 2 * gamma1 * (R + 1) + 1 + L_M lam * (R + 1) + |zeta|
+      ≤ boundK lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 d R := by
+  unfold boundK
+  have h3 : 0 ≤ alpha + beta := by linarith
+  have h4 : 0 ≤ kappa1 + kappa2 + kappa3 := by linarith
+  linarith
+
+theorem boundK_ge_termTau (lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 : ℝ) (d : ℕ)
+    (R : ℝ) (hR : 0 ≤ R) (hlam : 0 ≤ lam) (hgamma0 : 0 ≤ gamma0) (hgamma1 : 0 ≤ gamma1)
+    (halpha : 0 ≤ alpha) (hbeta : 0 ≤ beta)
+    (hkappa1 : 0 ≤ kappa1) (hkappa2 : 0 ≤ kappa2) (hkappa3 : 0 ≤ kappa3) :
+    alpha + beta ≤ boundK lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 d R := by
+  have hLM : 0 ≤ L_M lam := L_M_nonneg hlam
+  unfold boundK
+  have h2 : 0 ≤ gamma0 + 2 * gamma1 * (R + 1) + 1 + L_M lam * (R + 1) + |zeta| := by positivity
+  have h4 : 0 ≤ kappa1 + kappa2 + kappa3 := by linarith
+  linarith
+
+theorem boundK_ge_termP (lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 : ℝ) (d : ℕ)
+    (R : ℝ) (hR : 0 ≤ R) (hlam : 0 ≤ lam) (hgamma0 : 0 ≤ gamma0) (hgamma1 : 0 ≤ gamma1)
+    (halpha : 0 ≤ alpha) (hbeta : 0 ≤ beta)
+    (hkappa1 : 0 ≤ kappa1) (hkappa2 : 0 ≤ kappa2) (hkappa3 : 0 ≤ kappa3) :
+    kappa1 + kappa2 + kappa3
+      ≤ boundK lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 d R := by
+  have hLM : 0 ≤ L_M lam := L_M_nonneg hlam
+  unfold boundK
+  have h2 : 0 ≤ gamma0 + 2 * gamma1 * (R + 1) + 1 + L_M lam * (R + 1) + |zeta| := by positivity
+  have h3 : 0 ≤ alpha + beta := by linarith
+  linarith
+
+/-! ### Étape 0.c (2/2) : existence locale effective pour `F_A_bundle`
+
+Assemble `boundL`/`boundK`/`stepSize` (partie 1/2) avec `isCaratheodoryPicardLindelof_F_A_bundle`
+(`VectorFieldBundle.lean`) et `exists_ae_hasDerivWithinAt` (`CaratheodoryPicardLindelof.lean`) :
+à partir d'un état `x` de norme au plus `R`, sur `[t0,t0+Δt]` avec `Δt≤stepSize(R)`, il existe une
+trajectoire de Carathéodory `γ` avec `γ(t0)=x` satisfaisant p.p. l'équation différentielle de
+`F_A_bundle`. On centre la boule sur l'état de départ lui-même (`x₀:=x`), avec une marge `r:=1/2`
+(ce qui rend `hx:x∈closedBall x₀ r` trivial via `mem_closedBall_self`) et un rayon `a:=1` (cohérent
+avec le choix déjà fait pour `boundL`/`boundK`). -/
+
+theorem exists_local_solution_F_A_bundle (G : Graph N)
+    (lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax : ℝ)
+    (u : ℝ → Fin N → InternalVec d) (hu : ∀ i, Measurable (fun t => u t i))
+    (hu_umax : ∀ t i, ‖u t i‖ ≤ umax)
+    (hlam : 0 ≤ lam) (hgamma0 : 0 ≤ gamma0) (hgamma1 : 0 ≤ gamma1)
+    (halpha : 0 ≤ alpha) (hbeta : 0 ≤ beta)
+    (hkappa1 : 0 ≤ kappa1) (hkappa2 : 0 ≤ kappa2) (hkappa3 : 0 ≤ kappa3) (humax : 0 ≤ umax)
+    (t0 : ℝ) (x : StateVec N d) (R : ℝ) (hR : 0 ≤ R) (hxR : ‖x‖ ≤ R)
+    (Δt : ℝ) (hΔt0 : 0 ≤ Δt)
+    (hΔt : Δt ≤ stepSize gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R) :
+    ∃ γ : ℝ → StateVec N d, γ t0 = x ∧
+      ∀ᵐ t ∂volume.restrict (Icc t0 (t0 + Δt)),
+        HasDerivWithinAt γ
+          (F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u t (γ t))
+          (Icc t0 (t0 + Δt)) t := by
+  have hxnn : (0 : ℝ) ≤ ‖x‖ := norm_nonneg x
+  have hLpos := boundL_pos gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R hR
+    hgamma0 hgamma1 halpha hbeta hkappa1 hkappa2 hkappa3 humax
+  have hKpos := boundK_pos lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 d R hR hlam
+    hgamma0 hgamma1 halpha hbeta hkappa1 hkappa2 hkappa3
+  have hLxle := boundL_le_boundL gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d hxnn
+    hxR hgamma0 hgamma1 halpha hbeta hkappa1 hkappa2 hkappa3
+  have hKxle := boundK_le_boundK lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 d hxnn hxR
+    hlam hgamma0 hgamma1 halpha hbeta hkappa1 hkappa2 hkappa3
+  set L : ℝ≥0 :=
+    Real.toNNReal (boundL gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R)
+    with hLdef
+  set K : ℝ≥0 :=
+    Real.toNNReal (boundK lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 d R)
+    with hKdef
+  have hLcoe : (L : ℝ) = boundL gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R := by
+    rw [hLdef]; exact Real.coe_toNNReal _ hLpos.le
+  have hKcoe : (K : ℝ) = boundK lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 d R := by
+    rw [hKdef]; exact Real.coe_toNNReal _ hKpos.le
+  have ha1 : ((1 : ℝ≥0) : ℝ) = 1 := NNReal.coe_one
+  have har : ((1 / 2 : ℝ≥0) : ℝ) = 1 / 2 := by norm_num
+  set t0sub : Set.Icc t0 (t0 + Δt) := ⟨t0, le_refl t0, by linarith⟩ with ht0subdef
+  have ht0val : (t0sub : ℝ) = t0 := rfl
+  have hcpl : IsCaratheodoryPicardLindelof
+      (F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u)
+      t0sub x (1 : ℝ≥0) (1 / 2 : ℝ≥0) L K := by
+    refine isCaratheodoryPicardLindelof_F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1
+      kappa2 kappa3 u hu umax hu_umax t0sub x (1 : ℝ≥0) (1 / 2 : ℝ≥0) L K hlam hgamma0 hgamma1
+      halpha hbeta hkappa1 hkappa2 hkappa3 ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
+    · rw [ha1, hLcoe]
+      have h := boundL_ge_termH gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d ‖x‖
+        hxnn hgamma0 hgamma1 halpha hbeta hkappa1 hkappa2 hkappa3 humax
+      linarith
+    · rw [ha1, hLcoe]
+      have h := boundL_ge_termV gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d ‖x‖
+        hxnn hgamma0 hgamma1 halpha hbeta hkappa1 hkappa2 hkappa3 humax
+      linarith
+    · rw [ha1, hLcoe]
+      have h := boundL_ge_termTau gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d ‖x‖
+        hxnn hgamma0 hgamma1 halpha hbeta hkappa1 hkappa2 hkappa3 humax
+      linarith
+    · rw [ha1, hLcoe]
+      have h := boundL_ge_termP gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d ‖x‖
+        hxnn hgamma0 hgamma1 halpha hbeta hkappa1 hkappa2 hkappa3 humax
+      linarith
+    · rw [hKcoe]
+      have h := boundK_ge_termH lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 d ‖x‖
+        hxnn hlam hgamma0 hgamma1 halpha hbeta hkappa1 hkappa2 hkappa3
+      linarith
+    · rw [ha1, hKcoe]
+      have h := boundK_ge_termV lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 d ‖x‖
+        hxnn hlam hgamma0 hgamma1 halpha hbeta hkappa1 hkappa2 hkappa3
+      linarith
+    · rw [hKcoe]
+      have h := boundK_ge_termTau lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 d ‖x‖
+        hxnn hlam hgamma0 hgamma1 halpha hbeta hkappa1 hkappa2 hkappa3
+      linarith
+    · rw [hKcoe]
+      have h := boundK_ge_termP lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 d ‖x‖
+        hxnn hlam hgamma0 hgamma1 halpha hbeta hkappa1 hkappa2 hkappa3
+      linarith
+    · rw [ht0val, ha1, har]
+      have hrw : (1 : ℝ) - 1 / 2 = 1 / 2 := by norm_num
+      rw [hrw, hLcoe]
+      have hmax : max (t0 + Δt - t0) (t0 - t0) = Δt := by
+        have h1 : t0 + Δt - t0 = Δt := by ring
+        rw [h1, sub_self]
+        exact max_eq_left hΔt0
+      rw [hmax]
+      have hval : boundL gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R
+          * stepSize gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R = 1 / 2 := by
+        unfold stepSize
+        have hne : boundL gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R ≠ 0 :=
+          ne_of_gt hLpos
+        field_simp
+      calc boundL gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R * Δt
+          ≤ boundL gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R
+              * stepSize gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R :=
+            mul_le_mul_of_nonneg_left hΔt hLpos.le
+        _ = 1 / 2 := hval
+  obtain ⟨γ, hγt0, hγderiv⟩ :=
+    exists_ae_hasDerivWithinAt hcpl (Metric.mem_closedBall_self (NNReal.coe_nonneg _))
+  refine ⟨γ, ?_, ?_⟩
+  · rw [← ht0val]; exact hγt0
+  · exact hγderiv
+
+end ContinuationStepSize
+
+/-! ## Recollement à travers un saut — étape 0.d (1/3) : conversion `ContinuousState → StateVec`
+
+Premier morceau de 0.d : `stateVecToContinuousState` (`VectorFieldBundle.lean`) reconstruit un
+`ContinuousState N d` à partir d'un `StateVec N d`, mais aucune conversion n'existe dans l'autre
+sens — nécessaire pour repartir, après un saut (qui opère sur `ContinuousState`), vers le monde
+`StateVec` où vit `F_A_bundle` et où s'applique `exists_local_solution_F_A_bundle` (étape 0.c).
+`continuousStateToStateVec` est l'inverse exact, par construction (mêmes composantes, dans le même
+ordre `(H,V,τ,P)`) : les deux lemmes d'aller-retour ci-dessous en sont la confirmation. -/
+
+section HybridConcatenation
+
+/-- Inverse exacte de `stateVecToContinuousState` : reconstitue le 4-uplet `(H,V,τ,P)` à partir
+d'un `ContinuousState N d`. -/
+noncomputable def continuousStateToStateVec (z : ContinuousState N d) : StateVec N d :=
+  (z.H, z.V, z.tau, z.P)
+
+theorem stateVecToContinuousState_continuousStateToStateVec (z : ContinuousState N d) :
+    stateVecToContinuousState (continuousStateToStateVec z) = z := by
+  unfold stateVecToContinuousState continuousStateToStateVec
+  rfl
+
+theorem continuousStateToStateVec_stateVecToContinuousState (w : StateVec N d) :
+    continuousStateToStateVec (stateVecToContinuousState w) = w := by
+  unfold stateVecToContinuousState continuousStateToStateVec
+  rfl
+
+/-! ### Étape 0.d (2/3) : opérateur de saut complet
+
+`jumpStep` (met à jour `P`) et `jumpStepV` (met à jour `V`) redérivent chacun indépendamment le
+nœud seuil `jumpNode z Θ h` à partir de l'état `z` *avant* saut — les composer directement
+(`jumpStepV ∘ jumpStep` ou l'inverse) serait donc incorrect : après `jumpStep`, la pression du
+nœud sauté vaut `r_PΘ≠Θ` (si `r_P<1`), donc `jumpStepV` appliqué au résultat ne retrouverait plus
+le même nœud seuil (ou aucun). `fullJumpStep` applique les deux mises à jour SIMULTANÉMENT à
+partir du même `z`, exactement comme le .tex (`H^+=H^-`, `V_{i^\ast}^+=r_VV_{i^\ast}^-`,
+`P_{i^\ast}^+=r_P\Theta`). Les lemmes `fullJumpStep_H`/`_tau`/`_V_eq_jumpStepV_V`/
+`_P_eq_jumpStep_P` relient l'opérateur combiné à `jumpStep`/`jumpStepV` déjà établis, ce qui
+permet de réutiliser tels quels tous les lemmes déjà prouvés sur chacun (dont, plus bas,
+`stateY_jumpStepV_le` pour la non-augmentation de `Y`). -/
+
+/-- **Saut complet** : `H`,`τ` inchangés, `V` et `P` mis à jour simultanément au nœud seuil,
+déterminé une seule fois à partir de l'état `z` avant saut. -/
+noncomputable def fullJumpStep (z : ContinuousState N d) (Θ rP rV : ℝ) : ContinuousState N d :=
+  if h : ∃ i, z.P i = Θ then
+    { z with
+      V := fun i => if i = jumpNode z Θ h then rV • z.V i else z.V i
+      P := fun i => if i = jumpNode z Θ h then rP * Θ else z.P i }
+  else z
+
+theorem fullJumpStep_H (z : ContinuousState N d) (Θ rP rV : ℝ) :
+    (fullJumpStep z Θ rP rV).H = z.H := by
+  unfold fullJumpStep
+  by_cases h : ∃ i, z.P i = Θ
+  · rw [dif_pos h]
+  · rw [dif_neg h]
+
+theorem fullJumpStep_tau (z : ContinuousState N d) (Θ rP rV : ℝ) :
+    (fullJumpStep z Θ rP rV).tau = z.tau := by
+  unfold fullJumpStep
+  by_cases h : ∃ i, z.P i = Θ
+  · rw [dif_pos h]
+  · rw [dif_neg h]
+
+theorem fullJumpStep_V_eq_jumpStepV_V (z : ContinuousState N d) (Θ rP rV : ℝ) :
+    (fullJumpStep z Θ rP rV).V = (jumpStepV z Θ rV).V := by
+  unfold fullJumpStep jumpStepV
+  by_cases h : ∃ i, z.P i = Θ
+  · rw [dif_pos h, dif_pos h]
+  · rw [dif_neg h, dif_neg h]
+
+theorem fullJumpStep_P_eq_jumpStep_P (z : ContinuousState N d) (Θ rP rV : ℝ) :
+    (fullJumpStep z Θ rP rV).P = (jumpStep z Θ rP).P := by
+  unfold fullJumpStep jumpStep
+  by_cases h : ∃ i, z.P i = Θ
+  · rw [dif_pos h, dif_pos h]
+  · rw [dif_neg h, dif_neg h]
+
+/-- `H` de `jumpStepV` est inchangé, sans hypothèse (contrairement à `jumpStepV_H`, qui en exige
+une pour un usage ponctuel ailleurs) : les deux branches du `dite` laissent `H` intact. -/
+theorem jumpStepV_H' (z : ContinuousState N d) (Θ rV : ℝ) :
+    (jumpStepV z Θ rV).H = z.H := by
+  unfold jumpStepV
+  by_cases h : ∃ i, z.P i = Θ
+  · rw [dif_pos h]
+  · rw [dif_neg h]
+
+variable [NeZero N]
+
+/-- `stateY` ne dépend que de `H` et `V`, identiques (à `jumpStepV` près) entre `fullJumpStep` et
+`jumpStepV` : les deux opérateurs ont donc la même valeur de `Y`. -/
+theorem stateY_fullJumpStep_eq_stateY_jumpStepV (z : ContinuousState N d) (Θ rP rV : ℝ) :
+    stateY (fullJumpStep z Θ rP rV) = stateY (jumpStepV z Θ rV) := by
+  unfold stateY
+  rw [fullJumpStep_H, fullJumpStep_V_eq_jumpStepV_V, jumpStepV_H']
+
+/-- **Le saut complet ne peut pas augmenter `Y`.** Traduction directe de `stateY_jumpStepV_le`
+via `stateY_fullJumpStep_eq_stateY_jumpStepV` — aucune nouvelle estimation à refaire. -/
+theorem stateY_fullJumpStep_le (z : ContinuousState N d) (Θ rP rV : ℝ) (h : ∃ i, z.P i = Θ)
+    (hrV0 : 0 ≤ rV) (hrV1 : rV ≤ 1) :
+    stateY (fullJumpStep z Θ rP rV) ≤ stateY z := by
+  rw [stateY_fullJumpStep_eq_stateY_jumpStepV]
+  exact stateY_jumpStepV_le z Θ rV h hrV0 hrV1
+
+/-! ### Étape 0.d (3/3) : recollement à travers un saut
+
+Dernier morceau de 0.d : après un saut (`fullJumpStep`, pièce 2/3) et le recâblage du graphe
+(`rewiredGraph`, déjà établi), on peut réinvoquer l'existence locale effective
+(`exists_local_solution_F_A_bundle`, étape 0.c) à partir du nouvel état et du nouveau graphe —
+c'est tout le contenu de « recoller » : aucune nouvelle analyse, seulement le bon câblage
+`ContinuousState`/`StateVec`/graphe. Le majorant `R'` de l'état après saut est pris en HYPOTHÈSE
+(`hx1'`) plutôt que dérivé ici : le dériver (en combinant `Y`, et les bornes sur `τ`,`P`
+mentionnées dans « Variation de la constante ») est une pièce séparée, plus proche de l'étape
+0.e. -/
+
+omit [NeZero N] in
+/-- **Continuation après un saut.** À partir d'un état `x1` juste avant un saut au seuil `Θ`, si
+l'état obtenu après le saut complet (`fullJumpStep`, ramené en `StateVec` via
+`continuousStateToStateVec`) est de norme au plus `R'`, alors il existe une trajectoire de
+Carathéodory sur `[t1,t1+Δt]` (avec `Δt≤stepSize(R')`) pour le graphe recâblé, partant de cet état
+post-saut. Corollaire direct de `exists_local_solution_F_A_bundle`, appliqué au nouvel état et au
+nouveau graphe. -/
+theorem exists_post_jump_solution_F_A_bundle (G : Graph N)
+    (lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax : ℝ)
+    (u : ℝ → Fin N → InternalVec d) (hu : ∀ i, Measurable (fun t => u t i))
+    (hu_umax : ∀ t i, ‖u t i‖ ≤ umax)
+    (hlam : 0 ≤ lam) (hgamma0 : 0 ≤ gamma0) (hgamma1 : 0 ≤ gamma1)
+    (halpha : 0 ≤ alpha) (hbeta : 0 ≤ beta)
+    (hkappa1 : 0 ≤ kappa1) (hkappa2 : 0 ≤ kappa2) (hkappa3 : 0 ≤ kappa3) (humax : 0 ≤ umax)
+    (t1 : ℝ) (x1 : StateVec N d) (Θ rP rV : ℝ)
+    (h : ∃ i, (stateVecToContinuousState x1).P i = Θ)
+    (R' : ℝ) (hR' : 0 ≤ R')
+    (hx1' : ‖continuousStateToStateVec
+      (fullJumpStep (stateVecToContinuousState x1) Θ rP rV)‖ ≤ R')
+    (Δt : ℝ) (hΔt0 : 0 ≤ Δt)
+    (hΔt : Δt ≤ stepSize gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R') :
+    ∃ γ : ℝ → StateVec N d,
+      γ t1 = continuousStateToStateVec
+        (fullJumpStep (stateVecToContinuousState x1) Θ rP rV) ∧
+      ∀ᵐ t ∂volume.restrict (Icc t1 (t1 + Δt)),
+        HasDerivWithinAt γ
+          (F_A_bundle
+            (rewiredGraph G (stateVecToContinuousState x1)
+              (jumpNode (stateVecToContinuousState x1) Θ h))
+            lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u t (γ t))
+          (Icc t1 (t1 + Δt)) t :=
+  exists_local_solution_F_A_bundle
+    (rewiredGraph G (stateVecToContinuousState x1)
+      (jumpNode (stateVecToContinuousState x1) Θ h))
+    lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax u hu hu_umax
+    hlam hgamma0 hgamma1 halpha hbeta hkappa1 hkappa2 hkappa3 humax
+    t1 (continuousStateToStateVec (fullJumpStep (stateVecToContinuousState x1) Θ rP rV))
+    R' hR' hx1' Δt hΔt0 hΔt
+
+end HybridConcatenation
+
+/-! ## Exécution hybride : structure et prédicats de validité
+
+Formalise `annexe-existence-hybride` (`IWS_ANNEXE_A.tex`) et le formalisme en temps hybride
+`(t,j)` explicite de `IWS_PART_I.tex` (notation `Y(t,j)`, citant Goebel–Sanfelice–Teel,
+`\cite{goebel2012hybrid}`). Même principe que `ContinuousState`/`ContinuousState.Admissible`
+(`IWS/Core/State.lean`) : `HybridExecution` est une structure MINIMALE de pure comptabilité
+(temps de segment, graphes, morceaux continus, équations de raccord aux points de base), séparée
+des prédicats (`IsFlowSegment`, `IsEnabledJump`, `IsFinalFlow`, `IsMaximalExecution`,
+`IsNonZeno`) qui énoncent ce qui fait d'un tel objet une exécution VALIDE de la sémantique IWS —
+plutôt qu'un seul type géant portant toute la sémantique, difficile à manipuler ensuite.
+
+`segStart : ℕ → ℝ` indexe les points hybrides `(segStart j, j)` : `j` compte les INDICES
+hybrides, pas seulement les segments de flot à progression stricte — `segStart_mono` n'est donc
+QUE `Monotone`, pas `StrictMono`, pour permettre à plusieurs indices consécutifs de partager le
+même `segStart` lors d'une cascade de sauts simultanés au même temps physique
+(`(t,j)→(t,j+1)→(t,j+2)`, cf. la borne `≤N` déjà établie,
+`thresholdSet_cascadeState_eq_empty_of_le_N`). `IsInstantStep`/`IsGenuineFlowStep` nomment
+explicitement cette distinction, pour ne pas s'appuyer silencieusement sur la vacuité de
+`IsFlowSegment` sur un intervalle vide.
+
+`IsMaximalExecution` ne dit RIEN sur l'absence de Zénon : `HasInfiniteJumps` autorise aussi bien
+`segStart j → +∞` qu'une accumulation `segStart j ↑ T` bornée. `IsNonZeno` porte tout le contenu
+mathématique de `prop:A-absence-zenon`, à établir séparément (via
+`card_le_one_add_div_of_pairwise_sep` et `P_lt_Theta_on_delay_window` ci-dessus, sous les
+hypothèses `r_P<1` et trajectoire bornée) plutôt que d'être imposé par construction — sans quoi
+le futur théorème « pas de Zénon » deviendrait partiellement tautologique. -/
+
+section HybridExecution
+
+/-- **Exécution hybride** (comptabilité pure, sans contrainte de validité — cf. les prédicats
+`IsFlowSegment`/`IsEnabledJump`/`IsFinalFlow`/`IsMaximalExecution`/`IsNonZeno` ci-dessous).
+`segStart j` est le temps physique du `j`-ième point hybride `(segStart j, j)` ; `graph j` le
+graphe en vigueur sur le segment `j` ; `state j` la trajectoire continue du segment `j` (définie
+sur tout `ℝ` par commodité technique — seule sa restriction à `[segStart j, segStart (j+1)]` a un
+sens ; compromis technique délibéré, cf. la discussion en tête de section — l'alternative
+dépendante `∀ j, Icc (segStart j) (segStart (j+1)) → StateVec N d` serait conceptuellement plus
+propre mais nettement plus pénible pour les dérivées et les intégrales). -/
+structure HybridExecution (G0 : Graph N)
+    (lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 : ℝ)
+    (u : ℝ → Fin N → InternalVec d) (Theta rP rV : ℝ) (t0 : ℝ) (x0 : StateVec N d) where
+  segStart : ℕ → ℝ
+  segStart_zero : segStart 0 = t0
+  segStart_mono : Monotone segStart
+  graph : ℕ → Graph N
+  graph_zero : graph 0 = G0
+  state : ℕ → ℝ → StateVec N d
+  state_zero_t0 : state 0 t0 = x0
+
+/-- Le garde de saut est actif en un état : au moins un nœud est au seuil `Θ`. On passe par
+`stateVecToContinuousState` plutôt que par un accès direct `w.2.2.2 i = Theta` — cohérent avec le
+reste du fichier, qui manipule `ContinuousState` dès qu'il s'agit de sémantique, et `StateVec`
+seulement pour porter les instances requises par Carathéodory. -/
+def GuardActive (w : StateVec N d) (Theta : ℝ) : Prop :=
+  ∃ i, (stateVecToContinuousState w).P i = Theta
+
+variable {G0 : Graph N} {lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 : ℝ}
+  {u : ℝ → Fin N → InternalVec d} {Theta rP rV : ℝ} {t0 : ℝ} {x0 : StateVec N d}
+
+/-- `j` est un maillon de cascade : le temps physique ne progresse pas entre `j` et `j+1` (saut
+instantané, cf. la discussion sur `segStart_mono` en tête de section). -/
+def IsInstantStep
+    (e : HybridExecution G0 lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u Theta rP rV
+      t0 x0) (j : ℕ) : Prop :=
+  e.segStart j = e.segStart (j + 1)
+
+/-- `j` est un véritable segment de flot : le temps physique progresse strictement entre `j` et
+`j+1`. -/
+def IsGenuineFlowStep
+    (e : HybridExecution G0 lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u Theta rP rV
+      t0 x0) (j : ℕ) : Prop :=
+  e.segStart j < e.segStart (j + 1)
+
+/-- **`j` est un segment de flot valide** : `state j` satisfait l'équation différentielle
+`F_A_bundle` (relative au graphe `graph j`) presque partout sur `[segStart j, segStart (j+1)]`,
+et le garde n'est actif nulle part sur l'INTÉRIEUR `[segStart j, segStart (j+1))` — ce qui force
+`segStart (j+1)` à être le PREMIER instant de franchissement du seuil après `segStart j`, pas un
+temps de saut arbitraire déclaré a posteriori. Sur un maillon de cascade (`IsInstantStep`), les
+trois conjonctions sont vacuously true (intervalle vide/singleton de mesure nulle) : aucune
+contrainte réelle n'y est donc imposée — c'est `IsEnabledJump` ci-dessous qui porte tout le
+contenu d'un maillon de cascade.
+
+Renforcé, au-delà de la seule dérivée p.p., par la continuité de `H_i`,`V_i`,`P_i` et l'équation
+intégrale de Volterra pour `P_i` sur `[segStart j, segStart (j+1)]` — fidèle à ce que fournit
+RÉELLEMENT une solution locale de Carathéodory : le point fixe construit par
+`exists_eq_forall_mem_Icc_eq_caratheodoryPicard` (`CaratheodoryPicardLindelof.lean`) est
+LIPSCHITZIEN (donc continu) et satisfait l'équation intégrale EN TOUT POINT, pas seulement p.p.
+— la forme p.p. ci-dessus n'en est qu'une conséquence affaiblie, insuffisante pour
+`P_lt_Theta_on_delay_window` (délai anti-Zénon), qui a besoin de la dérivée de `P_i` en tout
+point du segment. Restreint à `H_i,V_i,P_i` (pas `tau_i`, absent de l'argument anti-Zénon). -/
+def IsFlowSegment
+    (e : HybridExecution G0 lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u Theta rP rV
+      t0 x0) (j : ℕ) : Prop :=
+  (∀ᵐ t ∂volume.restrict (Icc (e.segStart j) (e.segStart (j + 1))),
+    HasDerivWithinAt (e.state j)
+      (F_A_bundle (e.graph j) lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u t
+        (e.state j t))
+      (Icc (e.segStart j) (e.segStart (j + 1))) t)
+  ∧ (∀ t ∈ Ico (e.segStart j) (e.segStart (j + 1)), ¬ GuardActive (e.state j t) Theta)
+  ∧ ∀ i : Fin N,
+      ContinuousOn (fun s => (stateVecToContinuousState (e.state j s)).H i)
+        (Icc (e.segStart j) (e.segStart (j + 1)))
+    ∧ ContinuousOn (fun s => (stateVecToContinuousState (e.state j s)).V i)
+        (Icc (e.segStart j) (e.segStart (j + 1)))
+    ∧ ContinuousOn (fun s => (stateVecToContinuousState (e.state j s)).P i)
+        (Icc (e.segStart j) (e.segStart (j + 1)))
+    ∧ ∀ t ∈ Icc (e.segStart j) (e.segStart (j + 1)),
+        (stateVecToContinuousState (e.state j t)).P i
+          = (stateVecToContinuousState (e.state j (e.segStart j))).P i
+            + ∫ s in (e.segStart j)..t,
+                F_A_P kappa1 kappa2 kappa3 (stateVecToContinuousState (e.state j s)) i
+
+/-- **`j` déclenche un saut valide** : à `t = segStart (j+1)`, le garde est actif (`h`), et le
+graphe/l'état du segment suivant sont exactement `rewiredGraph`/`fullJumpStep` appliqués à l'état
+`state j` en cet instant — fidèle à `exists_post_jump_solution_F_A_bundle`
+(`section HybridConcatenation` ci-dessus), qui fournit la continuation locale à partir de ces
+mêmes deux quantités. -/
+def IsEnabledJump
+    (e : HybridExecution G0 lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u Theta rP rV
+      t0 x0) (j : ℕ) : Prop :=
+  ∃ h : GuardActive (e.state j (e.segStart (j + 1))) Theta,
+    e.graph (j + 1) = rewiredGraph (e.graph j)
+      (stateVecToContinuousState (e.state j (e.segStart (j + 1))))
+      (jumpNode (stateVecToContinuousState (e.state j (e.segStart (j + 1)))) Theta h)
+    ∧ e.state (j + 1) (e.segStart (j + 1)) = continuousStateToStateVec
+        (fullJumpStep (stateVecToContinuousState (e.state j (e.segStart (j + 1)))) Theta rP rV)
+
+/-- **`j` est le dernier segment, un flot final non borné** : `state j` satisfait `F_A_bundle`
+presque partout sur `[segStart j, +∞)`, et le garde n'est plus jamais actif au-delà de
+`segStart j`. -/
+def IsFinalFlow
+    (e : HybridExecution G0 lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u Theta rP rV
+      t0 x0) (j : ℕ) : Prop :=
+  (∀ᵐ t ∂volume.restrict (Ici (e.segStart j)),
+    HasDerivWithinAt (e.state j)
+      (F_A_bundle (e.graph j) lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u t
+        (e.state j t))
+      (Ici (e.segStart j)) t)
+  ∧ ∀ t ≥ e.segStart j, ¬ GuardActive (e.state j t) Theta
+
+/-- Une infinité de segments : à chaque indice, un vrai segment de flot suivi d'un saut activé.
+Ne dit RIEN sur l'accumulation ou non des temps de saut, cf. `IsNonZeno`. -/
+def HasInfiniteJumps
+    (e : HybridExecution G0 lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u Theta rP rV
+      t0 x0) : Prop :=
+  ∀ j, IsFlowSegment e j ∧ IsEnabledJump e j
+
+/-- Un nombre fini de segments : après un dernier indice `j0`, l'exécution se prolonge en un flot
+final qui ne réactive jamais le garde. -/
+def HasFiniteJumps
+    (e : HybridExecution G0 lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u Theta rP rV
+      t0 x0) : Prop :=
+  ∃ j0, (∀ j < j0, IsFlowSegment e j ∧ IsEnabledJump e j) ∧ IsFinalFlow e j0
+
+/-- **Exécution maximale** : elle ne s'arrête pas artificiellement avant l'horizon de définition
+— soit elle continue indéfiniment à alterner flot et saut, soit elle se termine par un flot final
+non borné. Ne présuppose PAS l'absence de Zénon, cf. `IsNonZeno`. -/
+def IsMaximalExecution
+    (e : HybridExecution G0 lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u Theta rP rV
+      t0 x0) : Prop :=
+  HasInfiniteJumps e ∨ HasFiniteJumps e
+
+/-- **Absence de Zénon** : les temps de segment ne s'accumulent jamais — `segStart` n'est majorée
+par aucun `T`, l'exécution couvre donc tout le temps futur. Contenu mathématique de
+`prop:A-absence-zenon`, à établir séparément sous les hypothèses `r_P<1` et trajectoire bornée,
+plutôt qu'imposé par construction dans `IsMaximalExecution` (cf. la discussion en tête de
+section). -/
+def IsNonZeno
+    (e : HybridExecution G0 lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u Theta rP rV
+      t0 x0) : Prop :=
+  ∀ T : ℝ, ∃ j : ℕ, T < e.segStart j
+
+end HybridExecution
+
+/-! ## Longueur d'une cascade d'exécution hybride
+
+Chaînon manquant entre `HybridExecution` et l'ingrédient combinatoire pur déjà établi
+(`thresholdSet_cascadeState_eq_empty_of_le_N`, section `SimultaneousEvents`) : ce dernier porte
+sur l'itération pure de `jumpStep` (qui ne modifie que `P`), tandis qu'un maillon de cascade
+d'`HybridExecution` (`IsInstantStep`, `segStart` constant) avance via `fullJumpStep` (qui modifie
+aussi `V`). Les deux coïncident sur la composante `P` — donc sur `thresholdSet`, qui n'en dépend
+que — via `fullJumpStep_P_eq_jumpStep_P`, déjà prouvé. On en déduit qu'une cascade
+d'`HybridExecution` ne peut pas non plus dépasser `N` sauts, exactement comme `cascadeState`
+(`annexe-existence-evenements-simultanes`). -/
+
+section HybridCascadeBound
+
+variable {G0 : Graph N} {lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 : ℝ}
+  {u : ℝ → Fin N → InternalVec d} {Theta rP rV : ℝ} {t0 : ℝ} {x0 : StateVec N d}
+  (e : HybridExecution G0 lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u Theta rP rV
+    t0 x0)
+  (j : ℕ)
+
+/-- **Le long d'un maillon de cascade, le cardinal de `thresholdSet` décroît comme pour
+`cascadeState`.** Chaque pas activé (`IsEnabledJump`) fait strictement diminuer le nombre de
+nœuds au seuil, exactement comme `card_thresholdSet_cascadeState_le` pour l'itération pure de
+`jumpStep` — via `fullJumpStep_P_eq_jumpStep_P`, qui identifie les deux sur la composante `P`. -/
+theorem card_thresholdSet_hybridCascade_le
+    (hTheta : 0 < Theta) (hrP1 : rP < 1) (K : ℕ)
+    (hinstant : ∀ m ≤ K, e.segStart (j + m) = e.segStart j)
+    (hjump : ∀ m < K, IsEnabledJump e (j + m)) :
+    ∀ k ≤ K,
+      (thresholdSet (stateVecToContinuousState (e.state (j + k) (e.segStart j))) Theta).card
+        ≤ (thresholdSet (stateVecToContinuousState (e.state j (e.segStart j))) Theta).card - k := by
+  intro k
+  induction k with
+  | zero => intro _; simp
+  | succ n ih =>
+    intro hk
+    show (thresholdSet (stateVecToContinuousState (e.state (j + n + 1) (e.segStart j))) Theta).card
+        ≤ (thresholdSet (stateVecToContinuousState (e.state j (e.segStart j))) Theta).card
+          - (n + 1)
+    have hnK : n < K := hk
+    have hnleK : n ≤ K := by omega
+    obtain ⟨h, -, hstate⟩ := hjump n hnK
+    have hts1 : e.segStart (j + n + 1) = e.segStart j := hinstant (n + 1) hk
+    rw [hts1] at h hstate
+    have hstateP : (stateVecToContinuousState (e.state (j + n + 1) (e.segStart j))).P
+        = (jumpStep (stateVecToContinuousState (e.state (j + n) (e.segStart j))) Theta rP).P := by
+      rw [hstate, stateVecToContinuousState_continuousStateToStateVec]
+      apply fullJumpStep_P_eq_jumpStep_P
+    have hts_eq : thresholdSet (stateVecToContinuousState (e.state (j + n + 1) (e.segStart j)))
+        Theta = thresholdSet
+          (jumpStep (stateVecToContinuousState (e.state (j + n) (e.segStart j))) Theta rP)
+          Theta := by
+      apply Finset.ext
+      intro i
+      rw [mem_thresholdSet, mem_thresholdSet, hstateP]
+    rw [hts_eq, card_thresholdSet_jumpStep hTheta hrP1
+      (stateVecToContinuousState (e.state (j + n) (e.segStart j))) h]
+    have hih := ih hnleK
+    omega
+
+/-- **Une cascade d'exécution hybride (`segStart` constant) comporte au plus `N` sauts activés**
+(`annexe-existence-evenements-simultanes`, transposé à `HybridExecution`). Si `N+1` sauts activés
+consécutifs partageaient tous le même temps physique, `thresholdSet` serait vide après `N` pas
+(`card_thresholdSet_hybridCascade_le` + `card_thresholdSet_le`), contredisant l'activation du
+`(N+1)`-ième. -/
+theorem false_of_hybridCascade_length_gt_N
+    (hTheta : 0 < Theta) (hrP1 : rP < 1)
+    (hinstant : ∀ m ≤ N + 1, e.segStart (j + m) = e.segStart j)
+    (hjump : ∀ m ≤ N, IsEnabledJump e (j + m)) :
+    False := by
+  have hcard := card_thresholdSet_hybridCascade_le e j hTheta hrP1 (N + 1) hinstant
+    (fun m hm => hjump m (by omega)) N (by omega)
+  have hcardj : (thresholdSet (stateVecToContinuousState (e.state j (e.segStart j))) Theta).card
+      ≤ N := card_thresholdSet_le _ Theta
+  have hcardeq0 : (thresholdSet (stateVecToContinuousState (e.state (j + N) (e.segStart j)))
+      Theta).card = 0 := by omega
+  have hempty := Finset.card_eq_zero.mp hcardeq0
+  obtain ⟨h, -, -⟩ := hjump N (by omega)
+  have hts1 : e.segStart (j + N + 1) = e.segStart j := hinstant (N + 1) (by omega)
+  rw [hts1] at h
+  have hnonempty := (thresholdSet_nonempty_iff
+    (stateVecToContinuousState (e.state (j + N) (e.segStart j))) Theta).mpr h
+  rw [hempty] at hnonempty
+  simp at hnonempty
+
+/-- **Le seuil ne peut que rétrécir le long d'un maillon de cascade** (aucun nouvel indice n'y
+entre sans écoulement du temps physique, `annexe-existence-evenements-simultanes`) : si
+`k≤K`, tout nœud encore au seuil à l'étape `k` y était déjà à l'étape `0`. Même induction que
+`card_thresholdSet_hybridCascade_le`, en suivant `⊆` plutôt que le cardinal — sert de pont
+indices/temps pour l'assemblage final de `prop:A-absence-zenon`. -/
+theorem thresholdSet_hybridCascade_subset
+    (hTheta : 0 < Theta) (hrP1 : rP < 1) (K : ℕ)
+    (hinstant : ∀ m ≤ K, e.segStart (j + m) = e.segStart j)
+    (hjump : ∀ m < K, IsEnabledJump e (j + m)) :
+    ∀ k, k ≤ K →
+      thresholdSet (stateVecToContinuousState (e.state (j + k) (e.segStart j))) Theta
+        ⊆ thresholdSet (stateVecToContinuousState (e.state j (e.segStart j))) Theta := by
+  intro k
+  induction k with
+  | zero => intro _; exact Finset.Subset.refl _
+  | succ n ih =>
+    intro hk
+    show thresholdSet (stateVecToContinuousState (e.state (j + n + 1) (e.segStart j))) Theta
+        ⊆ thresholdSet (stateVecToContinuousState (e.state j (e.segStart j))) Theta
+    have hnK : n < K := hk
+    have hnleK : n ≤ K := by omega
+    obtain ⟨h, -, hstate⟩ := hjump n hnK
+    have hts1 : e.segStart (j + n + 1) = e.segStart j := hinstant (n + 1) hk
+    rw [hts1] at h hstate
+    have hstateP : (stateVecToContinuousState (e.state (j + n + 1) (e.segStart j))).P
+        = (jumpStep (stateVecToContinuousState (e.state (j + n) (e.segStart j))) Theta rP).P := by
+      rw [hstate, stateVecToContinuousState_continuousStateToStateVec]
+      apply fullJumpStep_P_eq_jumpStep_P
+    have hts_eq : thresholdSet (stateVecToContinuousState (e.state (j + n + 1) (e.segStart j)))
+        Theta = thresholdSet
+          (jumpStep (stateVecToContinuousState (e.state (j + n) (e.segStart j))) Theta rP)
+          Theta := by
+      apply Finset.ext
+      intro i
+      rw [mem_thresholdSet, mem_thresholdSet, hstateP]
+    rw [hts_eq, thresholdSet_jumpStep hTheta hrP1
+      (stateVecToContinuousState (e.state (j + n) (e.segStart j))) h]
+    exact (Finset.erase_subset _ _).trans (ih hnleK)
+
+/-- **Le nœud sélectionné à l'étape `j`** d'une exécution à sauts infinis (`HasInfiniteJumps`
+donne le témoin de garde actif à CHAQUE étape, sans condition). -/
+noncomputable def nodeAt (hinf : HasInfiniteJumps e) (j : ℕ) : Fin N :=
+  jumpNode (stateVecToContinuousState (e.state j (e.segStart (j + 1)))) Theta (hinf j).2.choose
+
+theorem mem_thresholdSet_nodeAt (hinf : HasInfiniteJumps e) (j : ℕ) :
+    nodeAt e hinf j
+      ∈ thresholdSet (stateVecToContinuousState (e.state j (e.segStart (j + 1)))) Theta :=
+  jumpNode_mem_thresholdSet _ Theta (hinf j).2.choose
+
+/-- **Le nœud sélectionné sort du seuil dès son propre saut** : traduction de `thresholdSet_
+jumpStep` (déjà prouvé) via le pont `fullJumpStep`/`jumpStep` sur `P`, exactement comme dans
+`thresholdSet_hybridCascade_subset`. -/
+theorem notMem_thresholdSet_succ_nodeAt
+    (hTheta : 0 < Theta) (hrP1 : rP < 1) (hinf : HasInfiniteJumps e) (j : ℕ) :
+    nodeAt e hinf j
+      ∉ thresholdSet (stateVecToContinuousState (e.state (j + 1) (e.segStart (j + 1)))) Theta := by
+  have hstate := ((hinf j).2.choose_spec).2
+  have hstateP : (stateVecToContinuousState (e.state (j + 1) (e.segStart (j + 1)))).P
+      = (jumpStep (stateVecToContinuousState (e.state j (e.segStart (j + 1)))) Theta rP).P := by
+    rw [hstate, stateVecToContinuousState_continuousStateToStateVec]
+    apply fullJumpStep_P_eq_jumpStep_P
+  have hts_eq : thresholdSet (stateVecToContinuousState (e.state (j + 1) (e.segStart (j + 1))))
+      Theta = thresholdSet
+        (jumpStep (stateVecToContinuousState (e.state j (e.segStart (j + 1)))) Theta rP)
+        Theta := by
+    apply Finset.ext
+    intro x
+    rw [mem_thresholdSet, mem_thresholdSet, hstateP]
+  rw [hts_eq, thresholdSet_jumpStep hTheta hrP1
+    (stateVecToContinuousState (e.state j (e.segStart (j + 1)))) (hinf j).2.choose]
+  exact Finset.notMem_erase _ _
+
+/-- **Au sein d'une exécution à sauts infinis, un nœud ne peut sauter deux fois au même temps
+physique.** Combine `thresholdSet_hybridCascade_subset` (le seuil ne fait que rétrécir entre deux
+indices partageant le même temps, via la monotonie de `segStart`) avec
+`notMem_thresholdSet_succ_nodeAt` (un nœud sort du seuil dès son propre saut) : le pont
+indices/temps nécessaire pour transformer « au plus `1+T/δ_T` TEMPS de saut par nœud » en
+« au plus `1+T/δ_T` INDICES de saut par nœud », dans l'assemblage final de
+`prop:A-absence-zenon`. -/
+theorem nodeAt_injOn_of_segStart_succ_eq
+    (hTheta : 0 < Theta) (hrP1 : rP < 1) (hinf : HasInfiniteJumps e) (j' : ℕ)
+    (heq : e.segStart (j + 1) = e.segStart (j' + 1))
+    (hnode : nodeAt e hinf j = nodeAt e hinf j') :
+    j = j' := by
+  rcases lt_trichotomy j j' with hlt | heqjj' | hgt
+  · exfalso
+    have hconst : ∀ m, j + 1 ≤ m → m ≤ j' + 1 → e.segStart m = e.segStart (j + 1) := by
+      intro m hm1 hm2
+      have h1 : e.segStart (j + 1) ≤ e.segStart m := e.segStart_mono hm1
+      have h2 : e.segStart m ≤ e.segStart (j' + 1) := e.segStart_mono hm2
+      linarith [heq]
+    have hinstant : ∀ m ≤ j' - (j + 1), e.segStart (j + 1 + m) = e.segStart (j + 1) := by
+      intro m hm
+      apply hconst
+      · omega
+      · omega
+    have hjump : ∀ m < j' - (j + 1), IsEnabledJump e (j + 1 + m) := fun m _ => (hinf (j+1+m)).2
+    have hsub := thresholdSet_hybridCascade_subset e (j + 1) hTheta hrP1 (j' - (j + 1))
+      hinstant hjump (j' - (j + 1)) (le_refl _)
+    have hidx : j + 1 + (j' - (j + 1)) = j' := by omega
+    rw [hidx] at hsub
+    have hmemj' : nodeAt e hinf j'
+        ∈ thresholdSet (stateVecToContinuousState (e.state j' (e.segStart (j + 1)))) Theta := by
+      have := mem_thresholdSet_nodeAt e hinf j'
+      rwa [← heq] at this
+    have hmemj1 : nodeAt e hinf j'
+        ∈ thresholdSet (stateVecToContinuousState (e.state (j + 1) (e.segStart (j + 1)))) Theta :=
+      hsub hmemj'
+    rw [← hnode] at hmemj1
+    exact notMem_thresholdSet_succ_nodeAt e hTheta hrP1 hinf j hmemj1
+  · exact heqjj'
+  · exfalso
+    have hconst : ∀ m, j' + 1 ≤ m → m ≤ j + 1 → e.segStart m = e.segStart (j' + 1) := by
+      intro m hm1 hm2
+      have h1 : e.segStart (j' + 1) ≤ e.segStart m := e.segStart_mono hm1
+      have h2 : e.segStart m ≤ e.segStart (j + 1) := e.segStart_mono hm2
+      linarith [heq]
+    have hinstant : ∀ m ≤ j - (j' + 1), e.segStart (j' + 1 + m) = e.segStart (j' + 1) := by
+      intro m hm
+      apply hconst
+      · omega
+      · omega
+    have hjump : ∀ m < j - (j' + 1), IsEnabledJump e (j' + 1 + m) := fun m _ => (hinf (j'+1+m)).2
+    have hsub := thresholdSet_hybridCascade_subset e (j' + 1) hTheta hrP1 (j - (j' + 1))
+      hinstant hjump (j - (j' + 1)) (le_refl _)
+    have hidx : j' + 1 + (j - (j' + 1)) = j := by omega
+    rw [hidx] at hsub
+    have hmemj : nodeAt e hinf j
+        ∈ thresholdSet (stateVecToContinuousState (e.state j (e.segStart (j' + 1)))) Theta := by
+      have := mem_thresholdSet_nodeAt e hinf j
+      rwa [heq] at this
+    have hmemj'1 : nodeAt e hinf j
+        ∈ thresholdSet (stateVecToContinuousState (e.state (j' + 1) (e.segStart (j' + 1))))
+          Theta := hsub hmemj
+    rw [hnode] at hmemj'1
+    exact notMem_thresholdSet_succ_nodeAt e hTheta hrP1 hinf j' hmemj'1
+
+end HybridCascadeBound
+
+/-! ## Continuité de `P_i` à travers le Kairos d'un autre nœud
+
+Dernier ingrédient avant l'assemblage du délai anti-Zénon (`P_lt_Theta_on_delay_window`) sur une
+`HybridExecution` : la fenêtre de délai `[t_*,t_*+δ)` peut chevaucher plusieurs maillons `j→j+1`
+si un AUTRE nœud franchit le seuil entre-temps. Comme `fullJumpStep` laisse `P` inchangée pour tout
+nœud différent du nœud sélectionné (`jumpStep_P_eq_self`, `fullJumpStep_P_eq_jumpStep_P`), `P_i`
+ne « voit » pas ces sauts d'autres nœuds : elle reste continue à travers eux. Ce recollement porte
+uniquement sur `P_i` (pas `H_i`,`V_i` : `fullJumpStep_H` montre que `H` n'est JAMAIS modifiée par
+un saut, quel que soit le nœud). -/
+
+section AntiZenoGluing
+
+variable {G0 : Graph N} {lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 : ℝ}
+  {u : ℝ → Fin N → InternalVec d} {Theta rP rV : ℝ} {t0 : ℝ} {x0 : StateVec N d}
+  (e : HybridExecution G0 lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u Theta rP rV
+    t0 x0)
+  (j : ℕ)
+
+/-- **`P_i` continue à travers un maillon `j→j+1` si `i` n'est pas le nœud sauteur.** Quand
+`IsEnabledJump e j` est réalisé et que `i` diffère du nœud sélectionné à cette étape, la pression
+de `i` à la fin du segment `j` et au début du segment `j+1` coïncide. -/
+theorem state_succ_P_eq_of_isEnabledJump_of_ne_jumpNode
+    (hjump : IsEnabledJump e j) (i : Fin N)
+    (hi : i ≠ jumpNode (stateVecToContinuousState (e.state j (e.segStart (j + 1)))) Theta
+      hjump.choose) :
+    (stateVecToContinuousState (e.state (j + 1) (e.segStart (j + 1)))).P i
+      = (stateVecToContinuousState (e.state j (e.segStart (j + 1)))).P i := by
+  obtain ⟨h, _, hstate⟩ := hjump
+  rw [hstate, stateVecToContinuousState_continuousStateToStateVec]
+  have hP := congrFun (fullJumpStep_P_eq_jumpStep_P
+    (stateVecToContinuousState (e.state j (e.segStart (j + 1)))) Theta rP rV) i
+  rw [hP]
+  exact jumpStep_P_eq_self (stateVecToContinuousState (e.state j (e.segStart (j + 1)))) Theta rP
+    h i hi
+
+/-- **Recollement du saut.** Si `P_i` est STRICTEMENT sous `Θ` juste avant le maillon `m→m+1`,
+alors `i` n'est pas le nœud sélectionné à cette étape (sinon `GuardActive`/`mem_thresholdSet`
+donneraient `P_i=Θ`, contredisant la stricte inégalité) — donc `P_i` continue inchangée
+(`state_succ_P_eq_of_isEnabledJump_of_ne_jumpNode`) et hérite de toute majoration déjà acquise
+juste avant le saut. Ingrédient central du recollement multi-segments : ne suppose JAMAIS que `i`
+n'est pas le nœud sauteur, le déduit à chaque étape de la majoration déjà en main. -/
+theorem carry_P_bound_across_step
+    (hinf : HasInfiniteJumps e) (m : ℕ) (i : Fin N) (V : ℝ)
+    (hstrict : (stateVecToContinuousState (e.state m (e.segStart (m + 1)))).P i < Theta)
+    (hle : (stateVecToContinuousState (e.state m (e.segStart (m + 1)))).P i ≤ V) :
+    (stateVecToContinuousState (e.state (m + 1) (e.segStart (m + 1)))).P i ≤ V := by
+  have hjump : IsEnabledJump e m := (hinf m).2
+  have hne : i ≠ jumpNode (stateVecToContinuousState (e.state m (e.segStart (m + 1)))) Theta
+      hjump.choose := by
+    intro heq
+    have hmem := jumpNode_mem_thresholdSet
+      (stateVecToContinuousState (e.state m (e.segStart (m + 1)))) Theta hjump.choose
+    rw [← heq, mem_thresholdSet] at hmem
+    exact absurd hmem (ne_of_lt hstrict)
+  rw [state_succ_P_eq_of_isEnabledJump_of_ne_jumpNode e m hjump i hne]
+  exact hle
+
+/-- **Délai anti-Zénon pour un nœud fixé, le long d'une `HybridExecution`.** Si `i` est le nœud
+sélectionné à l'étape `j0` (`nodeAt e hinf j0 = i`), alors tant que le temps physique reste dans
+la fenêtre `[t_\star,t_\star+\delta)` (`t_\star:=segStart(j0+1)`, l'instant du saut — `state j0`
+porte la valeur PRÉ-saut, `state (j0+1)` la valeur POST-saut, à ne jamais confondre : la
+contradiction ci-dessous compare toujours deux valeurs PRÉ-saut de la MÊME fonction `state`),
+`P_i` reste majorée par la droite affine `B(t)=r_PΘ+(κ₁+κ₂)R_T(t-t_\star)`.
+
+Récurrence sur l'indice hybride `m` à partir de `j0+1` — PAS sur un nombre de segments connu à
+l'avance. À chaque étape, maillon de cascade ou véritable segment de flot, LE FAIT QUE `i` NE SOIT
+PAS LE NŒUD SAUTEUR à cette étape n'est jamais supposé : il est déduit (`carry_P_bound_across_step`)
+de la majoration STRICTE déjà acquise, qui exclurait `GuardActive`/`P_i=Θ` si `i` avait été
+sélectionné. Pour un véritable segment, la majoration est prolongée jusqu'à la fin du segment via
+`image_le_of_deriv_right_le_deriv_boundary`, alimenté par `hasDerivWithinAt_P_of_volterra_on` +
+`hasDerivWithinAt_Ici_of_Icc`.
+
+**Admissibilité (`hPnonneg`) et borne uniforme (`hRT`) sont prises en hypothèses**, comme `R_T`
+l'était déjà dans `P_lt_Theta_on_delay_window` : leur instanciation depuis l'existence globale du
+flot (pièce A) n'est pas le sujet de cet incrément.
+
+**Extension d'une majoration affine du début à la fin d'un segment.** Si `P_i` est majorée par
+`B(t):=r_PΘ+K(t-t_\star)` au DÉBUT du segment `j` (`state j` en `segStart j`), et que
+`segStart(j+1)` reste dans la fenêtre (`segStart(j+1)<t_\star+\delta`), alors `P_i` reste majorée
+par `B` — en particulier strictement sous `Θ` une fois combiné avec la fenêtre — à la FIN du
+segment `j` (`state j` en `segStart(j+1)`, la valeur PRÉ-saut). Couvre uniformément les deux cas
+`IsInstantStep`/`IsGenuineFlowStep` : cascade (`segStart j=segStart(j+1)`, trivial par
+réécriture) et vrai segment de flot (`image_le_of_deriv_right_le_deriv_boundary`, alimenté par
+`hasDerivWithinAt_P_of_volterra_on`+`hasDerivWithinAt_Ici_of_Icc`). Extrait de l'ancien cas
+`succ` de `P_le_affine_on_delay_window_of_hybridExecution`, dont c'était le véritable contenu
+local à UN segment — ici sans aucune mention de `HasInfiniteJumps`/`nodeAt` : la dynamique des
+sauts n'intervient qu'en amont (valeur `hle_start`) et en aval (`carry_P_bound_across_step`). -/
+theorem P_le_affine_at_segment_end_of_le_at_start
+    (hkappa1 : 0 ≤ kappa1) (hkappa2 : 0 ≤ kappa2) (hkappa3 : 0 ≤ kappa3) (RT : ℝ)
+    (j : ℕ) (i : Fin N) (tstar : ℝ)
+    (hflow : IsFlowSegment e j)
+    (hPnonneg : ∀ t : ℝ, 0 ≤ (stateVecToContinuousState (e.state j t)).P i)
+    (hRT : ∀ t : ℝ, ‖(stateVecToContinuousState (e.state j t)).H i‖ ≤ RT
+      ∧ ‖(stateVecToContinuousState (e.state j t)).V i‖ ≤ RT)
+    (hle_start : (stateVecToContinuousState (e.state j (e.segStart j))).P i
+      ≤ rP * Theta + (kappa1 + kappa2) * RT * (e.segStart j - tstar))
+    (hwin : e.segStart (j + 1) < tstar + (1 - rP) * Theta / ((kappa1 + kappa2) * RT)) :
+    (stateVecToContinuousState (e.state j (e.segStart (j + 1)))).P i
+      ≤ rP * Theta + (kappa1 + kappa2) * RT * (e.segStart (j + 1) - tstar) := by
+  have hBderiv : ∀ x : ℝ, HasDerivAt
+      (fun t => rP * Theta + (kappa1 + kappa2) * RT * (t - tstar))
+      ((kappa1 + kappa2) * RT) x := by
+    intro x
+    have h1 : HasDerivAt (fun y : ℝ => y - tstar) (1 : ℝ) x :=
+      (hasDerivAt_id x).sub_const tstar
+    have h2 : HasDerivAt (fun y : ℝ => (kappa1 + kappa2) * RT * (y - tstar))
+        ((kappa1 + kappa2) * RT) x := by
+      simpa using h1.const_mul ((kappa1 + kappa2) * RT)
+    simpa using h2.const_add (rP * Theta)
+  have hBcont : Continuous (fun t => rP * Theta + (kappa1 + kappa2) * RT * (t - tstar)) :=
+    continuous_iff_continuousAt.mpr (fun x => (hBderiv x).continuousAt)
+  by_cases hcasc : e.segStart j = e.segStart (j + 1)
+  · have hval : (stateVecToContinuousState (e.state j (e.segStart (j + 1)))).P i
+        = (stateVecToContinuousState (e.state j (e.segStart j))).P i := by
+      rw [hcasc]
+    rw [hval, ← hcasc]
+    exact hle_start
+  · have hgenuine : e.segStart j < e.segStart (j + 1) :=
+      lt_of_le_of_ne (e.segStart_mono (Nat.le_succ j)) hcasc
+    have hcontH := (hflow.2.2 i).1
+    have hcontV := (hflow.2.2 i).2.1
+    have hcontP := (hflow.2.2 i).2.2.1
+    have hvolt := (hflow.2.2 i).2.2.2
+    have hf' : ∀ x ∈ Ico (e.segStart j) (e.segStart (j + 1)),
+        HasDerivWithinAt (fun s => (stateVecToContinuousState (e.state j s)).P i)
+          (F_A_P kappa1 kappa2 kappa3 (stateVecToContinuousState (e.state j x)) i)
+          (Ici x) x := by
+      intro x hx
+      have hIcc := hasDerivWithinAt_P_of_volterra_on kappa1 kappa2 kappa3
+        (fun s => stateVecToContinuousState (e.state j s)) i
+        (e.segStart j) (e.segStart (j + 1))
+        hcontH hcontV hcontP hvolt x ⟨hx.1, hx.2.le⟩
+      exact hasDerivWithinAt_Ici_of_Icc hx.1 hx.2 hIcc
+    have hB' : ∀ x ∈ Ico (e.segStart j) (e.segStart (j + 1)),
+        HasDerivWithinAt (fun t => rP * Theta + (kappa1 + kappa2) * RT * (t - tstar))
+          ((kappa1 + kappa2) * RT) (Ici x) x :=
+      fun x _ => (hBderiv x).hasDerivWithinAt
+    have hbound : ∀ x ∈ Ico (e.segStart j) (e.segStart (j + 1)),
+        F_A_P kappa1 kappa2 kappa3 (stateVecToContinuousState (e.state j x)) i
+          ≤ (kappa1 + kappa2) * RT := by
+      intro x _
+      have hRTx := hRT x
+      have hPnn := hPnonneg x
+      show kappa1 * ‖(stateVecToContinuousState (e.state j x)).H i‖
+        + kappa2 * ‖(stateVecToContinuousState (e.state j x)).V i‖
+        - kappa3 * (stateVecToContinuousState (e.state j x)).P i
+        ≤ (kappa1 + kappa2) * RT
+      have h1 : kappa1 * ‖(stateVecToContinuousState (e.state j x)).H i‖
+          ≤ kappa1 * RT := mul_le_mul_of_nonneg_left hRTx.1 hkappa1
+      have h2 : kappa2 * ‖(stateVecToContinuousState (e.state j x)).V i‖
+          ≤ kappa2 * RT := mul_le_mul_of_nonneg_left hRTx.2 hkappa2
+      have h3 : 0 ≤ kappa3 * (stateVecToContinuousState (e.state j x)).P i :=
+        mul_nonneg hkappa3 hPnn
+      nlinarith [h1, h2, h3]
+    exact image_le_of_deriv_right_le_deriv_boundary hcontP hf' hle_start hBcont.continuousOn hB'
+      hbound (right_mem_Icc.mpr hgenuine.le)
+
+theorem P_le_affine_on_delay_window_of_hybridExecution
+    (hTheta : 0 < Theta) (hrP1 : rP < 1)
+    (hkappa1 : 0 ≤ kappa1) (hkappa2 : 0 ≤ kappa2) (hkappa3 : 0 ≤ kappa3)
+    (RT : ℝ) (hK : 0 < (kappa1 + kappa2) * RT)
+    (hinf : HasInfiniteJumps e) (j0 : ℕ) (i : Fin N) (hj0 : nodeAt e hinf j0 = i)
+    (hPnonneg : ∀ (m : ℕ) (t : ℝ), 0 ≤ (stateVecToContinuousState (e.state m t)).P i)
+    (hRT : ∀ (m : ℕ) (t : ℝ), ‖(stateVecToContinuousState (e.state m t)).H i‖ ≤ RT
+      ∧ ‖(stateVecToContinuousState (e.state m t)).V i‖ ≤ RT) :
+    ∀ m : ℕ, e.segStart (j0 + 1 + m)
+        < e.segStart (j0 + 1) + (1 - rP) * Theta / ((kappa1 + kappa2) * RT) →
+      (stateVecToContinuousState (e.state (j0 + 1 + m) (e.segStart (j0 + 1 + m)))).P i
+        ≤ rP * Theta
+          + (kappa1 + kappa2) * RT * (e.segStart (j0 + 1 + m) - e.segStart (j0 + 1)) := by
+  intro m
+  induction m with
+  | zero =>
+    intro _
+    have hPeq : (stateVecToContinuousState (e.state (j0 + 1) (e.segStart (j0 + 1)))).P i
+        = rP * Theta := by
+      have hstate := (hinf j0).2.choose_spec.2
+      rw [hstate, stateVecToContinuousState_continuousStateToStateVec]
+      have hP := congrFun (fullJumpStep_P_eq_jumpStep_P
+        (stateVecToContinuousState (e.state j0 (e.segStart (j0 + 1)))) Theta rP rV) i
+      rw [hP, ← hj0]
+      exact jumpStep_P_jumpNode
+        (stateVecToContinuousState (e.state j0 (e.segStart (j0 + 1)))) Theta rP (hinf j0).2.choose
+    have heq0 : j0 + 1 + 0 = j0 + 1 := rfl
+    rw [heq0, hPeq]
+    have hz : e.segStart (j0 + 1) - e.segStart (j0 + 1) = 0 := sub_self _
+    rw [hz, mul_zero, add_zero]
+
+  | succ m ih =>
+    show e.segStart (j0 + 1 + m + 1)
+        < e.segStart (j0 + 1) + (1 - rP) * Theta / ((kappa1 + kappa2) * RT) →
+      (stateVecToContinuousState (e.state (j0 + 1 + m + 1) (e.segStart (j0 + 1 + m + 1)))).P i
+        ≤ rP * Theta
+          + (kappa1 + kappa2) * RT * (e.segStart (j0 + 1 + m + 1) - e.segStart (j0 + 1))
+    intro hwin
+    have hle_mono : e.segStart (j0 + 1 + m) ≤ e.segStart (j0 + 1 + m + 1) :=
+      e.segStart_mono (by omega)
+    have hwin_m : e.segStart (j0 + 1 + m)
+        < e.segStart (j0 + 1) + (1 - rP) * Theta / ((kappa1 + kappa2) * RT) :=
+      lt_of_le_of_lt hle_mono hwin
+    have hIH := ih hwin_m
+    have hflow : IsFlowSegment e (j0 + 1 + m) := (hinf (j0 + 1 + m)).1
+    have hle_end := P_le_affine_at_segment_end_of_le_at_start e hkappa1 hkappa2 hkappa3 RT
+      (j0 + 1 + m) i (e.segStart (j0 + 1)) hflow (hPnonneg (j0 + 1 + m)) (hRT (j0 + 1 + m))
+      hIH hwin
+    have hstrict_end : (stateVecToContinuousState
+        (e.state (j0 + 1 + m) (e.segStart (j0 + 1 + m + 1)))).P i < Theta := by
+      have hBlt : rP * Theta
+          + (kappa1 + kappa2) * RT
+            * (e.segStart (j0 + 1 + m + 1) - e.segStart (j0 + 1)) < Theta := by
+        have hlt : e.segStart (j0 + 1 + m + 1) - e.segStart (j0 + 1)
+            < (1 - rP) * Theta / ((kappa1 + kappa2) * RT) := by linarith [hwin]
+        have hmul := (lt_div_iff₀ hK).mp hlt
+        nlinarith [hmul]
+      exact lt_of_le_of_lt hle_end hBlt
+    exact carry_P_bound_across_step e hinf (j0 + 1 + m) i
+      (rP * Theta
+        + (kappa1 + kappa2) * RT * (e.segStart (j0 + 1 + m + 1) - e.segStart (j0 + 1)))
+      hstrict_end hle_end
+
+/-- **Majoration stricte juste avant un ressaut potentiel.** Combine la majoration déjà établie au
+DÉBUT du segment `j0+1+m` (`P_le_affine_on_delay_window_of_hybridExecution`) avec l'extension
+`P_le_affine_at_segment_end_of_le_at_start` pour la prolonger jusqu'à la fin de CE segment — la
+valeur PRÉ-saut testée par `nodeAt`. Le pont manquant entre « majoration aux débuts de segment »
+et « `i` ne peut pas être à nouveau le nœud sélectionné dans la fenêtre ». -/
+theorem P_lt_Theta_pre_jump_of_hybridExecution
+    (hTheta : 0 < Theta) (hrP1 : rP < 1)
+    (hkappa1 : 0 ≤ kappa1) (hkappa2 : 0 ≤ kappa2) (hkappa3 : 0 ≤ kappa3)
+    (RT : ℝ) (hK : 0 < (kappa1 + kappa2) * RT)
+    (hinf : HasInfiniteJumps e) (j0 : ℕ) (i : Fin N) (hj0 : nodeAt e hinf j0 = i)
+    (hPnonneg : ∀ (m : ℕ) (t : ℝ), 0 ≤ (stateVecToContinuousState (e.state m t)).P i)
+    (hRT : ∀ (m : ℕ) (t : ℝ), ‖(stateVecToContinuousState (e.state m t)).H i‖ ≤ RT
+      ∧ ‖(stateVecToContinuousState (e.state m t)).V i‖ ≤ RT)
+    (m : ℕ) (hwin : e.segStart (j0 + 1 + m + 1)
+      < e.segStart (j0 + 1) + (1 - rP) * Theta / ((kappa1 + kappa2) * RT)) :
+    (stateVecToContinuousState (e.state (j0 + 1 + m) (e.segStart (j0 + 1 + m + 1)))).P i
+      < Theta := by
+  have hle_mono : e.segStart (j0 + 1 + m) ≤ e.segStart (j0 + 1 + m + 1) :=
+    e.segStart_mono (by omega)
+  have hwin_m : e.segStart (j0 + 1 + m)
+      < e.segStart (j0 + 1) + (1 - rP) * Theta / ((kappa1 + kappa2) * RT) :=
+    lt_of_le_of_lt hle_mono hwin
+  have hle_start := P_le_affine_on_delay_window_of_hybridExecution e hTheta hrP1 hkappa1 hkappa2
+    hkappa3 RT hK hinf j0 i hj0 hPnonneg hRT m hwin_m
+  have hflow : IsFlowSegment e (j0 + 1 + m) := (hinf (j0 + 1 + m)).1
+  have hle_end := P_le_affine_at_segment_end_of_le_at_start e hkappa1 hkappa2 hkappa3 RT
+    (j0 + 1 + m) i (e.segStart (j0 + 1)) hflow (hPnonneg (j0 + 1 + m)) (hRT (j0 + 1 + m))
+    hle_start hwin
+  have hBlt : rP * Theta
+      + (kappa1 + kappa2) * RT * (e.segStart (j0 + 1 + m + 1) - e.segStart (j0 + 1)) < Theta := by
+    have hlt : e.segStart (j0 + 1 + m + 1) - e.segStart (j0 + 1)
+        < (1 - rP) * Theta / ((kappa1 + kappa2) * RT) := by linarith [hwin]
+    have hmul := (lt_div_iff₀ hK).mp hlt
+    nlinarith [hmul]
+  exact lt_of_le_of_lt hle_end hBlt
+
+/-- **Séparation temporelle minimale entre deux sauts d'un même nœud.** Pour toute paire
+d'indices `j0<j` sélectionnant le MÊME nœud (`nodeAt e hinf j0 = nodeAt e hinf j`), les instants
+de saut `segStart(j0+1)` et `segStart(j+1)` sont séparés d'au moins `δ=(1-r_P)Θ/K`. Contraposée
+directe de `P_lt_Theta_pre_jump_of_hybridExecution` : si la séparation était `<δ`, `i` ne
+pourrait pas être de nouveau le nœud sélectionné à l'étape `j` (sa pression y serait strictement
+sous `Θ`, alors que `nodeAt e hinf j=i` force `P_i=Θ` exactement, via `mem_thresholdSet_nodeAt`).
+Vaut pour TOUTE paire, pas seulement deux sauts consécutifs de `i` — pas besoin de formaliser
+« le prochain saut de `i` ». Le résultat public central de la couche « séparation temporelle » :
+toute la dynamique IWS a disparu de l'énoncé, ne reste qu'une contrainte sur `segStart`. -/
+theorem segStart_succ_add_delay_le_of_same_node
+    (hTheta : 0 < Theta) (hrP1 : rP < 1)
+    (hkappa1 : 0 ≤ kappa1) (hkappa2 : 0 ≤ kappa2) (hkappa3 : 0 ≤ kappa3)
+    (RT : ℝ) (hK : 0 < (kappa1 + kappa2) * RT)
+    (hinf : HasInfiniteJumps e) (i : Fin N)
+    (hPnonneg : ∀ (m : ℕ) (t : ℝ), 0 ≤ (stateVecToContinuousState (e.state m t)).P i)
+    (hRT : ∀ (m : ℕ) (t : ℝ), ‖(stateVecToContinuousState (e.state m t)).H i‖ ≤ RT
+      ∧ ‖(stateVecToContinuousState (e.state m t)).V i‖ ≤ RT)
+    (j0 j : ℕ) (hlt : j0 < j)
+    (hj0 : nodeAt e hinf j0 = i) (hj : nodeAt e hinf j = i) :
+    e.segStart (j0 + 1) + (1 - rP) * Theta / ((kappa1 + kappa2) * RT) ≤ e.segStart (j + 1) := by
+  obtain ⟨m, hm⟩ : ∃ m, j = j0 + 1 + m := ⟨j - (j0 + 1), by omega⟩
+  subst hm
+  by_contra hcon
+  push Not at hcon
+  have hstrict := P_lt_Theta_pre_jump_of_hybridExecution e hTheta hrP1 hkappa1 hkappa2 hkappa3 RT
+    hK hinf j0 i hj0 hPnonneg hRT m hcon
+  have heqTheta : (stateVecToContinuousState
+      (e.state (j0 + 1 + m) (e.segStart (j0 + 1 + m + 1)))).P i = Theta := by
+    have hmem := mem_thresholdSet_nodeAt e hinf (j0 + 1 + m)
+    rw [hj] at hmem
+    exact (mem_thresholdSet _ Theta i).mp hmem
+  exact absurd heqTheta (ne_of_lt hstrict)
+
+end AntiZenoGluing
+
+/-! ## Assemblage final : absence de Zénon
+
+Dernière pièce de `prop:A-absence-zenon` : combine la séparation temporelle minimale entre deux
+sauts d'un même nœud (`segStart_succ_add_delay_le_of_same_node`) avec le comptage combinatoire
+pur (`card_le_one_add_div_of_pairwise_sep`) et l'injectivité indices/temps sur une fibre de
+`nodeAt` (`nodeAt_injOn_of_segStart_succ_eq`) : si `segStart` était majorée par un `T`, chacun des
+`N` nœuds ne pourrait sauter qu'un nombre BORNÉ de fois avant `T` — mais `HasInfiniteJumps` donne
+un nœud sauteur à CHAQUE indice, sans borne, contradiction par un argument de tiroirs élémentaire
+(les deux ingrédients difficiles — séparation métrique et injectivité — sont déjà en main, pas
+besoin d'un lemme Mathlib générique de pigeonhole). -/
+
+section NonZenoAssembly
+
+variable {G0 : Graph N} {lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 : ℝ}
+  {u : ℝ → Fin N → InternalVec d} {Theta rP rV : ℝ} {t0 : ℝ} {x0 : StateVec N d}
+  (e : HybridExecution G0 lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u Theta rP rV
+    t0 x0)
+
+/-- **Absence de Zénon** (`prop:A-absence-zenon`) : sous `r_P<1` et une borne uniforme `R_T` sur
+`H_i,V_i`, valable pour TOUS les nœuds et TOUT temps, une exécution à sauts infinis ne peut pas
+accumuler ses temps de saut — `segStart` n'est majorée par aucun `T`. -/
+theorem isNonZeno_of_hasInfiniteJumps
+    (hTheta : 0 < Theta) (hrP1 : rP < 1)
+    (hkappa1 : 0 ≤ kappa1) (hkappa2 : 0 ≤ kappa2) (hkappa3 : 0 ≤ kappa3)
+    (RT : ℝ) (hK : 0 < (kappa1 + kappa2) * RT)
+    (hinf : HasInfiniteJumps e)
+    (hPnonneg : ∀ (i : Fin N) (m : ℕ) (t : ℝ), 0 ≤ (stateVecToContinuousState (e.state m t)).P i)
+    (hRT : ∀ (i : Fin N) (m : ℕ) (t : ℝ), ‖(stateVecToContinuousState (e.state m t)).H i‖ ≤ RT
+      ∧ ‖(stateVecToContinuousState (e.state m t)).V i‖ ≤ RT) :
+    IsNonZeno e := by
+  by_contra hzeno
+  unfold IsNonZeno at hzeno
+  push Not at hzeno
+  obtain ⟨T, hT⟩ := hzeno
+  have hdelta_pos : 0 < (1 - rP) * Theta / ((kappa1 + kappa2) * RT) := deltaT_pos hTheta hrP1 hK
+  obtain ⟨M, hM⟩ : ∃ M : ℕ,
+      1 + (T - e.segStart 0) / ((1 - rP) * Theta / ((kappa1 + kappa2) * RT)) < (M : ℝ) :=
+    exists_nat_gt _
+  have hfiber_le : ∀ i : Fin N,
+      ((Finset.range (N * M + 1)).filter (fun j => nodeAt e hinf j = i)).card ≤ M := by
+    intro i
+    have hinj : Set.InjOn (fun j => e.segStart (j + 1))
+        ↑((Finset.range (N * M + 1)).filter (fun j => nodeAt e hinf j = i)) := by
+      intro x hx y hy hxy
+      rw [Finset.mem_coe, Finset.mem_filter] at hx hy
+      have hnode : nodeAt e hinf x = nodeAt e hinf y := hx.2.trans hy.2.symm
+      exact nodeAt_injOn_of_segStart_succ_eq e x hTheta hrP1 hinf y hxy hnode
+    have hcardeq : ((Finset.range (N * M + 1)).filter (fun j => nodeAt e hinf j = i)).card
+        = (((Finset.range (N * M + 1)).filter (fun j => nodeAt e hinf j = i)).image
+            (fun j => e.segStart (j + 1))).card :=
+      (Finset.card_image_of_injOn hinj).symm
+    have hsub : ∀ x ∈ (((Finset.range (N * M + 1)).filter
+        (fun j => nodeAt e hinf j = i)).image (fun j => e.segStart (j + 1))),
+        e.segStart 0 ≤ x ∧ x ≤ T := by
+      intro x hx
+      obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp hx
+      exact ⟨e.segStart_mono (Nat.zero_le _), hT (j + 1)⟩
+    have hsep : ∀ x ∈ (((Finset.range (N * M + 1)).filter
+        (fun j => nodeAt e hinf j = i)).image (fun j => e.segStart (j + 1))),
+        ∀ y ∈ (((Finset.range (N * M + 1)).filter
+          (fun j => nodeAt e hinf j = i)).image (fun j => e.segStart (j + 1))), x ≠ y →
+        (1 - rP) * Theta / ((kappa1 + kappa2) * RT) ≤ |x - y| := by
+      intro x hx y hy hxy
+      obtain ⟨j, hjmem, rfl⟩ := Finset.mem_image.mp hx
+      obtain ⟨k, hkmem, rfl⟩ := Finset.mem_image.mp hy
+      have hjnode : nodeAt e hinf j = i := (Finset.mem_filter.mp hjmem).2
+      have hknode : nodeAt e hinf k = i := (Finset.mem_filter.mp hkmem).2
+      rcases lt_trichotomy j k with hjk | hjk | hjk
+      · have hgap := segStart_succ_add_delay_le_of_same_node e hTheta hrP1 hkappa1 hkappa2
+          hkappa3 RT hK hinf i (hPnonneg i) (hRT i) j k hjk hjnode hknode
+        rw [abs_of_nonpos (by linarith)]
+        linarith
+      · exact absurd (congrArg (fun j => e.segStart (j + 1)) hjk) hxy
+      · have hgap := segStart_succ_add_delay_le_of_same_node e hTheta hrP1 hkappa1 hkappa2
+          hkappa3 RT hK hinf i (hPnonneg i) (hRT i) k j hjk hknode hjnode
+        rw [abs_of_nonneg (by linarith)]
+        linarith
+    have hcardR := card_le_one_add_div_of_pairwise_sep hdelta_pos (hT 0) hsub hsep
+    rw [← hcardeq] at hcardR
+    have hcardR' : ((((Finset.range (N * M + 1)).filter
+        (fun j => nodeAt e hinf j = i)).card : ℝ)) < (M : ℝ) := lt_of_le_of_lt hcardR hM
+    exact_mod_cast hcardR'.le
+  have hmaps : Set.MapsTo (nodeAt e hinf) ↑(Finset.range (N * M + 1))
+      ↑(Finset.univ : Finset (Fin N)) := fun j _ => Finset.mem_univ _
+  have hcard_eq : (Finset.range (N * M + 1)).card = ∑ i : Fin N,
+      ((Finset.range (N * M + 1)).filter (fun j => nodeAt e hinf j = i)).card :=
+    Finset.card_eq_sum_card_fiberwise hmaps
+  rw [Finset.card_range] at hcard_eq
+  have hle_total : (N * M + 1 : ℕ) ≤ N * M := by
+    calc N * M + 1 = ∑ i : Fin N,
+          ((Finset.range (N * M + 1)).filter (fun j => nodeAt e hinf j = i)).card := hcard_eq
+      _ ≤ ∑ _i : Fin N, M := Finset.sum_le_sum (fun i _ => hfiber_le i)
+      _ = N * M := by simp
+  omega
+
+end NonZenoAssembly
+
+/-! ## Borne sur `P_i` par variation de la constante
+
+`τ_i` a déjà sa borne globale (`norm_tau_le_max`, via le lemme générique
+`norm_tau_le_max_of_variationOfConstants` de `Relational.lean`), explicitement étiquetée comme
+composante de `prop:A-non-explosion-flot`. `P_i` n'a pour l'instant que sa représentation
+explicite (`P_eq_variationOfConstants`) : il lui manque le même style de borne. Le schéma de
+preuve est identique (facteur intégrant + majoration de l'intégrale), mais en arithmétique réelle
+SCALAIRE (`P_i:ℝ`, pas `InternalVec d`) — d'où `abs_le_max_of_variationOfConstants` ci-dessous,
+un analogue direct de `norm_tau_le_max_of_variationOfConstants` où le forçage vectoriel borné
+`α•blockTanh(H_i)` (borné par `√d`) est remplacé par un forçage scalaire `g` borné par une
+constante `C` quelconque — ce qui, pour `P_i`, sera `g(s)=κ₁‖H_i(s)‖+κ₂‖V_i(s)‖`, borné par
+`C=(κ₁+κ₂)R` dès que `‖H_i‖,‖V_i‖≤R`. -/
+
+section PressureBound
+
+/-- **Variation de la constante, cas scalaire борné** : si `p(t)=e^{-κ(t-t0)}p(t0)
++∫_{t0}^t e^{-κ(t-s)}g(s)\,ds` avec `κ>0` et `|g|≤C` sur `[t0,t]` (et SEULEMENT là : `g` n'a besoin
+d'être borné que sur l'intervalle d'intégration effectivement utilisé, cf.
+`intervalIntegral.norm_integral_le_of_norm_le`, dont l'hypothèse est déjà de cette forme
+conditionnelle), alors `p` reste dans `[-max(|p(t0)|,C/κ),\ max(|p(t0)|,C/κ)]`. Même schéma de
+preuve que `norm_tau_le_max_of_variationOfConstants` (`Relational.lean`), simplifié : arithmétique
+réelle (`*`,`abs`) au lieu de vectorielle (`•`,`‖·‖`). -/
+theorem abs_le_max_of_variationOfConstants
+    {t0 t κ C : ℝ} (hκ : 0 < κ) (hC : 0 ≤ C) (ht : t0 ≤ t)
+    (p g : ℝ → ℝ) (hg : ∀ s ∈ Set.Icc t0 t, |g s| ≤ C)
+    (hrep : p t = Real.exp (-κ * (t - t0)) * p t0
+        + ∫ s in t0..t, Real.exp (-κ * (t - s)) * g s) :
+    |p t| ≤ max |p t0| (C / κ) := by
+  have hderiv_phi : ∀ s : ℝ,
+      HasDerivAt (fun s => Real.exp (-κ * (t - s)) / κ) (Real.exp (-κ * (t - s))) s := by
+    intro s
+    have h1 : HasDerivAt (fun x => t - x) (-1 : ℝ) s := (hasDerivAt_id s).const_sub t
+    have h2 : HasDerivAt (fun x => -κ * (t - x)) (-κ * (-1)) s := h1.const_mul (-κ)
+    have h2' : HasDerivAt (fun x => -κ * (t - x)) κ s := by
+      have heq : (-κ * (-1) : ℝ) = κ := by ring
+      rwa [heq] at h2
+    have h3 : HasDerivAt (fun x => Real.exp (-κ * (t - x))) (Real.exp (-κ * (t - s)) * κ) s :=
+      h2'.exp
+    have h4 := h3.div_const κ
+    have heq2 : Real.exp (-κ * (t - s)) * κ / κ = Real.exp (-κ * (t - s)) :=
+      mul_div_cancel_right₀ _ hκ.ne'
+    rwa [heq2] at h4
+  have hcont_exp : Continuous (fun s : ℝ => Real.exp (-κ * (t - s))) :=
+    Real.continuous_exp.comp (continuous_const.mul (continuous_const.sub continuous_id))
+  have hcont_g : Continuous (fun s : ℝ => Real.exp (-κ * (t - s)) * C) :=
+    hcont_exp.mul continuous_const
+  have hint_exp : (∫ s in t0..t, Real.exp (-κ * (t - s)))
+      = 1 / κ - Real.exp (-κ * (t - t0)) / κ := by
+    have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt
+      (f := fun s => Real.exp (-κ * (t - s)) / κ)
+      (f' := fun s => Real.exp (-κ * (t - s)))
+      (a := t0) (b := t)
+      (fun s _ => hderiv_phi s) (hcont_exp.intervalIntegrable t0 t)
+    rw [hFTC, sub_self, mul_zero, Real.exp_zero]
+  have hbound_pt : ∀ s ∈ Set.Ioc t0 t,
+      ‖Real.exp (-κ * (t - s)) * g s‖ ≤ Real.exp (-κ * (t - s)) * C := by
+    intro s hs
+    rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (Real.exp_pos _).le]
+    exact mul_le_mul_of_nonneg_left (hg s ⟨hs.1.le, hs.2⟩) (Real.exp_pos _).le
+  have hnorm_int : ‖∫ s in t0..t, Real.exp (-κ * (t - s)) * g s‖
+      ≤ ∫ s in t0..t, Real.exp (-κ * (t - s)) * C :=
+    intervalIntegral.norm_integral_le_of_norm_le ht
+      (Filter.Eventually.of_forall hbound_pt) (hcont_g.intervalIntegrable t0 t)
+  have hint_g : (∫ s in t0..t, Real.exp (-κ * (t - s)) * C)
+      = (1 / κ - Real.exp (-κ * (t - t0)) / κ) * C := by
+    rw [intervalIntegral.integral_mul_const, hint_exp]
+  have hstep : |p t| ≤ Real.exp (-κ * (t - t0)) * |p t0|
+      + (1 / κ - Real.exp (-κ * (t - t0)) / κ) * C := by
+    have htri : |p t| ≤ |Real.exp (-κ * (t - t0)) * p t0|
+        + |∫ s in t0..t, Real.exp (-κ * (t - s)) * g s| := by
+      rw [hrep]; exact abs_add_le _ _
+    have hterm1 : |Real.exp (-κ * (t - t0)) * p t0| = Real.exp (-κ * (t - t0)) * |p t0| := by
+      rw [abs_mul, abs_of_nonneg (Real.exp_pos _).le]
+    have hterm2 : |∫ s in t0..t, Real.exp (-κ * (t - s)) * g s|
+        ≤ (1 / κ - Real.exp (-κ * (t - t0)) / κ) * C := by
+      have := hnorm_int.trans_eq hint_g
+      rwa [Real.norm_eq_abs] at this
+    linarith [htri, hterm1, hterm2]
+  have hc0 : 0 ≤ Real.exp (-κ * (t - t0)) := (Real.exp_pos _).le
+  have hc1 : Real.exp (-κ * (t - t0)) ≤ 1 := by
+    rw [← Real.exp_zero]
+    apply Real.exp_le_exp.mpr
+    nlinarith [mul_nonneg hκ.le (sub_nonneg.mpr ht)]
+  set c := Real.exp (-κ * (t - t0))
+  have hrhs_eq : c * |p t0| + (1 / κ - c / κ) * C
+      = c * |p t0| + (1 - c) * (C / κ) := by ring
+  rw [hrhs_eq] at hstep
+  have hle1 : |p t0| ≤ max |p t0| (C / κ) := le_max_left _ _
+  have hle2 : C / κ ≤ max |p t0| (C / κ) := le_max_right _ _
+  have e1 : c * |p t0| ≤ c * max |p t0| (C / κ) :=
+    mul_le_mul_of_nonneg_left hle1 hc0
+  have e2 : (1 - c) * (C / κ) ≤ (1 - c) * max |p t0| (C / κ) :=
+    mul_le_mul_of_nonneg_left hle2 (by linarith)
+  have hsum_eq : c * max |p t0| (C / κ) + (1 - c) * max |p t0| (C / κ) = max |p t0| (C / κ) := by
+    ring
+  linarith [hstep, e1, e2, hsum_eq]
+
+/-- **Borne globale sur `P_i`** (composante `P` de `prop:A-non-explosion-flot`, même statut que
+`norm_tau_le_max` pour `τ`) : le long d'une trajectoire de Carathéodory, si `‖H_i(s)‖,‖V_i(s)‖≤R`
+sur `[t0,t]` (et SEULEMENT là, cf. `abs_le_max_of_variationOfConstants` : contrairement au forçage
+de `τ`, inconditionnellement borné par `blockTanh`, celui de `P` ne l'est en général que via
+Grönwall sur l'intervalle considéré), alors `|P_i(t)| ≤ max(|P_i(t0)|,(κ₁+κ₂)R/κ₃)` pour tout
+`t≥t0`. Application directe de `abs_le_max_of_variationOfConstants` via
+`P_eq_variationOfConstants`. -/
+theorem abs_P_le_max (kappa1 kappa2 kappa3 : ℝ) (hkappa3 : 0 < kappa3) (hkappa1 : 0 ≤ kappa1)
+    (hkappa2 : 0 ≤ kappa2) (z : ℝ → ContinuousState N d) (i : Fin N) (t0 t : ℝ) (ht : t0 ≤ t)
+    (R : ℝ) (hR : ∀ s ∈ Set.Icc t0 t, ‖(z s).H i‖ ≤ R ∧ ‖(z s).V i‖ ≤ R)
+    (hzH : Continuous (fun s => (z s).H i)) (hzV : Continuous (fun s => (z s).V i))
+    (hzP : Continuous (fun s => (z s).P i))
+    (hvolterra : ∀ s, (z s).P i
+      = (z t0).P i + ∫ u in t0..s, F_A_P kappa1 kappa2 kappa3 (z u) i) :
+    |(z t).P i| ≤ max |(z t0).P i| ((kappa1 + kappa2) * R / kappa3) := by
+  have hrep := P_eq_variationOfConstants kappa1 kappa2 kappa3 z i t0 t hzH hzV hzP hvolterra
+  have ht0mem : t0 ∈ Set.Icc t0 t := ⟨le_refl t0, ht⟩
+  have hC : 0 ≤ (kappa1 + kappa2) * R := by
+    have hR0 : 0 ≤ R := le_trans (norm_nonneg _) (hR t0 ht0mem).1
+    have hsum : 0 ≤ kappa1 + kappa2 := by linarith
+    exact mul_nonneg hsum hR0
+  have hg : ∀ s ∈ Set.Icc t0 t,
+      |kappa1 * ‖(z s).H i‖ + kappa2 * ‖(z s).V i‖| ≤ (kappa1 + kappa2) * R := by
+    intro s hs
+    rw [abs_of_nonneg (by positivity)]
+    have h1 : kappa1 * ‖(z s).H i‖ ≤ kappa1 * R :=
+      mul_le_mul_of_nonneg_left (hR s hs).1 hkappa1
+    have h2 : kappa2 * ‖(z s).V i‖ ≤ kappa2 * R :=
+      mul_le_mul_of_nonneg_left (hR s hs).2 hkappa2
+    nlinarith [h1, h2]
+  exact abs_le_max_of_variationOfConstants hkappa3 hC ht
+    (fun r => (z r).P i) (fun s => kappa1 * ‖(z s).H i‖ + kappa2 * ‖(z s).V i‖) hg hrep
+
+end PressureBound
+
+/-! ## Borne globale sur `StateVec N d` (début de l'étape 0.e)
+
+Recombine les trois bornes par composante — `Y`/Grönwall (`H`,`V`, via `gronwall_Y_forall`),
+`norm_tau_le_max` (`τ`) et `abs_P_le_max` (`P`) — en une seule borne sur la norme de
+`continuousStateToStateVec (z t)` (la norme sup `Prod`/`Pi` brute de `StateVec N d`, cf. le
+commentaire de `norm_stateVec_le` dans `VectorFieldBundle.lean`). `norm_stateVec_le_of_components`
+ci-dessous est la RÉCIPROQUE de `norm_stateVec_le` : elle reconstruit une borne sur `‖w‖` à partir
+de bornes par composante, avec la même recette que la fin de `norm_F_A_bundle_le`
+(`Prod.norm_def` + `pi_norm_le_iff_of_nonneg`). C'est le premier maillon de l'assemblage final visé
+par cette section : une borne UNIFORME sur `[t0,T]`, qui servira à itérer un nombre fini de fois
+(étape 0.e proprement dite) l'existence locale (`exists_local_solution_F_A_bundle`) et le
+recollement au saut (`exists_post_jump_solution_F_A_bundle`) sur un horizon `[0,T]` fixé. -/
+
+section StateVecNormBound
+
+private theorem norm_stateVec_le_of_components (w : StateVec N d) (R : ℝ) (hR : 0 ≤ R)
+    (hH : ∀ i, ‖w.1 i‖ ≤ R) (hV : ∀ i, ‖w.2.1 i‖ ≤ R) (hτ : ∀ i, ‖w.2.2.1 i‖ ≤ R)
+    (hP : ∀ i, |w.2.2.2 i| ≤ R) :
+    ‖w‖ ≤ R := by
+  rw [Prod.norm_def, Prod.norm_def, Prod.norm_def]
+  refine max_le ((pi_norm_le_iff_of_nonneg hR).2 hH)
+    (max_le ((pi_norm_le_iff_of_nonneg hR).2 hV)
+      (max_le ((pi_norm_le_iff_of_nonneg hR).2 hτ)
+        ((pi_norm_le_iff_of_nonneg hR).2 (fun i => by rw [Real.norm_eq_abs]; exact hP i))))
+
+/-- **Assemblage final** (étape 0.e, premier maillon) : combine `gronwall_Y_forall` (`H`,`V`, via
+`Y`), `norm_tau_le_max` (`τ`) et `abs_P_le_max` (`P`) en une borne UNIQUE `R`, valable pour TOUT
+`t∈[t0,T]`, sur `‖continuousStateToStateVec (z t)‖`. Forme existentielle (plutôt qu'une formule
+fermée explicite) : suffisant pour nourrir `exists_local_solution_F_A_bundle`/
+`exists_post_jump_solution_F_A_bundle` dans l'itération finie à venir, et cohérent avec le texte,
+qui autorise déjà une borne `m_K(t)` libre (cf. le commentaire de `norm_F_A_bundle_le`,
+`VectorFieldBundle.lean`). Les hypothèses reprennent exactement celles des trois lemmes combinés
+(plus `hB:0≤B`, nécessaire pour que la borne de Grönwall reste croissante en `T`, ce qui est
+toujours le cas dans l'usage réel : `B=|ζ|√d+u_max`). -/
+theorem exists_norm_stateVec_le_uniform [NeZero N] (G : Graph N)
+    (alpha beta kappa1 kappa2 kappa3 : ℝ)
+    (hbeta : 0 < beta) (halpha : 0 ≤ alpha) (hkappa3 : 0 < kappa3) (hkappa1 : 0 ≤ kappa1)
+    (hkappa2 : 0 ≤ kappa2)
+    (z : ℝ → ContinuousState N d) (t0 T B : ℝ) (hT : t0 ≤ T) (hB : 0 ≤ B)
+    (hAC : AbsolutelyContinuousOnInterval (fun s => Y z s) t0 T)
+    (hcontY : Continuous (fun s => Y z s))
+    (hDini : ∀ᵐ t ∂volume.restrict (Set.Icc t0 T), deriv (fun s => Y z s) t ≤ Y z t + B)
+    (hzH : ∀ j, Continuous (fun s => (z s).H j))
+    (hzV : ∀ i, Continuous (fun s => (z s).V i))
+    (hztau : ∀ i, Continuous (fun s => (z s).tau i))
+    (hvolterra_tau : ∀ i, ∀ s, (z s).tau i
+      = (z t0).tau i + ∫ u in t0..s, F_A_tau G alpha beta (z u) i)
+    (hzP : ∀ i, Continuous (fun s => (z s).P i))
+    (hvolterra_P : ∀ i, ∀ s, (z s).P i
+      = (z t0).P i + ∫ u in t0..s, F_A_P kappa1 kappa2 kappa3 (z u) i) :
+    ∃ R : ℝ, 0 ≤ R ∧ ∀ t ∈ Set.Icc t0 T, ‖continuousStateToStateVec (z t)‖ ≤ R := by
+  set RY : ℝ := (Y z t0 + B) * Real.exp (T - t0) - B with hRYdef
+  have hYt0nn : 0 ≤ Y z t0 := Y_nonneg z t0
+  have hcoef : 0 ≤ Y z t0 + B := by linarith
+  have hRYbound : ∀ s ∈ Set.Icc t0 T, Y z s ≤ RY := by
+    intro s hs
+    have h1 := gronwall_Y_forall z t0 T B hT hAC hcontY hDini s hs
+    have h2 : Real.exp (s - t0) ≤ Real.exp (T - t0) := Real.exp_le_exp.mpr (by linarith [hs.2])
+    have h3 : (Y z t0 + B) * Real.exp (s - t0) ≤ (Y z t0 + B) * Real.exp (T - t0) :=
+      mul_le_mul_of_nonneg_left h2 hcoef
+    rw [hRYdef]; linarith [h1, h3]
+  have hHVbound : ∀ i, ∀ s ∈ Set.Icc t0 T, ‖(z s).H i‖ ≤ RY ∧ ‖(z s).V i‖ ≤ RY := by
+    intro i s hs
+    have hle := le_Y z s i
+    have hYs := hRYbound s hs
+    have hHnn : (0 : ℝ) ≤ ‖(z s).H i‖ := norm_nonneg _
+    have hVnn : (0 : ℝ) ≤ ‖(z s).V i‖ := norm_nonneg _
+    exact ⟨by linarith, by linarith⟩
+  have hRYnn : 0 ≤ RY := by
+    have h0 : t0 ∈ Set.Icc t0 T := ⟨le_refl t0, hT⟩
+    have hwit := (hHVbound (⟨0, Nat.pos_of_ne_zero (NeZero.ne N)⟩ : Fin N) t0 h0).1
+    linarith [norm_nonneg ((z t0).H (⟨0, Nat.pos_of_ne_zero (NeZero.ne N)⟩ : Fin N))]
+  set Rtau : ℝ := Finset.univ.sup' finUniv_nonempty
+    (fun i => max ‖(z t0).tau i‖ (alpha * Real.sqrt d / beta)) with hRtaudef
+  set RP : ℝ := Finset.univ.sup' finUniv_nonempty
+    (fun i => max |(z t0).P i| ((kappa1 + kappa2) * RY / kappa3)) with hRPdef
+  set RT : ℝ := max RY (max Rtau RP) with hRTdef
+  have hRY_le_RT : RY ≤ RT := le_max_left RY (max Rtau RP)
+  have hRtau_le_RT : Rtau ≤ RT := le_trans (le_max_left Rtau RP) (le_max_right RY (max Rtau RP))
+  have hRP_le_RT : RP ≤ RT := le_trans (le_max_right Rtau RP) (le_max_right RY (max Rtau RP))
+  have hRTnn : 0 ≤ RT := le_trans hRYnn hRY_le_RT
+  refine ⟨RT, hRTnn, ?_⟩
+  intro t ht
+  apply norm_stateVec_le_of_components (continuousStateToStateVec (z t)) RT hRTnn
+  · intro i
+    show ‖(z t).H i‖ ≤ RT
+    exact le_trans (hHVbound i t ht).1 hRY_le_RT
+  · intro i
+    show ‖(z t).V i‖ ≤ RT
+    exact le_trans (hHVbound i t ht).2 hRY_le_RT
+  · intro i
+    show ‖(z t).tau i‖ ≤ RT
+    have h1 := norm_tau_le_max G alpha beta hbeta halpha z i t0 t ht.1 hzH (hztau i)
+      (hvolterra_tau i)
+    have h2 : ‖(z t0).tau i‖ ⊔ alpha * Real.sqrt d / beta ≤ Rtau :=
+      Finset.le_sup' (fun i => max ‖(z t0).tau i‖ (alpha * Real.sqrt d / beta))
+        (Finset.mem_univ i)
+    exact le_trans h1 (le_trans h2 hRtau_le_RT)
+  · intro i
+    show |(z t).P i| ≤ RT
+    have hRsub : ∀ s ∈ Set.Icc t0 t, ‖(z s).H i‖ ≤ RY ∧ ‖(z s).V i‖ ≤ RY := by
+      intro s hs
+      exact hHVbound i s ⟨hs.1, le_trans hs.2 ht.2⟩
+    have h1 := abs_P_le_max kappa1 kappa2 kappa3 hkappa3 hkappa1 hkappa2 z i t0 t ht.1 RY
+      hRsub (hzH i) (hzV i) (hzP i) (hvolterra_P i)
+    have h2 : |(z t0).P i| ⊔ (kappa1 + kappa2) * RY / kappa3 ≤ RP :=
+      Finset.le_sup' (fun i => max |(z t0).P i| ((kappa1 + kappa2) * RY / kappa3))
+        (Finset.mem_univ i)
+    exact le_trans h1 (le_trans h2 hRP_le_RT)
+
+end StateVecNormBound
 
 /-! ## Projection du bundle vers les composantes de `ContinuousState`
 
