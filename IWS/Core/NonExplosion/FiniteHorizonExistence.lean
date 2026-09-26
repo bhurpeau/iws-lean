@@ -45,7 +45,15 @@ R`) qui restera le même à chaque pas de la récurrence de B1b-iv tant que `R` 
 Grönwall, B1b-iii) l'est aussi. Ne duplique délibérément QUE la portion de preuve commune avec
 `exists_local_flowSegment_solution_F_A_bundle` (construction de `L`,`K`,`hcpl`, appel à
 `exists_continuous_ae_hasDerivWithinAt`, borne `hFbound`) : le fichier confirmé n'est pas modifié,
-au prix d'une redite d'une centaine de lignes. -/
+au prix d'une redite d'une centaine de lignes.
+
+Expose aussi (depuis le 26/09/2026, pour B1b-iv) la dérivée p.p. du BUNDLE le long de `γ`
+(`hγderiv`, elle aussi offerte gratuitement par `exists_continuous_ae_hasDerivWithinAt` mais
+auparavant jetée après extraction) : c'est exactement l'ingrédient dont la reconstruction de
+`hdV` (p.p., cf. `gronwall_Y_on_finite_horizon`) a besoin à chaque pas de la récurrence, via
+`hasDerivWithinAt_V_of_bundle` (`NonExplosion.lean`). Zéro ligne de preuve supplémentaire :
+`hγderiv` existait déjà dans l'`obtain`, seule sa destination change. B1b-i n'ayant encore aucun
+appelant, cet ajout ne casse rien. -/
 theorem exists_local_caratheodorySolutionOn_F_A_bundle (G : Graph N)
     (lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax : ℝ)
     (u : ℝ → Fin N → InternalVec d) (hu : ∀ i, Measurable (fun t => u t i))
@@ -60,8 +68,12 @@ theorem exists_local_caratheodorySolutionOn_F_A_bundle (G : Graph N)
       IsCaratheodorySolutionOn γ
         (F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u) t0 x
         (Icc t0 (t0 + Δt)) ∧
-      ∀ t : ℝ, ‖F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u t (γ t)‖
-        ≤ boundL gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R := by
+      (∀ t : ℝ, ‖F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u t (γ t)‖
+        ≤ boundL gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R) ∧
+      ∀ᵐ t ∂volume.restrict (Icc t0 (t0 + Δt)),
+        HasDerivWithinAt γ
+          (F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u t (γ t))
+          (Icc t0 (t0 + Δt)) t := by
   have hxnn : (0 : ℝ) ≤ ‖x‖ := norm_nonneg x
   have hLpos := boundL_pos gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R hR
     hgamma0 hgamma1 halpha hbeta hkappa1 hkappa2 hkappa3 humax
@@ -175,7 +187,7 @@ theorem exists_local_caratheodorySolutionOn_F_A_bundle (G : Graph N)
     exact norm_F_A_bundle_le G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u t (γ t)
       (R + 1) umax (L : ℝ) hlam hgamma0 hgamma1 halpha hbeta hkappa1 hkappa2 hkappa3
       hLH' hLV' hLtau' hLP' hw (hu_umax t)
-  refine ⟨γ, hγcont, hγt0eq, hsol, fun t => ?_⟩
+  refine ⟨γ, hγcont, hγt0eq, hsol, fun t => ?_, hγderiv⟩
   rw [← hLcoe]
   exact hFbound t
 
@@ -490,5 +502,1291 @@ theorem hasDerivWithinAt_tau_of_volterra_on (G : Graph N) (alpha beta : ℝ)
     (s := Icc t0 t1) hmeas hcontWithin
   have hfd2 := hfd.const_add ((z t0).tau i)
   exact hfd2.congr hvolterra (hvolterra s hs)
+
+/-! ## B1b-iii (étape 2, sondage τ) : `tau_eq_variationOfConstants_on` et `norm_tau_le_max_on`
+
+**Frontière architecturale voulue** : `tau_eq_variationOfConstants_on` fait tout le travail
+analytique dépendant de l'horizon `[t0,t]` ; `norm_tau_le_max_of_variationOfConstants`
+(`Relational.lean`) reste un résultat purement algébrique/intégral sur une représentation
+PONCTUELLE (au point `t` seul, aucune quantification `∀s`) — il se rebranche donc SANS AUCUNE
+MODIFICATION, et `norm_tau_le_max_on` n'est qu'un pont très mince entre les deux. Aucune notion
+d'horizon fini ne contamine `Relational.lean`.
+
+La borne obtenue, `‖τ_i(t)‖ ≤ max(‖τ_i(t0)‖, α√d/β)` pour tout `t∈[t0,T]`, est INDÉPENDANTE de
+tout rayon `R` de continuation : c'est elle qui remplace le faux contrôle
+`Γ(τ)≲γ₀+γ₁R` (utilisé dans `boundL`, source du terme `gamma1·(R+1)²`) par le vrai contrôle
+`Γ(τ_i(t))≤γ₀+γ₁·max(‖τ_i(t0)‖,α√d/β)`, une constante fixée dès `t0,x0,α,β`. -/
+
+/-- Variante LOCALE de `tau_eq_variationOfConstants` (`DiniBounds.lean`) : `hzH`/`hztau` en
+`ContinuousOn (Icc t0 t)`, `hvolterra` restreinte à `Icc t0 t` (avec `t0 ≤ t`) ; conclusion
+identique, PONCTUELLE au point `t` seul (aucune restriction n'apparaît dans l'énoncé de sortie).
+Seul changement de preuve par rapport à l'original : `hasDerivAt_tau_of_volterra` (global) →
+`hasDerivWithinAt_tau_of_volterra_on` (local), et le théorème fondamental du calcul classique →
+sa variante `integral_eq_sub_of_hasDerivAt_of_le` (continuité sur `Icc t0 t`, dérivée classique
+seulement exigée sur l'intérieur ouvert `Ioo t0 t` — obtenue en promouvant
+`HasDerivWithinAt ... (Icc t0 t) x` en `HasDerivAt` plein via `HasDerivWithinAt.hasDerivAt`,
+`Icc t0 t` étant un voisinage de tout point de son intérieur ouvert). -/
+theorem tau_eq_variationOfConstants_on (G : Graph N) (alpha beta : ℝ)
+    (z : ℝ → ContinuousState N d) (i : Fin N) (t0 t : ℝ) (ht : t0 ≤ t)
+    (hzH : ∀ j, ContinuousOn (fun s => (z s).H j) (Icc t0 t))
+    (hztau : ContinuousOn (fun s => (z s).tau i) (Icc t0 t))
+    (hvolterra : ∀ s ∈ Icc t0 t, (z s).tau i
+      = (z t0).tau i + ∫ u in t0..s, F_A_tau G alpha beta (z u) i) :
+    (z t).tau i
+      = Real.exp (-beta * (t - t0)) • (z t0).tau i
+        + alpha • ∫ s in t0..t,
+            Real.exp (-beta * (t - s))
+              • blockTanh ((matMul (normalizedAdjacencyMatrix G) (z s).H) i) := by
+  set τ : ℝ → InternalVec d := fun r => (z r).tau i with hτdef
+  set g : ℝ → InternalVec d :=
+    fun r => alpha • blockTanh ((matMul (normalizedAdjacencyMatrix G) (z r).H) i) with hgdef
+  have hτderiv : ∀ r ∈ Icc t0 t, HasDerivWithinAt τ (g r - beta • τ r) (Icc t0 t) r := by
+    intro r hr
+    have hd := hasDerivWithinAt_tau_of_volterra_on G alpha beta z i t0 t hzH hztau hvolterra r hr
+    have heq : F_A_tau G alpha beta (z r) i = g r - beta • τ r := rfl
+    rwa [heq] at hd
+  have hτcont : ContinuousOn τ (Icc t0 t) := hztau
+  have hFcont : ContinuousOn (fun r => F_A_tau G alpha beta (z r) i) (Icc t0 t) :=
+    continuousOn_F_A_tau_apply G alpha beta z i t0 t hzH hztau
+  have hgeq : ∀ r, g r = F_A_tau G alpha beta (z r) i + beta • τ r := by
+    intro r
+    have h : F_A_tau G alpha beta (z r) i = g r - beta • τ r := rfl
+    rw [h]; abel
+  have hgcont : ContinuousOn g (Icc t0 t) :=
+    (hFcont.add (hτcont.const_smul beta)).congr (fun r _ => hgeq r)
+  set w : ℝ → InternalVec d := fun r => Real.exp (beta * r) • τ r with hwdef
+  have hwderivOn : ∀ r ∈ Icc t0 t,
+      HasDerivWithinAt w (Real.exp (beta * r) • g r) (Icc t0 t) r := by
+    intro r hr
+    have hexp : HasDerivAt (fun r : ℝ => Real.exp (beta * r)) (beta * Real.exp (beta * r)) r := by
+      have h1 : HasDerivAt (fun r : ℝ => beta * r) beta r := by
+        simpa using (hasDerivAt_id r).const_mul beta
+      have h2 := h1.exp
+      have heq2 : Real.exp (beta * r) * beta = beta * Real.exp (beta * r) := by ring
+      rwa [heq2] at h2
+    have hprod := hexp.hasDerivWithinAt.smul (hτderiv r hr)
+    have hval : Real.exp (beta * r) • (g r - beta • τ r) + (beta * Real.exp (beta * r)) • τ r
+        = Real.exp (beta * r) • g r := by
+      have hstep : Real.exp (beta * r) • (beta • τ r) = (beta * Real.exp (beta * r)) • τ r := by
+        rw [smul_smul]; congr 1; ring
+      rw [smul_sub, hstep]
+      abel
+    rwa [hval] at hprod
+  have hexpcont : Continuous (fun r : ℝ => Real.exp (beta * r)) :=
+    Real.continuous_exp.comp (continuous_const.mul continuous_id)
+  have hwcont : ContinuousOn w (Icc t0 t) := hexpcont.continuousOn.smul hτcont
+  have hgintCont : ContinuousOn (fun r => Real.exp (beta * r) • g r) (Icc t0 t) :=
+    hexpcont.continuousOn.smul hgcont
+  have hgint : IntervalIntegrable (fun r => Real.exp (beta * r) • g r) volume t0 t := by
+    have h : ContinuousOn (fun r => Real.exp (beta * r) • g r) (Set.uIcc t0 t) := by
+      rw [Set.uIcc_of_le ht]; exact hgintCont
+    exact h.intervalIntegrable
+  have hderivOpen : ∀ x ∈ Ioo t0 t, HasDerivAt w (Real.exp (beta * x) • g x) x := by
+    intro x hx
+    have hxIcc : x ∈ Icc t0 t := Ioo_subset_Icc_self hx
+    have hnhds : Icc t0 t ∈ 𝓝 x :=
+      Filter.mem_of_superset (isOpen_Ioo.mem_nhds hx) Ioo_subset_Icc_self
+    exact (hwderivOn x hxIcc).hasDerivAt hnhds
+  have hFTC : (∫ r in t0..t, Real.exp (beta * r) • g r) = w t - w t0 :=
+    intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le ht hwcont hderivOpen hgint
+  have hwt : w t = Real.exp (beta * t) • τ t := rfl
+  have hwt0 : w t0 = Real.exp (beta * t0) • τ t0 := rfl
+  rw [hwt, hwt0] at hFTC
+  have hkey : Real.exp (beta * t) • τ t
+      = Real.exp (beta * t0) • τ t0 + ∫ r in t0..t, Real.exp (beta * r) • g r := by
+    rw [hFTC]; abel
+  have hsmul_eq : τ t
+      = Real.exp (-(beta * t)) • (Real.exp (beta * t0) • τ t0
+          + ∫ r in t0..t, Real.exp (beta * r) • g r) := by
+    have hcancel : Real.exp (-(beta * t)) • (Real.exp (beta * t) • τ t) = τ t := by
+      rw [smul_smul, ← Real.exp_add]
+      simp
+    rw [← hcancel, hkey]
+  show τ t = Real.exp (-beta * (t - t0)) • τ t0
+      + alpha • ∫ s in t0..t,
+          Real.exp (-beta * (t - s))
+            • blockTanh ((matMul (normalizedAdjacencyMatrix G) (z s).H) i)
+  rw [hsmul_eq, smul_add, smul_smul, ← Real.exp_add]
+  have he1 : -(beta * t) + beta * t0 = -beta * (t - t0) := by ring
+  rw [he1]
+  congr 1
+  conv_lhs => rw [← intervalIntegral.integral_smul]
+  conv_rhs => rw [← intervalIntegral.integral_smul]
+  apply intervalIntegral.integral_congr
+  intro r _
+  show Real.exp (-(beta * t)) • (Real.exp (beta * r) • g r)
+      = alpha • (Real.exp (-beta * (t - r))
+          • blockTanh ((matMul (normalizedAdjacencyMatrix G) (z r).H) i))
+  have hgr : g r = alpha • blockTanh ((matMul (normalizedAdjacencyMatrix G) (z r).H) i) := rfl
+  have he2 : Real.exp (-(beta * t)) * Real.exp (beta * r) = Real.exp (-beta * (t - r)) := by
+    rw [← Real.exp_add]; congr 1; ring
+  rw [hgr, ← he2]
+  module
+
+/-- Version à domaine restreint de `norm_tau_le_max` (`DiniBounds.lean`) : `hvolterra` restreinte
+à `Icc t0 t`. Pont très mince vers `norm_tau_le_max_of_variationOfConstants` (`Relational.lean`,
+inchangée), qui ne prend qu'une égalité PONCTUELLE en hypothèse (`hrep`, au point `t` seul). -/
+theorem norm_tau_le_max_on (G : Graph N) (alpha beta : ℝ) (hbeta : 0 < beta) (halpha : 0 ≤ alpha)
+    (z : ℝ → ContinuousState N d) (i : Fin N) (t0 t : ℝ) (ht : t0 ≤ t)
+    (hzH : ∀ j, ContinuousOn (fun s => (z s).H j) (Icc t0 t))
+    (hztau : ContinuousOn (fun s => (z s).tau i) (Icc t0 t))
+    (hvolterra : ∀ s ∈ Icc t0 t, (z s).tau i
+      = (z t0).tau i + ∫ u in t0..s, F_A_tau G alpha beta (z u) i) :
+    ‖(z t).tau i‖ ≤ max ‖(z t0).tau i‖ (alpha * Real.sqrt d / beta) :=
+  norm_tau_le_max_of_variationOfConstants hbeta halpha ht (fun s => (z s).tau i)
+    (fun s => (matMul (normalizedAdjacencyMatrix G) (z s).H) i)
+    (tau_eq_variationOfConstants_on G alpha beta z i t0 t ht hzH hztau hvolterra)
+
+/-! ## B1b-iii (étape 3) : chaîne de Dini à domaine restreint pour `‖H_i‖`, `‖H_i‖+‖V_i‖`, `Y`
+
+Le pont topologique dont a besoin `frequently_slope_H_lt_on`/`eventually_slope_H_lt_on`
+(`HasDerivWithinAt ... (Icc t0 T) t → HasDerivWithinAt ... (Ici t) t`, pour `t0≤t<T`) existe déjà,
+mot pour mot, dans `MaxEnergyAndPressure.lean` (`hasDerivWithinAt_Ici_of_Icc`, l.594, confirmé
+buildant) — mais restreint à `f:ℝ→ℝ` (construit pour `P_i`, à valeurs réelles). Sa preuve est
+purement topologique (`Iio_mem_nhds`, `mem_nhdsWithin_of_mem_nhds`, `Filter.inter_mem`,
+`HasDerivWithinAt.mono_of_mem_nhdsWithin`), sans aucune dépendance au type d'arrivée : on en
+redonne ci-dessous une version générale à valeurs dans un espace normé quelconque (nécessaire ici
+car `H_i:ℝ→InternalVec d`), copie verbatim de la preuve déjà confirmée, seule la signature étant
+généralisée — de même pour `eventually_slope_norm_le` (`DiniBounds.lean`), `private` donc
+inaccessible depuis ce fichier, recopiée à l'identique sous un autre nom. -/
+
+/-- Généralisation de `hasDerivWithinAt_Ici_of_Icc` (`MaxEnergyAndPressure.lean`) à un espace
+d'arrivée normé quelconque (au lieu de `ℝ` seul) : même énoncé, même preuve verbatim (purement
+topologique, indépendante du type d'arrivée). -/
+theorem hasDerivWithinAt_Ici_of_Icc_normed {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {f : ℝ → E} {f' : E} {a x b : ℝ} (ha : a ≤ x) (hb : x < b)
+    (h : HasDerivWithinAt f f' (Icc a b) x) : HasDerivWithinAt f f' (Ici x) x := by
+  have hIio : Iio b ∈ 𝓝 x := Iio_mem_nhds hb
+  have hIioWithin : Iio b ∈ 𝓝[Ici x] x := mem_nhdsWithin_of_mem_nhds hIio
+  have hInter : Ici x ∩ Iio b ∈ 𝓝[Ici x] x := Filter.inter_mem self_mem_nhdsWithin hIioWithin
+  have hsubset : Ici x ∩ Iio b ⊆ Icc a b := fun y hy => ⟨le_trans ha hy.1, hy.2.le⟩
+  have hmem : Icc a b ∈ 𝓝[Ici x] x := Filter.mem_of_superset hInter hsubset
+  exact HasDerivWithinAt.mono_of_mem_nhdsWithin h hmem
+
+/-- Copie de `eventually_slope_norm_le` (`DiniBounds.lean`, `private`, inaccessible depuis ce
+fichier) : même énoncé, même preuve verbatim. -/
+private theorem eventually_slope_norm_le_aux {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {f : ℝ → E} {f' : E} {t r : ℝ} (hf : HasDerivWithinAt f f' (Ici t) t) (hr : ‖f'‖ < r) :
+    ∀ᶠ zz in 𝓝[>] t, (zz - t)⁻¹ * (‖f zz‖ - ‖f t‖) < r := by
+  have h1 := hf.Ioi_of_Ici.limsup_slope_norm_le hr
+  refine h1.mp (Eventually.mono self_mem_nhdsWithin fun zz hzzt hzz => ?_)
+  rwa [Real.norm_eq_abs, abs_of_pos (sub_pos_of_lt hzzt)] at hzz
+
+/-- Version à domaine restreint de `frequently_slope_H_lt` (`DiniBounds.lean`) : `hzV` en
+`ContinuousOn (Icc t0 T)`, `hvolterra` restreinte à `Icc t0 T`, `t∈Ico t0 T` (pas `Icc` : il faut
+un voisinage à droite non trivial DANS `[t0,T]` — la borne de Grönwall finale n'a de toute façon
+besoin que d'une propriété presque-partout sur `[t0,T]`, `{T}` étant négligeable, cf. discussion
+avec Benoît). -/
+theorem frequently_slope_H_lt_on (z : ℝ → ContinuousState N d) (i : Fin N) (t0 T : ℝ)
+    (hzV : ContinuousOn (fun s => (z s).V i) (Icc t0 T))
+    (hvolterra : ∀ s ∈ Icc t0 T, (z s).H i = (z t0).H i + ∫ u in t0..s, F_A_H (z u) i)
+    (t : ℝ) (ht : t ∈ Ico t0 T) (r : ℝ) (hr : ‖(z t).V i‖ < r) :
+    ∃ᶠ zz in 𝓝[>] t, (zz - t)⁻¹ * (‖(z zz).H i‖ - ‖(z t).H i‖) < r := by
+  have hd := hasDerivWithinAt_H_of_volterra_on z i t0 T hzV hvolterra t ⟨ht.1, ht.2.le⟩
+  have hd'' : HasDerivWithinAt (fun s => (z s).H i) (F_A_H (z t) i) (Ici t) t :=
+    hasDerivWithinAt_Ici_of_Icc_normed ht.1 ht.2 hd
+  have heq : F_A_H (z t) i = (z t).V i := rfl
+  rw [heq] at hd''
+  exact hd''.liminf_right_slope_norm_le hr
+
+/-- Version à domaine restreint de `eventually_slope_H_lt` (`DiniBounds.lean`) : mêmes hypothèses
+que `frequently_slope_H_lt_on`, conclusion renforcée en `∀ᶠ` (au lieu de `∃ᶠ`), nécessaire pour
+combiner ensuite avec `V` via `Filter.Eventually.and`. -/
+theorem eventually_slope_H_lt_on (z : ℝ → ContinuousState N d) (i : Fin N) (t0 T : ℝ)
+    (hzV : ContinuousOn (fun s => (z s).V i) (Icc t0 T))
+    (hvolterra : ∀ s ∈ Icc t0 T, (z s).H i = (z t0).H i + ∫ u in t0..s, F_A_H (z u) i)
+    (t : ℝ) (ht : t ∈ Ico t0 T) (r : ℝ) (hr : ‖(z t).V i‖ < r) :
+    ∀ᶠ zz in 𝓝[>] t, (zz - t)⁻¹ * (‖(z zz).H i‖ - ‖(z t).H i‖) < r := by
+  have hd := hasDerivWithinAt_H_of_volterra_on z i t0 T hzV hvolterra t ⟨ht.1, ht.2.le⟩
+  have hd'' : HasDerivWithinAt (fun s => (z s).H i) (F_A_H (z t) i) (Ici t) t :=
+    hasDerivWithinAt_Ici_of_Icc_normed ht.1 ht.2 hd
+  have heq : F_A_H (z t) i = (z t).V i := rfl
+  rw [heq] at hd''
+  exact eventually_slope_norm_le_aux hd'' hr
+
+/-- Version à domaine restreint de `eventually_slope_sum_lt` (`DiniBounds.lean`) : seul le côté
+`H` (`hzV`,`hvolterra`,`t`) est restreint à `Icc t0 T`/`Ico t0 T` ; le côté `V` (`hd`, dérivée
+p.p. externe) est inchangé — il ne dépend d'aucune équation de Volterra globale. -/
+theorem eventually_slope_sum_lt_on (G : Graph N) (lam gamma0 gamma1 zeta : ℝ)
+    (u : ℝ → Fin N → InternalVec d) (t0 T : ℝ) (z : ℝ → ContinuousState N d) (i : Fin N)
+    (umax : ℝ) (hlam : 0 ≤ lam) (hgamma0 : 0 ≤ gamma0) (hgamma1 : 0 ≤ gamma1)
+    (t : ℝ) (ht : t ∈ Ico t0 T) (hu : ‖u t i‖ ≤ umax)
+    (hzV : ContinuousOn (fun s => (z s).V i) (Icc t0 T))
+    (hvolterra : ∀ s ∈ Icc t0 T, (z s).H i = (z t0).H i + ∫ w in t0..s, F_A_H (z w) i)
+    (hd : HasDerivWithinAt (fun s => (z s).V i)
+      (F_A_V G lam gamma0 gamma1 zeta u t (z t) i) (Ici t) t)
+    (r : ℝ)
+    (hr : ‖(z t).H i‖ + ‖(z t).V i‖ + (|zeta| * Real.sqrt d + umax) < r) :
+    ∀ᶠ zz in 𝓝[>] t,
+      (zz - t)⁻¹ * ((‖(z zz).H i‖ + ‖(z zz).V i‖) - (‖(z t).H i‖ + ‖(z t).V i‖)) < r := by
+  have h1 := eventually_slope_H_lt_on z i t0 T hzV hvolterra t ht
+    (‖(z t).V i‖ + (r - (‖(z t).H i‖ + ‖(z t).V i‖ + (|zeta| * Real.sqrt d + umax))) / 2)
+    (by linarith)
+  have h2 := eventually_slope_V_lt G lam gamma0 gamma1 zeta u t z i umax hlam hgamma0 hgamma1 hu hd
+    (‖(z t).H i‖ + |zeta| * Real.sqrt d + umax
+      + (r - (‖(z t).H i‖ + ‖(z t).V i‖ + (|zeta| * Real.sqrt d + umax))) / 2)
+    (by linarith)
+  filter_upwards [h1, h2] with zz hzz1 hzz2
+  have hslope : (zz - t)⁻¹ * ((‖(z zz).H i‖ + ‖(z zz).V i‖) - (‖(z t).H i‖ + ‖(z t).V i‖))
+      = (zz - t)⁻¹ * (‖(z zz).H i‖ - ‖(z t).H i‖)
+        + (zz - t)⁻¹ * (‖(z zz).V i‖ - ‖(z t).V i‖) := by ring
+  rw [hslope]
+  linarith
+
+/-- Version à domaine restreint de `eventually_slope_Y_lt` (`MaxEnergyAndPressure.lean`) : combine
+`eventually_slope_sum_lt_on` sur tous les `i` (`Filter.eventually_all`) exactement comme
+l'original, seul le côté `H` étant restreint à `Icc t0 T`/`Ico t0 T`. -/
+theorem eventually_slope_Y_lt_on [NeZero N] (G : Graph N) (lam gamma0 gamma1 zeta : ℝ)
+    (u : ℝ → Fin N → InternalVec d) (t0 T : ℝ) (z : ℝ → ContinuousState N d)
+    (umax : ℝ) (hlam : 0 ≤ lam) (hgamma0 : 0 ≤ gamma0) (hgamma1 : 0 ≤ gamma1)
+    (t : ℝ) (ht : t ∈ Ico t0 T) (hu : ∀ i, ‖u t i‖ ≤ umax)
+    (hzV : ∀ i, ContinuousOn (fun s => (z s).V i) (Icc t0 T))
+    (hvolterra : ∀ i, ∀ s ∈ Icc t0 T, (z s).H i = (z t0).H i + ∫ w in t0..s, F_A_H (z w) i)
+    (hd : ∀ i, HasDerivWithinAt (fun s => (z s).V i)
+      (F_A_V G lam gamma0 gamma1 zeta u t (z t) i) (Ici t) t)
+    (r : ℝ) (hr : Y z t + (|zeta| * Real.sqrt d + umax) < r) :
+    ∀ᶠ zz in 𝓝[>] t, (zz - t)⁻¹ * (Y z zz - Y z t) < r := by
+  have hall : ∀ i, ∀ᶠ zz in 𝓝[>] t,
+      (zz - t)⁻¹ * ((‖(z zz).H i‖ + ‖(z zz).V i‖) - (‖(z t).H i‖ + ‖(z t).V i‖)) < r := by
+    intro i
+    exact eventually_slope_sum_lt_on G lam gamma0 gamma1 zeta u t0 T z i umax hlam hgamma0 hgamma1
+      t ht (hu i) (hzV i) (hvolterra i) (hd i) r (lt_of_le_of_lt (by linarith [le_Y z t i]) hr)
+  have hcomb : ∀ᶠ zz in 𝓝[>] t, ∀ i, (zz - t)⁻¹ *
+      ((‖(z zz).H i‖ + ‖(z zz).V i‖) - (‖(z t).H i‖ + ‖(z t).V i‖)) < r :=
+    Filter.eventually_all.mpr hall
+  have hpos : ∀ᶠ zz in 𝓝[>] t, t < zz := eventually_mem_nhdsWithin
+  filter_upwards [hcomb, hpos] with zz hzzall hzzt
+  have hzzt' : (0 : ℝ) < zz - t := sub_pos.mpr hzzt
+  have hbound : ∀ i ∈ (Finset.univ : Finset (Fin N)),
+      ‖(z zz).H i‖ + ‖(z zz).V i‖ < Y z t + r * (zz - t) := by
+    intro i _
+    have h1 := hzzall i
+    rw [inv_mul_eq_div, div_lt_iff₀ hzzt'] at h1
+    linarith [le_Y z t i]
+  have hYzz : Y z zz < Y z t + r * (zz - t) := by
+    show Finset.univ.sup' finUniv_nonempty (fun i => ‖(z zz).H i‖ + ‖(z zz).V i‖)
+      < Y z t + r * (zz - t)
+    exact (Finset.sup'_lt_iff finUniv_nonempty).2 hbound
+  rw [inv_mul_eq_div, div_lt_iff₀ hzzt']
+  linarith [hYzz]
+
+/-! ## B1b-iii (étape 4) : `deriv_Y_le` adapté à l'horizon fini -/
+
+/-- Version à domaine restreint de `deriv_Y_le` (`MaxEnergyAndPressure.lean`) : même schéma de
+preuve (cas `DifferentiableAt`/pas, puis passage à la limite via `le_of_tendsto_frequently_le`),
+seule `eventually_slope_Y_lt` étant remplacée par `eventually_slope_Y_lt_on` (`t∈Ico t0 T`). Le
+reste de la preuve — `tendsto_slope_of_hasDerivWithinAt`, `deriv_zero_of_not_differentiableAt`,
+`Y_nonneg` — ne dépend d'aucune équation de Volterra et reste inchangé. -/
+theorem deriv_Y_le_on [NeZero N] (G : Graph N) (lam gamma0 gamma1 zeta : ℝ)
+    (u : ℝ → Fin N → InternalVec d) (t0 T : ℝ) (z : ℝ → ContinuousState N d)
+    (umax : ℝ) (hlam : 0 ≤ lam) (hgamma0 : 0 ≤ gamma0) (hgamma1 : 0 ≤ gamma1)
+    (t : ℝ) (ht : t ∈ Ico t0 T) (hu : ∀ i, ‖u t i‖ ≤ umax)
+    (hzV : ∀ i, ContinuousOn (fun s => (z s).V i) (Icc t0 T))
+    (hvolterra : ∀ i, ∀ s ∈ Icc t0 T, (z s).H i = (z t0).H i + ∫ w in t0..s, F_A_H (z w) i)
+    (hd : ∀ i, HasDerivWithinAt (fun s => (z s).V i)
+      (F_A_V G lam gamma0 gamma1 zeta u t (z t) i) (Ici t) t) :
+    deriv (fun s => Y z s) t ≤ Y z t + (|zeta| * Real.sqrt d + umax) := by
+  by_cases hdiff : DifferentiableAt ℝ (fun s => Y z s) t
+  · set D := deriv (fun s => Y z s) t with hDdef
+    have hDwithin : HasDerivWithinAt (fun s => Y z s) D (Ici t) t :=
+      hdiff.hasDerivAt.hasDerivWithinAt
+    have htendsto := tendsto_slope_of_hasDerivWithinAt hDwithin
+    apply le_of_forall_sub_le
+    intro eps heps
+    have hev := eventually_slope_Y_lt_on G lam gamma0 gamma1 zeta u t0 T z umax hlam hgamma0
+      hgamma1 t ht hu hzV hvolterra hd (Y z t + (|zeta| * Real.sqrt d + umax) + eps) (by linarith)
+    have hDle := le_of_tendsto_frequently_le htendsto (hev.frequently.mono fun x hx => hx.le)
+    linarith
+  · rw [deriv_zero_of_not_differentiableAt hdiff]
+    have h1 := Y_nonneg z t
+    have h2 : (0 : ℝ) ≤ |zeta| * Real.sqrt d := mul_nonneg (abs_nonneg _) (Real.sqrt_nonneg _)
+    have h3 : (0 : ℝ) ≤ umax :=
+      le_trans (norm_nonneg _) (hu (⟨0, Nat.pos_of_ne_zero (NeZero.ne N)⟩ : Fin N))
+    linarith
+
+/-! ## B1b-iii (étape 5, dernière) : `gronwall_Y_on_finite_horizon`
+
+Assemble `absolutelyContinuousOnInterval_Y_of_volterraOn` (B1b-ii) et `deriv_Y_le_on` (étape 4,
+INCHANGÉE, toujours ponctuelle) pour rebrancher `gronwall_Y_forall` (`MaxEnergyAndPressure.lean`,
+INCHANGÉE) sur un horizon fini `[t0,T]`.
+
+`hdV` est pris PRESQUE PARTOUT sur `Ico t0 T`, et non partout : dans le cadre de Carathéodory
+(`u` seulement mesurable), rien ne garantit que `t ↦ F_A_V(...,t,z t,i)` soit continue en un `t`
+particulier, donc rien ne garantit de dérivée à droite ponctuelle en TOUT `t` — seulement p.p.
+(c'est exactement ce que fournit `exists_local_flowSegment_solution_F_A_bundle`). Exiger `hdV`
+partout aurait été une sur-spécification : `gronwall_Y_forall` ne consomme de toute façon `hDini`
+que sous forme p.p., donc rien n'est perdu à affaiblir `hdV` à sa source la plus basse (constat de
+Benoît). Deux étapes de filtres `ae` (suggestion de Benoît, pour rester au plus près de ce que
+mathlib sait faire directement) : `{T}` est négligeable donc `t≠T` p.p.
+(`MeasureTheory.ae_iff`+`measure_singleton`) ; `hdV` (p.p. sur `Ico t0 T`) est transporté en
+`t∈Ico t0 T → ...` p.p. sur `volume` via `ae_restrict_iff'` ; les deux faits p.p. sont combinés en
+un seul `filter_upwards`, d'où `t∈Icc t0 T → borne` p.p., puis transfert à
+`volume.restrict (Icc t0 T)` via `ae_restrict_iff'`. La continuité globale de `Y` (`hzY`) est
+prise en hypothèse externe plutôt que reconstruite via Volterra : elle découle gratuitement de
+`Continuous γ` (fourni par `glue`, B1a) composé avec les projections `H_i`/`V_i`, sans passer par
+`continuous_Y`/`continuous_H_of_volterra` (globales). -/
+theorem gronwall_Y_on_finite_horizon [NeZero N] (G : Graph N) (lam gamma0 gamma1 zeta : ℝ)
+    (u : ℝ → Fin N → InternalVec d) (t0 T : ℝ) (z : ℝ → ContinuousState N d) (hT : t0 ≤ T)
+    (umax : ℝ) (hlam : 0 ≤ lam) (hgamma0 : 0 ≤ gamma0) (hgamma1 : 0 ≤ gamma1)
+    (hu : ∀ t i, ‖u t i‖ ≤ umax)
+    (hzY : Continuous (fun s => Y z s))
+    (hzV : ∀ i, Continuous (fun s => (z s).V i))
+    (hvolterraH : ∀ i, ∀ s ∈ Icc t0 T, (z s).H i = (z t0).H i + ∫ w in t0..s, F_A_H (z w) i)
+    (hvolterraV : ∀ i, ∀ s ∈ Icc t0 T, (z s).V i
+      = (z t0).V i + ∫ w in t0..s, F_A_V G lam gamma0 gamma1 zeta u w (z w) i)
+    (hintV : ∀ i, ∀ p q, IntervalIntegrable
+      (fun w => F_A_V G lam gamma0 gamma1 zeta u w (z w) i) volume p q)
+    (M : ℝ≥0)
+    (hMH : ∀ i, ∀ s ∈ Icc t0 T, ‖(z s).V i‖ ≤ (M : ℝ))
+    (hMV : ∀ i, ∀ s ∈ Icc t0 T, ‖F_A_V G lam gamma0 gamma1 zeta u s (z s) i‖ ≤ (M : ℝ))
+    (hdV : ∀ᵐ t ∂volume.restrict (Ico t0 T), ∀ i, HasDerivWithinAt (fun s => (z s).V i)
+      (F_A_V G lam gamma0 gamma1 zeta u t (z t) i) (Ici t) t) :
+    ∀ t ∈ Icc t0 T, Y z t
+      ≤ (Y z t0 + (|zeta| * Real.sqrt d + umax)) * Real.exp (t - t0)
+        - (|zeta| * Real.sqrt d + umax) := by
+  set B : ℝ := |zeta| * Real.sqrt d + umax with hBdef
+  have hAC : AbsolutelyContinuousOnInterval (fun s => Y z s) t0 T := by
+    have hvH : ∀ i, ∀ s ∈ Set.uIcc t0 T, (z s).H i
+        = (z t0).H i + ∫ w in t0..s, F_A_H (z w) i := by
+      rw [Set.uIcc_of_le hT]; exact hvolterraH
+    have hvV : ∀ i, ∀ s ∈ Set.uIcc t0 T, (z s).V i
+        = (z t0).V i + ∫ w in t0..s, F_A_V G lam gamma0 gamma1 zeta u w (z w) i := by
+      rw [Set.uIcc_of_le hT]; exact hvolterraV
+    have hMH' : ∀ i, ∀ s ∈ Set.uIcc t0 T, ‖(z s).V i‖ ≤ (M : ℝ) := by
+      rw [Set.uIcc_of_le hT]; exact hMH
+    have hMV' : ∀ i, ∀ s ∈ Set.uIcc t0 T,
+        ‖F_A_V G lam gamma0 gamma1 zeta u s (z s) i‖ ≤ (M : ℝ) := by
+      rw [Set.uIcc_of_le hT]; exact hMV
+    exact absolutelyContinuousOnInterval_Y_of_volterraOn G lam gamma0 gamma1 zeta u z t0 hzV t0 T
+      hvH hvV hintV M hMH' hMV'
+  have hDini : ∀ᵐ t ∂volume.restrict (Icc t0 T), deriv (fun s => Y z s) t ≤ Y z t + B := by
+    have hTnull : (volume : Measure ℝ) {T} = 0 := measure_singleton T
+    have haeT : ∀ᵐ t ∂volume, t ≠ T := by
+      rw [MeasureTheory.ae_iff]
+      simpa using hTnull
+    have hdV' : ∀ᵐ t ∂volume, t ∈ Ico t0 T → ∀ i, HasDerivWithinAt (fun s => (z s).V i)
+        (F_A_V G lam gamma0 gamma1 zeta u t (z t) i) (Ici t) t := by
+      rwa [MeasureTheory.ae_restrict_iff' measurableSet_Ico] at hdV
+    have hall : ∀ᵐ t ∂volume, t ∈ Icc t0 T → deriv (fun s => Y z s) t ≤ Y z t + B := by
+      filter_upwards [haeT, hdV'] with t htne hdVt hmem
+      exact deriv_Y_le_on G lam gamma0 gamma1 zeta u t0 T z umax hlam hgamma0 hgamma1 t
+        ⟨hmem.1, lt_of_le_of_ne hmem.2 htne⟩ (fun i => hu t i) (fun i => (hzV i).continuousOn)
+        hvolterraH (fun i => hdVt ⟨hmem.1, lt_of_le_of_ne hmem.2 htne⟩ i)
+    rwa [MeasureTheory.ae_restrict_iff' measurableSet_Icc]
+  exact gronwall_Y_forall z t0 T B hT hAC hzY hDini
+
+/-! ## B1b-iii (fin) : `P_eq_variationOfConstants_on`, `abs_P_le_max_on`,
+`exists_norm_stateVec_le_uniform_on`
+
+`exists_norm_stateVec_le_uniform` (`NonZenoAndBounds.lean`, l.789) est DÉJÀ exactement
+l'assemblage de `R_max` visé : sous forme existentielle `∃R, ∀t∈[t0,T], ‖z(t)‖≤R` — `R` fixé UNE
+FOIS, indépendant de `t`, dépendant seulement de `t0,T,x0` et des paramètres du modèle — il combine
+la borne de Grönwall sur `Y` (`H`,`V`), `norm_tau_le_max` (`τ`) et `abs_P_le_max` (`P`). Il ne
+manque que sa version à domaine restreint. Contrairement à `τ`, `P` n'a besoin d'AUCUNE nouvelle
+dérivée-within : `hasDerivWithinAt_P_of_volterra_on` (`MaxEnergyAndPressure.lean`, le gabarit
+d'origine de toute cette section) existe déjà. -/
+
+/-- Variante LOCALE de `P_eq_variationOfConstants` (`MaxEnergyAndPressure.lean`) : même
+construction que `tau_eq_variationOfConstants_on`, en arithmétique réelle scalaire, utilisant
+`hasDerivWithinAt_P_of_volterra_on` (déjà existante) au lieu de `hasDerivAt_P_of_volterra`. -/
+theorem P_eq_variationOfConstants_on (kappa1 kappa2 kappa3 : ℝ)
+    (z : ℝ → ContinuousState N d) (i : Fin N) (t0 t : ℝ) (ht : t0 ≤ t)
+    (hzH : ContinuousOn (fun s => (z s).H i) (Icc t0 t))
+    (hzV : ContinuousOn (fun s => (z s).V i) (Icc t0 t))
+    (hzP : ContinuousOn (fun s => (z s).P i) (Icc t0 t))
+    (hvolterra : ∀ s ∈ Icc t0 t, (z s).P i
+      = (z t0).P i + ∫ u in t0..s, F_A_P kappa1 kappa2 kappa3 (z u) i) :
+    (z t).P i
+      = Real.exp (-kappa3 * (t - t0)) * (z t0).P i
+        + ∫ s in t0..t,
+            Real.exp (-kappa3 * (t - s)) * (kappa1 * ‖(z s).H i‖ + kappa2 * ‖(z s).V i‖) := by
+  set p : ℝ → ℝ := fun r => (z r).P i with hpdef
+  set g : ℝ → ℝ := fun r => kappa1 * ‖(z r).H i‖ + kappa2 * ‖(z r).V i‖ with hgdef
+  have hpderiv : ∀ r ∈ Icc t0 t, HasDerivWithinAt p (g r - kappa3 * p r) (Icc t0 t) r := by
+    intro r hr
+    have hd := hasDerivWithinAt_P_of_volterra_on kappa1 kappa2 kappa3 z i t0 t hzH hzV hzP
+      hvolterra r hr
+    have heq : F_A_P kappa1 kappa2 kappa3 (z r) i = g r - kappa3 * p r := rfl
+    rwa [heq] at hd
+  have hpcont : ContinuousOn p (Icc t0 t) := hzP
+  have hgcont : ContinuousOn g (Icc t0 t) := by
+    show ContinuousOn (fun r => kappa1 * ‖(z r).H i‖ + kappa2 * ‖(z r).V i‖) (Icc t0 t)
+    exact (hzH.norm.const_mul kappa1).add (hzV.norm.const_mul kappa2)
+  set w : ℝ → ℝ := fun r => Real.exp (kappa3 * r) * p r with hwdef
+  have hwderivOn : ∀ r ∈ Icc t0 t,
+      HasDerivWithinAt w (Real.exp (kappa3 * r) * g r) (Icc t0 t) r := by
+    intro r hr
+    have hexp : HasDerivAt (fun r : ℝ => Real.exp (kappa3 * r))
+        (Real.exp (kappa3 * r) * kappa3) r := by
+      have h1 : HasDerivAt (fun r : ℝ => kappa3 * r) kappa3 r := by
+        simpa using (hasDerivAt_id r).const_mul kappa3
+      exact h1.exp
+    have hprod := hexp.hasDerivWithinAt.mul (hpderiv r hr)
+    have hval : Real.exp (kappa3 * r) * kappa3 * p r + Real.exp (kappa3 * r) * (g r - kappa3 * p r)
+        = Real.exp (kappa3 * r) * g r := by ring
+    rwa [hval] at hprod
+  have hexpcont : Continuous (fun r : ℝ => Real.exp (kappa3 * r)) :=
+    Real.continuous_exp.comp (continuous_const.mul continuous_id)
+  have hwcont : ContinuousOn w (Icc t0 t) := hexpcont.continuousOn.mul hpcont
+  have hgintCont : ContinuousOn (fun r => Real.exp (kappa3 * r) * g r) (Icc t0 t) :=
+    hexpcont.continuousOn.mul hgcont
+  have hgint : IntervalIntegrable (fun r => Real.exp (kappa3 * r) * g r) volume t0 t := by
+    have h : ContinuousOn (fun r => Real.exp (kappa3 * r) * g r) (Set.uIcc t0 t) := by
+      rw [Set.uIcc_of_le ht]; exact hgintCont
+    exact h.intervalIntegrable
+  have hderivOpen : ∀ x ∈ Ioo t0 t, HasDerivAt w (Real.exp (kappa3 * x) * g x) x := by
+    intro x hx
+    have hxIcc : x ∈ Icc t0 t := Ioo_subset_Icc_self hx
+    have hnhds : Icc t0 t ∈ 𝓝 x :=
+      Filter.mem_of_superset (isOpen_Ioo.mem_nhds hx) Ioo_subset_Icc_self
+    exact (hwderivOn x hxIcc).hasDerivAt hnhds
+  have hFTC : (∫ r in t0..t, Real.exp (kappa3 * r) * g r) = w t - w t0 :=
+    intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le ht hwcont hderivOpen hgint
+  have hwt : w t = Real.exp (kappa3 * t) * p t := rfl
+  have hwt0 : w t0 = Real.exp (kappa3 * t0) * p t0 := rfl
+  rw [hwt, hwt0] at hFTC
+  have hkey : Real.exp (kappa3 * t) * p t
+      = Real.exp (kappa3 * t0) * p t0 + ∫ r in t0..t, Real.exp (kappa3 * r) * g r := by
+    rw [hFTC]; ring
+  have heq_pt : p t
+      = Real.exp (-(kappa3 * t)) * (Real.exp (kappa3 * t0) * p t0
+          + ∫ r in t0..t, Real.exp (kappa3 * r) * g r) := by
+    have hcancel : Real.exp (-(kappa3 * t)) * (Real.exp (kappa3 * t) * p t) = p t := by
+      rw [← mul_assoc, ← Real.exp_add]
+      simp
+    rw [← hcancel, hkey]
+  show p t = Real.exp (-kappa3 * (t - t0)) * p t0
+      + ∫ s in t0..t, Real.exp (-kappa3 * (t - s)) * g s
+  rw [heq_pt, mul_add, ← mul_assoc, ← Real.exp_add]
+  have he1 : -(kappa3 * t) + kappa3 * t0 = -kappa3 * (t - t0) := by ring
+  rw [he1]
+  congr 1
+  rw [← intervalIntegral.integral_const_mul]
+  apply intervalIntegral.integral_congr
+  intro r _
+  show Real.exp (-(kappa3 * t)) * (Real.exp (kappa3 * r) * g r)
+      = Real.exp (-kappa3 * (t - r)) * g r
+  have he2 : Real.exp (-(kappa3 * t)) * Real.exp (kappa3 * r) = Real.exp (-kappa3 * (t - r)) := by
+    rw [← Real.exp_add]; congr 1; ring
+  rw [← mul_assoc, he2]
+
+/-- Version à domaine restreint de `abs_P_le_max` (`NonZenoAndBounds.lean`) : pont mince vers
+`abs_le_max_of_variationOfConstants` (`NonZenoAndBounds.lean`, inchangée), qui ne prend elle aussi
+qu'une égalité PONCTUELLE en hypothèse. -/
+theorem abs_P_le_max_on (kappa1 kappa2 kappa3 : ℝ) (hkappa3 : 0 < kappa3) (hkappa1 : 0 ≤ kappa1)
+    (hkappa2 : 0 ≤ kappa2) (z : ℝ → ContinuousState N d) (i : Fin N) (t0 t : ℝ) (ht : t0 ≤ t)
+    (R : ℝ) (hR : ∀ s ∈ Icc t0 t, ‖(z s).H i‖ ≤ R ∧ ‖(z s).V i‖ ≤ R)
+    (hzH : ContinuousOn (fun s => (z s).H i) (Icc t0 t))
+    (hzV : ContinuousOn (fun s => (z s).V i) (Icc t0 t))
+    (hzP : ContinuousOn (fun s => (z s).P i) (Icc t0 t))
+    (hvolterra : ∀ s ∈ Icc t0 t, (z s).P i
+      = (z t0).P i + ∫ u in t0..s, F_A_P kappa1 kappa2 kappa3 (z u) i) :
+    |(z t).P i| ≤ max |(z t0).P i| ((kappa1 + kappa2) * R / kappa3) := by
+  have hrep := P_eq_variationOfConstants_on kappa1 kappa2 kappa3 z i t0 t ht hzH hzV hzP hvolterra
+  have ht0mem : t0 ∈ Icc t0 t := ⟨le_refl t0, ht⟩
+  have hC : 0 ≤ (kappa1 + kappa2) * R := by
+    have hR0 : 0 ≤ R := le_trans (norm_nonneg _) (hR t0 ht0mem).1
+    have hsum : 0 ≤ kappa1 + kappa2 := by linarith
+    exact mul_nonneg hsum hR0
+  have hg : ∀ s ∈ Icc t0 t,
+      |kappa1 * ‖(z s).H i‖ + kappa2 * ‖(z s).V i‖| ≤ (kappa1 + kappa2) * R := by
+    intro s hs
+    rw [abs_of_nonneg (by positivity)]
+    have h1 : kappa1 * ‖(z s).H i‖ ≤ kappa1 * R :=
+      mul_le_mul_of_nonneg_left (hR s hs).1 hkappa1
+    have h2 : kappa2 * ‖(z s).V i‖ ≤ kappa2 * R :=
+      mul_le_mul_of_nonneg_left (hR s hs).2 hkappa2
+    nlinarith [h1, h2]
+  exact abs_le_max_of_variationOfConstants hkappa3 hC ht
+    (fun r => (z r).P i) (fun s => kappa1 * ‖(z s).H i‖ + kappa2 * ‖(z s).V i‖) hg hrep
+
+/-- Copie privée de `norm_stateVec_le_of_components` (`NonZenoAndBounds.lean`, `private` — donc
+inaccessible ici), verbatim : reconstruit une borne sur `‖w‖` à partir de bornes par composante
+(`Prod.norm_def` + `pi_norm_le_iff_of_nonneg`, la même recette que `norm_F_A_bundle_le`). -/
+private theorem norm_stateVec_le_of_components_aux (w : StateVec N d) (R : ℝ) (hR : 0 ≤ R)
+    (hH : ∀ i, ‖w.1 i‖ ≤ R) (hV : ∀ i, ‖w.2.1 i‖ ≤ R) (hτ : ∀ i, ‖w.2.2.1 i‖ ≤ R)
+    (hP : ∀ i, |w.2.2.2 i| ≤ R) :
+    ‖w‖ ≤ R := by
+  rw [Prod.norm_def, Prod.norm_def, Prod.norm_def]
+  refine max_le ((pi_norm_le_iff_of_nonneg hR).2 hH)
+    (max_le ((pi_norm_le_iff_of_nonneg hR).2 hV)
+      (max_le ((pi_norm_le_iff_of_nonneg hR).2 hτ)
+        ((pi_norm_le_iff_of_nonneg hR).2 (fun i => by rw [Real.norm_eq_abs]; exact hP i))))
+
+/-! ## B1b-iii (statut final) : `R_max_on` comme certificat quantitatif de non-explosion
+
+Suite à la remarque de Benoît : le rayon `RT`, jusqu'ici caché dans l'existentiel de
+`exists_norm_stateVec_le_uniform_on`, est en réalité un objet intermédiaire nécessaire à B1b-iv —
+il faut pouvoir comparer le rayon associé à deux horizons différents (`t_k` pour le préfixe déjà
+construit à l'étape `k` de la récurrence, `T` pour l'horizon final visé). On le sort donc en
+définition publique `R_max_on` (et ses trois morceaux `R_Y_on`,`R_tau_on`,`R_P_on`), avec EXACTEMENT
+les mêmes formules que celles jusqu'ici internes à la preuve de `exists_norm_stateVec_le_uniform_on`
+— ce dernier devient un corollaire trivial de `norm_stateVec_le_R_max_on`, qui reprend son ancien
+corps de preuve. Rien n'est jeté de ce qui est déjà confirmé : seule la forme d'exposition
+change. -/
+
+/-- Morceau `Y`/Grönwall de `R_max_on` : reprend exactement la formule jusqu'ici interne à
+`exists_norm_stateVec_le_uniform_on` (`RY := (Y z t0 + B) * exp(T-t0) - B`), mais purement comme
+fonction de l'état initial `x0` (via `Y (fun _ => x0) t0`, qui coïncide par `rfl` — pure
+bêta-réduction — avec `Y z t0` lorsque `z t0 = x0`) : aucune trajectoire `z` n'est nécessaire pour
+ÉNONCER la borne, seulement pour la JUSTIFIER (`norm_stateVec_le_R_max_on` ci-dessous). Croissant en
+`T` (`R_Y_on_mono`). -/
+noncomputable def R_Y_on [NeZero N] (zeta umax : ℝ) (t0 T : ℝ) (x0 : ContinuousState N d) : ℝ :=
+  (Y (fun _ => x0) t0 + (|zeta| * Real.sqrt d + umax)) * Real.exp (T - t0)
+    - (|zeta| * Real.sqrt d + umax)
+
+/-- Morceau `τ` de `R_max_on` : reprend `Rtau`. INDÉPENDANT de l'horizon `T` (l'observation
+initiale de Benoît sur `C_τ`) — d'où l'absence de paramètre `T` dans sa signature. -/
+noncomputable def R_tau_on [NeZero N] (alpha beta : ℝ) (x0 : ContinuousState N d) : ℝ :=
+  Finset.univ.sup' finUniv_nonempty (fun i => max ‖x0.tau i‖ (alpha * Real.sqrt d / beta))
+
+/-- Morceau `P` de `R_max_on` : reprend `RP`, construit sur `R_Y_on`. Croissant en `T` via
+`R_Y_on_mono` (`R_P_on_mono`). -/
+noncomputable def R_P_on [NeZero N] (kappa1 kappa2 kappa3 zeta umax : ℝ) (t0 T : ℝ)
+    (x0 : ContinuousState N d) : ℝ :=
+  Finset.univ.sup' finUniv_nonempty
+    (fun i => max |x0.P i| ((kappa1 + kappa2) * R_Y_on zeta umax t0 T x0 / kappa3))
+
+/-- **`R_max` comme définition publique** (B1b-iii, forme finale) : certificat quantitatif de
+non-explosion sur `[t0,T]`, dépendant uniquement de `t0`,`T`, de l'état initial `x0` et des
+paramètres du modèle — jamais d'une trajectoire. C'est la pièce dont B1b-iv a besoin : fixer une
+fois pour toutes `R := R_max_on t0 T x0 params`, puis `Δ_T := stepSize(R) > 0`, valable pour tout
+préfixe `t_k ≤ T` grâce à `R_max_on_mono`. -/
+noncomputable def R_max_on [NeZero N] (alpha beta zeta kappa1 kappa2 kappa3 umax : ℝ) (t0 T : ℝ)
+    (x0 : ContinuousState N d) : ℝ :=
+  max (R_Y_on zeta umax t0 T x0)
+    (max (R_tau_on alpha beta x0) (R_P_on kappa1 kappa2 kappa3 zeta umax t0 T x0))
+
+/-- `R_Y_on` est croissant en l'horizon `T` (`Y0+B≥0` et `exp` croissante). -/
+theorem R_Y_on_mono [NeZero N] (zeta umax t0 T1 T2 : ℝ) (humax : 0 ≤ umax) (hT12 : T1 ≤ T2)
+    (x0 : ContinuousState N d) :
+    R_Y_on zeta umax t0 T1 x0 ≤ R_Y_on zeta umax t0 T2 x0 := by
+  show (Y (fun _ => x0) t0 + (|zeta| * Real.sqrt d + umax)) * Real.exp (T1 - t0)
+        - (|zeta| * Real.sqrt d + umax)
+      ≤ (Y (fun _ => x0) t0 + (|zeta| * Real.sqrt d + umax)) * Real.exp (T2 - t0)
+        - (|zeta| * Real.sqrt d + umax)
+  have hY0nn : 0 ≤ Y (fun _ => x0) t0 := Y_nonneg (fun _ => x0) t0
+  have hBnn : 0 ≤ |zeta| * Real.sqrt d + umax :=
+    add_nonneg (mul_nonneg (abs_nonneg _) (Real.sqrt_nonneg _)) humax
+  have hcoef : 0 ≤ Y (fun _ => x0) t0 + (|zeta| * Real.sqrt d + umax) := by linarith
+  have hexp : Real.exp (T1 - t0) ≤ Real.exp (T2 - t0) := Real.exp_le_exp.mpr (by linarith)
+  have h1 := mul_le_mul_of_nonneg_left hexp hcoef
+  linarith [h1]
+
+/-- `R_P_on` est croissant en l'horizon `T`, via `R_Y_on_mono`. -/
+theorem R_P_on_mono [NeZero N] (kappa1 kappa2 kappa3 zeta umax t0 T1 T2 : ℝ)
+    (humax : 0 ≤ umax) (hkappa1 : 0 ≤ kappa1) (hkappa2 : 0 ≤ kappa2) (hkappa3 : 0 < kappa3)
+    (hT12 : T1 ≤ T2) (x0 : ContinuousState N d) :
+    R_P_on kappa1 kappa2 kappa3 zeta umax t0 T1 x0
+      ≤ R_P_on kappa1 kappa2 kappa3 zeta umax t0 T2 x0 := by
+  show Finset.univ.sup' finUniv_nonempty
+      (fun i => max |x0.P i| ((kappa1 + kappa2) * R_Y_on zeta umax t0 T1 x0 / kappa3))
+    ≤ Finset.univ.sup' finUniv_nonempty
+      (fun i => max |x0.P i| ((kappa1 + kappa2) * R_Y_on zeta umax t0 T2 x0 / kappa3))
+  refine Finset.sup'_le finUniv_nonempty _ (fun i _ => ?_)
+  have hRYmono := R_Y_on_mono zeta umax t0 T1 T2 humax hT12 x0
+  have hnum : (kappa1 + kappa2) * R_Y_on zeta umax t0 T1 x0
+      ≤ (kappa1 + kappa2) * R_Y_on zeta umax t0 T2 x0 :=
+    mul_le_mul_of_nonneg_left hRYmono (by linarith)
+  have hinv : (0 : ℝ) ≤ kappa3⁻¹ := le_of_lt (inv_pos.mpr hkappa3)
+  have hdiv : (kappa1 + kappa2) * R_Y_on zeta umax t0 T1 x0 / kappa3
+      ≤ (kappa1 + kappa2) * R_Y_on zeta umax t0 T2 x0 / kappa3 := by
+    rw [div_eq_mul_inv, div_eq_mul_inv]
+    exact mul_le_mul_of_nonneg_right hnum hinv
+  exact le_trans (max_le_max (le_refl |x0.P i|) hdiv)
+    (Finset.le_sup' (fun j => max |x0.P j| ((kappa1 + kappa2) * R_Y_on zeta umax t0 T2 x0 / kappa3))
+      (Finset.mem_univ i))
+
+/-- **Monotonie de `R_max_on` en l'horizon** (le chaînon manquant identifié par Benoît) : le
+certificat de non-explosion calculé sur un préfixe `t0≤T1` reste valable pour l'horizon final
+`T2≥T1`. C'est exactement ce qui permet de fixer `R := R_max_on t0 T x0 params` UNE SEULE FOIS
+(avec le `T` final) et de l'utiliser à chaque étape `t_k≤T` de la récurrence B1b-iv, via
+`R_max_on t0 t_k x0 params ≤ R_max_on t0 T x0 params = R`. -/
+theorem R_max_on_mono [NeZero N] (alpha beta zeta kappa1 kappa2 kappa3 umax t0 T1 T2 : ℝ)
+    (humax : 0 ≤ umax) (hkappa1 : 0 ≤ kappa1) (hkappa2 : 0 ≤ kappa2) (hkappa3 : 0 < kappa3)
+    (hT12 : T1 ≤ T2) (x0 : ContinuousState N d) :
+    R_max_on alpha beta zeta kappa1 kappa2 kappa3 umax t0 T1 x0
+      ≤ R_max_on alpha beta zeta kappa1 kappa2 kappa3 umax t0 T2 x0 := by
+  show max (R_Y_on zeta umax t0 T1 x0)
+      (max (R_tau_on alpha beta x0) (R_P_on kappa1 kappa2 kappa3 zeta umax t0 T1 x0))
+    ≤ max (R_Y_on zeta umax t0 T2 x0)
+      (max (R_tau_on alpha beta x0) (R_P_on kappa1 kappa2 kappa3 zeta umax t0 T2 x0))
+  exact max_le_max (R_Y_on_mono zeta umax t0 T1 T2 humax hT12 x0)
+    (max_le_max (le_refl (R_tau_on alpha beta x0))
+      (R_P_on_mono kappa1 kappa2 kappa3 zeta umax t0 T1 T2 humax hkappa1 hkappa2 hkappa3 hT12 x0))
+
+/-- `R_max_on` est toujours `≥0`, sans hypothèse sur les paramètres (immédiat : `R_tau_on≥0` déjà,
+via `max‖τ_i‖(⋯)≥‖τ_i‖≥0`). -/
+theorem R_max_on_nonneg [NeZero N] (alpha beta zeta kappa1 kappa2 kappa3 umax t0 T : ℝ)
+    (x0 : ContinuousState N d) :
+    0 ≤ R_max_on alpha beta zeta kappa1 kappa2 kappa3 umax t0 T x0 := by
+  show (0 : ℝ) ≤ max (R_Y_on zeta umax t0 T x0)
+      (max (R_tau_on alpha beta x0) (R_P_on kappa1 kappa2 kappa3 zeta umax t0 T x0))
+  have h0 : (0 : ℝ) ≤ R_tau_on alpha beta x0 := by
+    show (0 : ℝ) ≤ Finset.univ.sup' finUniv_nonempty
+      (fun i => max ‖x0.tau i‖ (alpha * Real.sqrt d / beta))
+    have hle : ‖x0.tau (⟨0, Nat.pos_of_ne_zero (NeZero.ne N)⟩ : Fin N)‖
+        ≤ Finset.univ.sup' finUniv_nonempty
+          (fun i => max ‖x0.tau i‖ (alpha * Real.sqrt d / beta)) :=
+      le_trans (le_max_left _ _)
+        (Finset.le_sup' (fun i => max ‖x0.tau i‖ (alpha * Real.sqrt d / beta))
+          (Finset.mem_univ (⟨0, Nat.pos_of_ne_zero (NeZero.ne N)⟩ : Fin N)))
+    linarith [norm_nonneg (x0.tau (⟨0, Nat.pos_of_ne_zero (NeZero.ne N)⟩ : Fin N)), hle]
+  exact le_trans h0 (le_trans (le_max_left _ _) (le_max_right _ _))
+
+/-- **Assemblage final, version à domaine restreint** (B1b-iii) : reprend EXACTEMENT le corps de
+preuve de l'ancienne `exists_norm_stateVec_le_uniform_on`, avec les mêmes quantités locales
+`RY`,`Rtau`,`RP` (toujours introduites via `set`), mais conclut désormais en les identifiant à
+`R_Y_on`,`R_tau_on`,`R_P_on`,`R_max_on` (chaque identification est un `rfl` — bêta/delta-réduction
+pure, aucun contenu mathématique nouveau). -/
+theorem norm_stateVec_le_R_max_on [NeZero N] (G : Graph N)
+    (lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax : ℝ)
+    (u : ℝ → Fin N → InternalVec d)
+    (hlam : 0 ≤ lam) (hgamma0 : 0 ≤ gamma0) (hgamma1 : 0 ≤ gamma1)
+    (hbeta : 0 < beta) (halpha : 0 ≤ alpha) (hkappa3 : 0 < kappa3) (hkappa1 : 0 ≤ kappa1)
+    (hkappa2 : 0 ≤ kappa2)
+    (z : ℝ → ContinuousState N d) (t0 T : ℝ) (hT : t0 ≤ T)
+    (hu : ∀ t i, ‖u t i‖ ≤ umax)
+    (hzY : Continuous (fun s => Y z s))
+    (hzH : ∀ j, Continuous (fun s => (z s).H j))
+    (hzV : ∀ i, Continuous (fun s => (z s).V i))
+    (hztau : ∀ i, Continuous (fun s => (z s).tau i))
+    (hzP : ∀ i, Continuous (fun s => (z s).P i))
+    (hvolterraH : ∀ i, ∀ s ∈ Icc t0 T, (z s).H i = (z t0).H i + ∫ w in t0..s, F_A_H (z w) i)
+    (hvolterraV : ∀ i, ∀ s ∈ Icc t0 T, (z s).V i
+      = (z t0).V i + ∫ w in t0..s, F_A_V G lam gamma0 gamma1 zeta u w (z w) i)
+    (hintV : ∀ i, ∀ p q, IntervalIntegrable
+      (fun w => F_A_V G lam gamma0 gamma1 zeta u w (z w) i) volume p q)
+    (hvolterra_tau : ∀ i, ∀ s ∈ Icc t0 T, (z s).tau i
+      = (z t0).tau i + ∫ w in t0..s, F_A_tau G alpha beta (z w) i)
+    (hvolterra_P : ∀ i, ∀ s ∈ Icc t0 T, (z s).P i
+      = (z t0).P i + ∫ w in t0..s, F_A_P kappa1 kappa2 kappa3 (z w) i)
+    (M : ℝ≥0)
+    (hMH : ∀ i, ∀ s ∈ Icc t0 T, ‖(z s).V i‖ ≤ (M : ℝ))
+    (hMV : ∀ i, ∀ s ∈ Icc t0 T, ‖F_A_V G lam gamma0 gamma1 zeta u s (z s) i‖ ≤ (M : ℝ))
+    (hdV : ∀ᵐ t ∂volume.restrict (Ico t0 T), ∀ i, HasDerivWithinAt (fun s => (z s).V i)
+      (F_A_V G lam gamma0 gamma1 zeta u t (z t) i) (Ici t) t) :
+    ∀ t ∈ Icc t0 T, ‖continuousStateToStateVec (z t)‖
+      ≤ R_max_on alpha beta zeta kappa1 kappa2 kappa3 umax t0 T (z t0) := by
+  have hRYbound_full := gronwall_Y_on_finite_horizon G lam gamma0 gamma1 zeta u t0 T z hT umax
+    hlam hgamma0 hgamma1 hu hzY hzV hvolterraH hvolterraV hintV M hMH hMV hdV
+  set B : ℝ := |zeta| * Real.sqrt d + umax with hBdef
+  have hYt0nn : 0 ≤ Y z t0 := Y_nonneg z t0
+  have hB : 0 ≤ B := by
+    have h1 : (0 : ℝ) ≤ |zeta| * Real.sqrt d := mul_nonneg (abs_nonneg _) (Real.sqrt_nonneg _)
+    have h2 : (0 : ℝ) ≤ umax :=
+      le_trans (norm_nonneg _) (hu t0 (⟨0, Nat.pos_of_ne_zero (NeZero.ne N)⟩ : Fin N))
+    rw [hBdef]; linarith
+  have hcoef : 0 ≤ Y z t0 + B := by linarith
+  set RY : ℝ := (Y z t0 + B) * Real.exp (T - t0) - B with hRYdef
+  have hRYeq : RY = R_Y_on zeta umax t0 T (z t0) := by rw [hRYdef, hBdef]; rfl
+  have hRYbound : ∀ s ∈ Icc t0 T, Y z s ≤ RY := by
+    intro s hs
+    have h1 := hRYbound_full s hs
+    have h2 : Real.exp (s - t0) ≤ Real.exp (T - t0) := Real.exp_le_exp.mpr (by linarith [hs.2])
+    have h3 : (Y z t0 + B) * Real.exp (s - t0) ≤ (Y z t0 + B) * Real.exp (T - t0) :=
+      mul_le_mul_of_nonneg_left h2 hcoef
+    rw [hRYdef]; linarith [h1, h3]
+  have hHVbound : ∀ i, ∀ s ∈ Icc t0 T, ‖(z s).H i‖ ≤ RY ∧ ‖(z s).V i‖ ≤ RY := by
+    intro i s hs
+    have hle := le_Y z s i
+    have hYs := hRYbound s hs
+    have hHnn : (0 : ℝ) ≤ ‖(z s).H i‖ := norm_nonneg _
+    have hVnn : (0 : ℝ) ≤ ‖(z s).V i‖ := norm_nonneg _
+    exact ⟨by linarith, by linarith⟩
+  set Rtau : ℝ := Finset.univ.sup' finUniv_nonempty
+    (fun i => max ‖(z t0).tau i‖ (alpha * Real.sqrt d / beta)) with hRtaudef
+  have hRtaueq : Rtau = R_tau_on alpha beta (z t0) := by rw [hRtaudef]; rfl
+  set RP : ℝ := Finset.univ.sup' finUniv_nonempty
+    (fun i => max |(z t0).P i| ((kappa1 + kappa2) * RY / kappa3)) with hRPdef
+  have hRPeq : RP = R_P_on kappa1 kappa2 kappa3 zeta umax t0 T (z t0) := by
+    rw [hRPdef, hRYeq]; rfl
+  have hRmaxeq : max RY (max Rtau RP)
+      = R_max_on alpha beta zeta kappa1 kappa2 kappa3 umax t0 T (z t0) := by
+    rw [hRYeq, hRtaueq, hRPeq]; rfl
+  have hRY_le : RY ≤ max RY (max Rtau RP) := le_max_left RY (max Rtau RP)
+  have hRtau_le : Rtau ≤ max RY (max Rtau RP) :=
+    le_trans (le_max_left Rtau RP) (le_max_right RY (max Rtau RP))
+  have hRP_le : RP ≤ max RY (max Rtau RP) :=
+    le_trans (le_max_right Rtau RP) (le_max_right RY (max Rtau RP))
+  intro t ht
+  rw [← hRmaxeq]
+  apply norm_stateVec_le_of_components_aux (continuousStateToStateVec (z t)) (max RY (max Rtau RP))
+    (by rw [hRmaxeq]; exact R_max_on_nonneg alpha beta zeta kappa1 kappa2 kappa3 umax t0 T (z t0))
+  · intro i
+    show ‖(z t).H i‖ ≤ max RY (max Rtau RP)
+    exact le_trans (hHVbound i t ht).1 hRY_le
+  · intro i
+    show ‖(z t).V i‖ ≤ max RY (max Rtau RP)
+    exact le_trans (hHVbound i t ht).2 hRY_le
+  · intro i
+    show ‖(z t).tau i‖ ≤ max RY (max Rtau RP)
+    have hsub : Icc t0 t ⊆ Icc t0 T := Set.Icc_subset_Icc_right ht.2
+    have h1 := norm_tau_le_max_on G alpha beta hbeta halpha z i t0 t ht.1
+      (fun j => (hzH j).continuousOn) (hztau i).continuousOn
+      (fun s hs => hvolterra_tau i s (hsub hs))
+    have h2 : ‖(z t0).tau i‖ ⊔ alpha * Real.sqrt d / beta ≤ Rtau :=
+      Finset.le_sup' (fun i => max ‖(z t0).tau i‖ (alpha * Real.sqrt d / beta))
+        (Finset.mem_univ i)
+    exact le_trans h1 (le_trans h2 hRtau_le)
+  · intro i
+    show |(z t).P i| ≤ max RY (max Rtau RP)
+    have hsub : Icc t0 t ⊆ Icc t0 T := Set.Icc_subset_Icc_right ht.2
+    have hRsub : ∀ s ∈ Icc t0 t, ‖(z s).H i‖ ≤ RY ∧ ‖(z s).V i‖ ≤ RY := by
+      intro s hs
+      exact hHVbound i s (hsub hs)
+    have h1 := abs_P_le_max_on kappa1 kappa2 kappa3 hkappa3 hkappa1 hkappa2 z i t0 t ht.1 RY
+      hRsub (hzH i).continuousOn (hzV i).continuousOn (hzP i).continuousOn
+      (fun s hs => hvolterra_P i s (hsub hs))
+    have h2 : |(z t0).P i| ⊔ (kappa1 + kappa2) * RY / kappa3 ≤ RP :=
+      Finset.le_sup' (fun i => max |(z t0).P i| ((kappa1 + kappa2) * RY / kappa3))
+        (Finset.mem_univ i)
+    exact le_trans h1 (le_trans h2 hRP_le)
+
+/-- Enveloppe existentielle de compatibilité (ancienne forme de `norm_stateVec_le_R_max_on`) :
+conservée pour ne rien casser en aval, mais `R_max_on`/`norm_stateVec_le_R_max_on` sont désormais
+la forme de référence pour B1b-iv. -/
+theorem exists_norm_stateVec_le_uniform_on [NeZero N] (G : Graph N)
+    (lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax : ℝ)
+    (u : ℝ → Fin N → InternalVec d)
+    (hlam : 0 ≤ lam) (hgamma0 : 0 ≤ gamma0) (hgamma1 : 0 ≤ gamma1)
+    (hbeta : 0 < beta) (halpha : 0 ≤ alpha) (hkappa3 : 0 < kappa3) (hkappa1 : 0 ≤ kappa1)
+    (hkappa2 : 0 ≤ kappa2)
+    (z : ℝ → ContinuousState N d) (t0 T : ℝ) (hT : t0 ≤ T)
+    (hu : ∀ t i, ‖u t i‖ ≤ umax)
+    (hzY : Continuous (fun s => Y z s))
+    (hzH : ∀ j, Continuous (fun s => (z s).H j))
+    (hzV : ∀ i, Continuous (fun s => (z s).V i))
+    (hztau : ∀ i, Continuous (fun s => (z s).tau i))
+    (hzP : ∀ i, Continuous (fun s => (z s).P i))
+    (hvolterraH : ∀ i, ∀ s ∈ Icc t0 T, (z s).H i = (z t0).H i + ∫ w in t0..s, F_A_H (z w) i)
+    (hvolterraV : ∀ i, ∀ s ∈ Icc t0 T, (z s).V i
+      = (z t0).V i + ∫ w in t0..s, F_A_V G lam gamma0 gamma1 zeta u w (z w) i)
+    (hintV : ∀ i, ∀ p q, IntervalIntegrable
+      (fun w => F_A_V G lam gamma0 gamma1 zeta u w (z w) i) volume p q)
+    (hvolterra_tau : ∀ i, ∀ s ∈ Icc t0 T, (z s).tau i
+      = (z t0).tau i + ∫ w in t0..s, F_A_tau G alpha beta (z w) i)
+    (hvolterra_P : ∀ i, ∀ s ∈ Icc t0 T, (z s).P i
+      = (z t0).P i + ∫ w in t0..s, F_A_P kappa1 kappa2 kappa3 (z w) i)
+    (M : ℝ≥0)
+    (hMH : ∀ i, ∀ s ∈ Icc t0 T, ‖(z s).V i‖ ≤ (M : ℝ))
+    (hMV : ∀ i, ∀ s ∈ Icc t0 T, ‖F_A_V G lam gamma0 gamma1 zeta u s (z s) i‖ ≤ (M : ℝ))
+    (hdV : ∀ᵐ t ∂volume.restrict (Ico t0 T), ∀ i, HasDerivWithinAt (fun s => (z s).V i)
+      (F_A_V G lam gamma0 gamma1 zeta u t (z t) i) (Ici t) t) :
+    ∃ R : ℝ, 0 ≤ R ∧ ∀ t ∈ Icc t0 T, ‖continuousStateToStateVec (z t)‖ ≤ R :=
+  ⟨R_max_on alpha beta zeta kappa1 kappa2 kappa3 umax t0 T (z t0),
+    R_max_on_nonneg alpha beta zeta kappa1 kappa2 kappa3 umax t0 T (z t0),
+    norm_stateVec_le_R_max_on G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax u
+      hlam hgamma0 hgamma1 hbeta halpha hkappa3 hkappa1 hkappa2 z t0 T hT hu hzY hzH hzV hztau hzP
+      hvolterraH hvolterraV hintV hvolterra_tau hvolterra_P M hMH hMV hdV⟩
+
+/-! ## B1b-iv, étape 0 : le pont bundle → composantes
+
+`exists_local_caratheodorySolutionOn_F_A_bundle` (B1b-i) et `IsCaratheodorySolutionOn.glue` (B1a)
+travaillent au niveau du BUNDLE (`γ:ℝ→StateVec N d`) ; `norm_stateVec_le_R_max_on`,
+`norm_tau_le_max_on`, `abs_P_le_max_on` etc. exigent les équations de Volterra et bornes composante
+par composante (`H`,`V`,`τ`,`P` séparés, au niveau `ContinuousState`). Le pont existe déjà pour
+`H`,`V`,`P` (`volterra_H_of_bundle`, `volterra_V_of_bundle`, `volterra_P_of_bundle`,
+`continuousOn_H_of_bundle`, `continuousOn_V_of_bundle`, `continuousOn_P_of_bundle`,
+`NonZenoAndBounds.lean`, construits pour l'ancien `exists_local_flowSegment_solution_F_A_bundle`) ;
+il ne manque que l'analogue pour `τ`, construit ci-dessous à l'identique. -/
+
+/-- L'application linéaire continue `w ↦ w.2.2.1 i` (bloc `τ`, puis évaluation ponctuelle en `i`) :
+copie exacte du schéma `evalV`/`evalP` (`NonZenoAndBounds.lean`, `private` donc inaccessibles ici),
+un `snd` de plus que `evalV` car `τ` est niché un cran plus profond. -/
+private def evalTau (i : Fin N) : StateVec N d →L[ℝ] InternalVec d :=
+  (ContinuousLinearMap.proj i).comp
+    ((ContinuousLinearMap.fst ℝ _ _).comp
+      ((ContinuousLinearMap.snd ℝ _ _).comp (ContinuousLinearMap.snd ℝ _ _)))
+
+/-- **Équation de Volterra pour `τ_i`, par projection de celle du bundle.** Analogue à
+`volterra_V_of_bundle`/`volterra_P_of_bundle` (`NonZenoAndBounds.lean`), même restriction à un
+domaine `dom` explicite. -/
+theorem volterra_tau_of_bundle (G : Graph N)
+    (lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 : ℝ)
+    (u : ℝ → Fin N → InternalVec d) (γ : ℝ → StateVec N d) (t0 : ℝ) (i : Fin N) (dom : Set ℝ)
+    (hbundle : ∀ s ∈ dom, γ s = γ t0 + ∫ r in t0..s,
+      F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u r (γ r))
+    (hint : ∀ s ∈ dom, IntervalIntegrable
+      (fun r => F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u r (γ r))
+      volume t0 s)
+    (s : ℝ) (hs : s ∈ dom) :
+    (stateVecToContinuousState (γ s)).tau i
+      = (stateVecToContinuousState (γ t0)).tau i
+        + ∫ r in t0..s, F_A_tau G alpha beta (stateVecToContinuousState (γ r)) i := by
+  have key := congrArg (evalTau i) (hbundle s hs)
+  rw [map_add, ← (evalTau i).intervalIntegral_comp_comm (hint s hs)] at key
+  exact key
+
+/-- Continuité de `τ_i` le long de `γ`, par projection : analogue à `continuousOn_V_of_bundle`. -/
+theorem continuousOn_tau_of_bundle (γ : ℝ → StateVec N d) (s : Set ℝ) (i : Fin N)
+    (hγ : ContinuousOn γ s) :
+    ContinuousOn (fun r => (stateVecToContinuousState (γ r)).tau i) s :=
+  (evalTau i).continuous.comp_continuousOn hγ
+
+/-- Copie privée de `norm_stateVec_le` (`VectorFieldBundle.lean`, `private` — donc inaccessible
+ici), verbatim : borne chaque composante d'un `StateVec` par sa norme sup globale
+(`norm_le_pi_norm` + `norm_fst_le`/`norm_snd_le`, itérés selon la profondeur d'imbrication). -/
+private theorem norm_stateVec_le_aux (w : StateVec N d) (i : Fin N) :
+    ‖w.1 i‖ ≤ ‖w‖ ∧ ‖w.2.1 i‖ ≤ ‖w‖ ∧ ‖w.2.2.1 i‖ ≤ ‖w‖ ∧ |w.2.2.2 i| ≤ ‖w‖ := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · exact (norm_le_pi_norm w.1 i).trans (norm_fst_le w)
+  · exact (norm_le_pi_norm w.2.1 i).trans ((norm_fst_le w.2).trans (norm_snd_le w))
+  · exact (norm_le_pi_norm w.2.2.1 i).trans
+      ((norm_fst_le w.2.2).trans ((norm_snd_le w.2).trans (norm_snd_le w)))
+  · rw [← Real.norm_eq_abs]
+    exact (norm_le_pi_norm w.2.2.2 i).trans
+      ((norm_snd_le w.2.2).trans ((norm_snd_le w.2).trans (norm_snd_le w)))
+
+/-- **Micro-lemme de sondage** (Benoît) : dérive l'intégrabilité par intervalle de la composante
+`V` le long de `γ` — jusqu'ici toujours prise en hypothèse externe dans ce projet — à partir du
+caractère de Carathéodory du bundle complet et d'une borne globale sur celui-ci le long de `γ`.
+Schéma : mesurabilité p.p. du bundle le long de `γ` (`IsCaratheodory.comp_continuous`, déjà
+utilisée en B1b-i) composée avec la projection CONTINUE `w↦w.2.1 i`
+(`Continuous.comp_aestronglyMeasurable`), puis domination par la borne constante `M` (même recette
+que `IsCaratheodory.comp_intervalIntegrable`, dont la preuve est reproduite ici littéralement — le
+type de `F_A_bundle` ne permettant pas de l'appeler directement sur la version projetée, `domaine
+≠ codomaine`). Teste toute la plomberie de projection (`evalV`, coïncidence définitionnelle avec
+`F_A_V`) avant l'écriture de la récurrence B1b-iv elle-même. -/
+theorem intervalIntegrable_V_of_bundle (G : Graph N)
+    (lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 : ℝ)
+    (u : ℝ → Fin N → InternalVec d) (γ : ℝ → StateVec N d)
+    (hcar : IsCaratheodory (F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u))
+    (hγ : Continuous γ) (M : ℝ)
+    (hbound : ∀ t : ℝ,
+      ‖F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u t (γ t)‖ ≤ M) :
+    ∀ i : Fin N, ∀ p q : ℝ,
+      IntervalIntegrable
+        (fun t => F_A_V G lam gamma0 gamma1 zeta u t (stateVecToContinuousState (γ t)) i)
+        volume p q := by
+  intro i p q
+  have hcontProj : Continuous (fun w : StateVec N d => w.2.1 i) :=
+    (continuous_apply i).comp (continuous_fst.comp continuous_snd)
+  have hmeas : AEStronglyMeasurable
+      (fun t => F_A_V G lam gamma0 gamma1 zeta u t (stateVecToContinuousState (γ t)) i) volume :=
+    hcontProj.comp_aestronglyMeasurable (hcar.comp_continuous hγ)
+  have hboundV : ∀ t : ℝ,
+      ‖F_A_V G lam gamma0 gamma1 zeta u t (stateVecToContinuousState (γ t)) i‖ ≤ M := fun t =>
+    le_trans (norm_stateVec_le_aux
+      (F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u t (γ t)) i).2.1
+      (hbound t)
+  have hm : IntervalIntegrable (fun _ : ℝ => M) volume p q := intervalIntegrable_const
+  rw [intervalIntegrable_iff] at hm ⊢
+  exact Integrable.mono' hm hmeas.restrict (Filter.Eventually.of_forall hboundV)
+
+/-! ## B1b-iv, étape 0 (fin) : recollement d'une dérivée-within à travers un `if...then...else`
+
+Dernière brique avant la récurrence : `hdV` (p.p., `gronwall_Y_on_finite_horizon`) exige la forme
+`Ici t`, alors que `hγderiv` (B1b-i, sur chaque morceau local) ne fournit que la forme `Icc t0
+(t0+Δt)`. Pour `t` strictement à l'intérieur de l'intervalle du morceau (`t < b`, ce qui exclut un
+seul point, de mesure nulle), un voisinage à droite de `t` assez petit reste entièrement dans
+`Icc a b` : `.mono` y restreint la dérivée, `.congr` y échange la fonction locale contre la
+fonction recollée (elles coïncident EXACTEMENT sur ce sous-ensemble, par construction du
+`if...then...else`), puis `hasDerivWithinAt_inter` (confirmé par Benoît,
+`Mathlib.Analysis.Calculus.Deriv.Basic` : pour `u ∈ 𝓝 x`, `HasDerivWithinAt f f' (s∩u) x ↔
+HasDerivWithinAt f f' s x`) remonte de `Ici t ∩ Iio b` à `Ici t` tout entier. Un seul énoncé sert
+aux DEUX bords du recollement (`t < tk` côté `γk`, et `t ∈ [tk,tk1)` côté `γ'` — au point `t = tk`
+précis, `hcongr`/`hgt` sont satisfaits via `γ' tk = γk tk`, pas via l'appartenance au même
+intervalle). -/
+theorem hasDerivWithinAt_Ici_of_Icc_congr {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {f g : ℝ → F} {f' : F} {a b t : ℝ} (ht : t ∈ Ico a b)
+    (h : HasDerivWithinAt f f' (Icc a b) t)
+    (hcongr : ∀ s ∈ Ici t ∩ Iio b, g s = f s) (hgt : g t = f t) :
+    HasDerivWithinAt g f' (Ici t) t := by
+  have hnhds : Iio b ∈ 𝓝 t := isOpen_Iio.mem_nhds ht.2
+  have hsub : Ici t ∩ Iio b ⊆ Icc a b := fun x hx => ⟨le_trans ht.1 hx.1, le_of_lt hx.2⟩
+  have h1 : HasDerivWithinAt f f' (Ici t ∩ Iio b) t := h.mono hsub
+  have h2 : HasDerivWithinAt g f' (Ici t ∩ Iio b) t := h1.congr hcongr hgt
+  exact (hasDerivWithinAt_inter hnhds).mp h2
+
+/-- **Variante à entrée `Ici` déjà établie** de `hasDerivWithinAt_Ici_of_Icc_congr` : même
+technique (`.mono` puis `.congr` sur `Ici t ∩ Iio b`, puis `hasDerivWithinAt_inter` pour remonter à
+`Ici t`), mais en partant d'une dérivée-within DÉJÀ sous forme `Ici t` plutôt que `Icc a b` — cas
+nécessaire pour B1b-iv : l'invariant de la récurrence transporte `hdV` déjà sous forme `Ici`
+(précisément parce que c'est une notion locale, valable indépendamment de l'agrandissement futur de
+l'horizon), donc recoller le préfixe déjà construit contre la trajectoire recollée ne repart jamais
+d'un `Icc`. Le premier `.mono` n'a ici besoin que de `Set.inter_subset_left` (`Ici t ∩ Iio b ⊆
+Ici t`), au lieu de l'inclusion dans `Icc a b`. -/
+theorem hasDerivWithinAt_Ici_congr_of_lt {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {f g : ℝ → F} {f' : F} {b t : ℝ} (hb : t < b)
+    (h : HasDerivWithinAt f f' (Ici t) t)
+    (hcongr : ∀ s ∈ Ici t ∩ Iio b, g s = f s) (hgt : g t = f t) :
+    HasDerivWithinAt g f' (Ici t) t := by
+  have hnhds : Iio b ∈ 𝓝 t := isOpen_Iio.mem_nhds hb
+  have h1 : HasDerivWithinAt f f' (Ici t ∩ Iio b) t := h.mono Set.inter_subset_left
+  have h2 : HasDerivWithinAt g f' (Ici t ∩ Iio b) t := h1.congr hcongr hgt
+  exact (hasDerivWithinAt_inter hnhds).mp h2
+
+/-! ## B1b-iv : la récurrence finie elle-même
+
+Construit, pour `t0<T`, une trajectoire de `F_A_bundle` sur `[t0,T]` par récurrence finie à pas
+`Δt := stepSize(...,R) > 0` UNIFORME, `R := R_max_on(...) t0 T x0` étant fixé UNE FOIS via
+l'horizon FINAL `T` (`R_max_on_mono` permet de comparer le rayon obtenu à chaque préfixe `tₙ ≤ T`
+à ce `R` fixe). L'invariant de la récurrence transporte, en plus de la trajectoire et de sa borne
+de champ globale, la dérivée p.p. DÉJÀ SOUS FORME `Ici t` (et non `Icc`) : c'est une notion locale
+(un germe en `t`), qui reste valable telle quelle quand l'horizon s'agrandit, contrairement à une
+forme `Icc` qu'il faudrait sans cesse « élargir ». Le cas `t0=T` est traité séparément
+(trajectoire constante). -/
+
+/-- **Amorçage de la récurrence B1b-iv** : `‖x0‖ ≤ R_max_on(...)`, un fait purement algébrique
+(aucune trajectoire nécessaire), utilisé pour la première application de B1b-i (cas `n=0`). Même
+recette que `norm_stateVec_le_R_max_on` restreinte au point `t0` lui-même : `‖x0.H i‖` et
+`‖x0.V i‖` sont chacun majorés par `Y (fun _=>x0) t0` (`le_Y`), lui-même majoré par `R_Y_on`
+(`exp(T-t0)≥1` puisque `T≥t0`) ; `‖x0.tau i‖`/`|x0.P i|` sont majorés directement par
+`R_tau_on`/`R_P_on` (`Finset.le_sup'` + `le_max_left`). -/
+theorem norm_le_R_max_on_self [NeZero N] (alpha beta zeta kappa1 kappa2 kappa3 umax t0 T : ℝ)
+    (hT : t0 ≤ T) (humax : 0 ≤ umax) (hkappa1 : 0 ≤ kappa1) (hkappa2 : 0 ≤ kappa2)
+    (hkappa3 : 0 < kappa3) (x0 : ContinuousState N d) :
+    ‖continuousStateToStateVec x0‖
+      ≤ R_max_on alpha beta zeta kappa1 kappa2 kappa3 umax t0 T x0 := by
+  have hYR : Y (fun _ => x0) t0 ≤ R_Y_on zeta umax t0 T x0 := by
+    show Y (fun _ => x0) t0
+      ≤ (Y (fun _ => x0) t0 + (|zeta| * Real.sqrt d + umax)) * Real.exp (T - t0)
+        - (|zeta| * Real.sqrt d + umax)
+    have hY0nn : 0 ≤ Y (fun _ => x0) t0 := Y_nonneg (fun _ => x0) t0
+    have hBnn : 0 ≤ |zeta| * Real.sqrt d + umax :=
+      add_nonneg (mul_nonneg (abs_nonneg _) (Real.sqrt_nonneg _)) humax
+    have hcoef : 0 ≤ Y (fun _ => x0) t0 + (|zeta| * Real.sqrt d + umax) := by linarith
+    have hexp : (1 : ℝ) ≤ Real.exp (T - t0) := by
+      have hnn : (0 : ℝ) ≤ T - t0 := by linarith
+      calc (1 : ℝ) = Real.exp 0 := Real.exp_zero.symm
+        _ ≤ Real.exp (T - t0) := Real.exp_le_exp.mpr hnn
+    have h1 := mul_le_mul_of_nonneg_left hexp hcoef
+    linarith [h1]
+  have hRmax_ge_RY : R_Y_on zeta umax t0 T x0
+      ≤ R_max_on alpha beta zeta kappa1 kappa2 kappa3 umax t0 T x0 := le_max_left _ _
+  have hRmax_ge_Rtau : R_tau_on alpha beta x0
+      ≤ R_max_on alpha beta zeta kappa1 kappa2 kappa3 umax t0 T x0 :=
+    le_trans (le_max_left _ _) (le_max_right _ _)
+  have hRmax_ge_RP : R_P_on kappa1 kappa2 kappa3 zeta umax t0 T x0
+      ≤ R_max_on alpha beta zeta kappa1 kappa2 kappa3 umax t0 T x0 :=
+    le_trans (le_max_right _ _) (le_max_right _ _)
+  refine norm_stateVec_le_of_components_aux (continuousStateToStateVec x0)
+    (R_max_on alpha beta zeta kappa1 kappa2 kappa3 umax t0 T x0)
+    (R_max_on_nonneg alpha beta zeta kappa1 kappa2 kappa3 umax t0 T x0) ?_ ?_ ?_ ?_
+  · intro i
+    have h1 : ‖x0.H i‖ ≤ Y (fun _ => x0) t0 :=
+      le_trans (le_add_of_nonneg_right (norm_nonneg _)) (le_Y (fun _ => x0) t0 i)
+    exact le_trans h1 (le_trans hYR hRmax_ge_RY)
+  · intro i
+    have h1 : ‖x0.V i‖ ≤ Y (fun _ => x0) t0 :=
+      le_trans (le_add_of_nonneg_left (norm_nonneg _)) (le_Y (fun _ => x0) t0 i)
+    exact le_trans h1 (le_trans hYR hRmax_ge_RY)
+  · intro i
+    have h1 : ‖x0.tau i‖ ≤ R_tau_on alpha beta x0 := by
+      show ‖x0.tau i‖ ≤ Finset.univ.sup' finUniv_nonempty
+        (fun j => max ‖x0.tau j‖ (alpha * Real.sqrt d / beta))
+      exact le_trans (le_max_left _ _)
+        (Finset.le_sup' (fun j => max ‖x0.tau j‖ (alpha * Real.sqrt d / beta))
+          (Finset.mem_univ i))
+    exact le_trans h1 hRmax_ge_Rtau
+  · intro i
+    have h1 : |x0.P i| ≤ R_P_on kappa1 kappa2 kappa3 zeta umax t0 T x0 := by
+      show |x0.P i| ≤ Finset.univ.sup' finUniv_nonempty
+        (fun j => max |x0.P j| ((kappa1 + kappa2) * R_Y_on zeta umax t0 T x0 / kappa3))
+      exact le_trans (le_max_left _ _)
+        (Finset.le_sup' (fun j =>
+            max |x0.P j| ((kappa1 + kappa2) * R_Y_on zeta umax t0 T x0 / kappa3))
+          (Finset.mem_univ i))
+    exact le_trans h1 hRmax_ge_RP
+
+/-- **Pas d'une étape de la récurrence** : arithmétique pure sur les `min`, indépendante de toute
+trajectoire. `min(t0+kΔt) T` avance d'au plus `Δt` (et jamais en arrière) quand `k→k+1` : c'est ce
+qui autorise, à chaque étape, un pas local `tₖ₊₁-tₖ ∈ [0,Δt]` valide pour B1b-i (`hΔt : ... ≤
+stepSize(...)`). -/
+private theorem step_time_bounds (t0 T Δt : ℝ) (hΔt0 : 0 ≤ Δt) (k : ℕ) :
+    0 ≤ min (t0 + ((k : ℝ) + 1) * Δt) T - min (t0 + (k : ℝ) * Δt) T
+      ∧ min (t0 + ((k : ℝ) + 1) * Δt) T - min (t0 + (k : ℝ) * Δt) T ≤ Δt := by
+  have hle : t0 + (k : ℝ) * Δt ≤ t0 + ((k : ℝ) + 1) * Δt := by nlinarith
+  have hlb : min (t0 + (k : ℝ) * Δt) T ≤ min (t0 + ((k : ℝ) + 1) * Δt) T :=
+    min_le_min hle (le_refl T)
+  have heq : t0 + ((k : ℝ) + 1) * Δt = (t0 + (k : ℝ) * Δt) + Δt := by ring
+  have hub : min (t0 + ((k : ℝ) + 1) * Δt) T ≤ min (t0 + (k : ℝ) * Δt) T + Δt := by
+    rw [heq]
+    rcases le_total (t0 + (k : ℝ) * Δt) T with h | h
+    · rw [min_eq_left h]
+      exact min_le_left _ _
+    · rw [min_eq_right h]
+      calc min ((t0 + (k : ℝ) * Δt) + Δt) T ≤ T := min_le_right _ _
+        _ ≤ T + Δt := by linarith
+  exact ⟨by linarith, by linarith⟩
+
+/-- **B1b-iv** : existence d'une trajectoire de Carathéodory de `F_A_bundle` sur `[t0,T]` tout
+entier, sans hypothèse supplémentaire sur `t0≤T` autre que celle déjà présente partout ailleurs
+dans ce fichier. Assemble B1a (`glue`), B1b-i, B1b-iii (`R_max_on`) et le pont bundle→composantes
+(étape 0) par récurrence finie à pas uniforme. -/
+theorem exists_caratheodorySolutionOn_finite_horizon [NeZero N] (G : Graph N)
+    (lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax : ℝ)
+    (u : ℝ → Fin N → InternalVec d) (hu : ∀ i, Measurable (fun t => u t i))
+    (hu_umax : ∀ t i, ‖u t i‖ ≤ umax)
+    (hlam : 0 ≤ lam) (hgamma0 : 0 ≤ gamma0) (hgamma1 : 0 ≤ gamma1)
+    (halpha : 0 ≤ alpha) (hbeta : 0 < beta)
+    (hkappa1 : 0 ≤ kappa1) (hkappa2 : 0 ≤ kappa2) (hkappa3 : 0 < kappa3) (humax : 0 ≤ umax)
+    (t0 T : ℝ) (hT : t0 ≤ T) (x0 : ContinuousState N d) :
+    ∃ γ : ℝ → StateVec N d, Continuous γ ∧ γ t0 = continuousStateToStateVec x0 ∧
+      IsCaratheodorySolutionOn γ
+        (F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u) t0
+        (continuousStateToStateVec x0) (Icc t0 T) := by
+  rcases eq_or_lt_of_le hT with heq | hTlt
+  · refine ⟨fun _ => continuousStateToStateVec x0, continuous_const, rfl, ?_⟩
+    intro t ht
+    have ht0 : t = t0 := by
+      have h2 : t ≤ t0 := by rw [heq]; exact ht.2
+      exact le_antisymm h2 ht.1
+    show continuousStateToStateVec x0
+        = continuousStateToStateVec x0 + ∫ τ in t0..t,
+            F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u τ
+              (continuousStateToStateVec x0)
+    rw [ht0, intervalIntegral.integral_same, add_zero]
+  · set R : ℝ := R_max_on alpha beta zeta kappa1 kappa2 kappa3 umax t0 T x0 with hRdef
+    have hR : 0 ≤ R := R_max_on_nonneg alpha beta zeta kappa1 kappa2 kappa3 umax t0 T x0
+    set Δt : ℝ := stepSize gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R
+      with hΔtdef
+    have hΔtpos : 0 < Δt := stepSize_pos gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d
+      R hR hgamma0 hgamma1 halpha hbeta.le hkappa1 hkappa2 hkappa3.le humax
+    set M : ℝ := boundL gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R with hMdef
+    have hMpos : 0 < M := boundL_pos gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R hR
+      hgamma0 hgamma1 halpha hbeta.le hkappa1 hkappa2 hkappa3.le humax
+    set Mnn : ℝ≥0 := Real.toNNReal M with hMnndef
+    have hMnncoe : (Mnn : ℝ) = M := Real.coe_toNNReal M hMpos.le
+    have hx0R : ‖continuousStateToStateVec x0‖ ≤ R :=
+      norm_le_R_max_on_self alpha beta zeta kappa1 kappa2 kappa3 umax t0 T hTlt.le humax hkappa1
+        hkappa2 hkappa3 x0
+    have hCarath : IsCaratheodory
+        (F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u) :=
+      isCaratheodory_F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 hlam u hu
+    have key : ∀ n : ℕ, ∃ γ : ℝ → StateVec N d, Continuous γ
+        ∧ γ t0 = continuousStateToStateVec x0
+        ∧ IsCaratheodorySolutionOn γ
+            (F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u) t0
+            (continuousStateToStateVec x0) (Icc t0 (min (t0 + (n : ℝ) * Δt) T))
+        ∧ (∀ τ : ℝ, ‖F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u τ
+            (γ τ)‖ ≤ M)
+        ∧ ‖γ (min (t0 + (n : ℝ) * Δt) T)‖ ≤ R
+        ∧ ∀ᵐ t ∂volume.restrict (Ico t0 (min (t0 + (n : ℝ) * Δt) T)),
+            HasDerivWithinAt γ
+              (F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u t (γ t))
+              (Ici t) t := by
+      intro n
+      induction n with
+      | zero =>
+        obtain ⟨γ, hγcont, hγt0, hγsol, hγbound, -⟩ :=
+          exists_local_caratheodorySolutionOn_F_A_bundle G lam gamma0 gamma1 alpha beta zeta
+            kappa1 kappa2 kappa3 umax u hu hu_umax hlam hgamma0 hgamma1 halpha hbeta.le hkappa1
+            hkappa2 hkappa3.le humax t0 (continuousStateToStateVec x0) R hR hx0R 0 (le_refl 0)
+            (by linarith [hΔtpos.le])
+        have h0 : min (t0 + ((0 : ℕ) : ℝ) * Δt) T = t0 := by
+          have hz : ((0 : ℕ) : ℝ) * Δt = 0 := by norm_num
+          rw [hz, add_zero]
+          exact min_eq_left hTlt.le
+        refine ⟨γ, hγcont, hγt0, ?_, hγbound, ?_, ?_⟩
+        · rw [h0]
+          have heq0 : t0 + (0 : ℝ) = t0 := by ring
+          rwa [heq0] at hγsol
+        · rw [h0, hγt0]
+          exact hx0R
+        · rw [h0, Ico_self]
+          simp
+      | succ n ih =>
+        obtain ⟨γn, hγncont, hγnt0, hγnsol, hγnbound, hγnnorm, hderivn⟩ := ih
+        have hcast : ((n + 1 : ℕ) : ℝ) = (n : ℝ) + 1 := by exact_mod_cast rfl
+        rw [hcast]
+        set tn : ℝ := min (t0 + (n : ℝ) * Δt) T with htndef
+        set tn1 : ℝ := min (t0 + ((n : ℝ) + 1) * Δt) T with htn1def
+        have hstep : 0 ≤ tn1 - tn ∧ tn1 - tn ≤ Δt := by
+          have h := step_time_bounds t0 T Δt hΔtpos.le n
+          rwa [← htndef, ← htn1def] at h
+        have ht0tn : t0 ≤ tn := le_min (by nlinarith [hΔtpos.le]) hTlt.le
+        have htntn1 : tn ≤ tn1 := by linarith [hstep.1]
+        have htn1_le_T : tn1 ≤ T := min_le_right _ _
+        obtain ⟨γ', hγ'cont, hγ't0, hγ'sol, hγ'bound, hγ'deriv⟩ :=
+          exists_local_caratheodorySolutionOn_F_A_bundle G lam gamma0 gamma1 alpha beta zeta
+            kappa1 kappa2 kappa3 umax u hu hu_umax hlam hgamma0 hgamma1 halpha hbeta.le hkappa1
+            hkappa2 hkappa3.le humax tn (γn tn) R hR hγnnorm (tn1 - tn) hstep.1 hstep.2
+        have heqiv : tn + (tn1 - tn) = tn1 := by ring
+        rw [heqiv] at hγ'sol hγ'deriv
+        obtain ⟨hgluedcont, hgluedsol⟩ := IsCaratheodorySolutionOn.glue hCarath ht0tn htntn1
+          hγncont hγ'cont hγnsol hγ'sol hγnbound hγ'bound
+        set glued : ℝ → StateVec N d := fun t => if t ≤ tn then γn t else γ' t with hglueddef
+        have hglued_eq_γn : ∀ s, s ≤ tn → glued s = γn s := by
+          intro s hs
+          show (if s ≤ tn then γn s else γ' s) = γn s
+          exact if_pos hs
+        have hglued_eq_γ' : ∀ s, tn ≤ s → glued s = γ' s := by
+          intro s hs
+          show (if s ≤ tn then γn s else γ' s) = γ' s
+          rcases hs.lt_or_eq with hlt | heqs
+          · exact if_neg (not_le.mpr hlt)
+          · rw [← heqs, if_pos le_rfl, hγ't0]
+        have hgt0 : glued t0 = continuousStateToStateVec x0 := by
+          rw [hglued_eq_γn t0 ht0tn]; exact hγnt0
+        have hboundGlued : ∀ τ : ℝ,
+            ‖F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u τ (glued τ)‖
+              ≤ M := by
+          intro τ
+          show ‖F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u τ
+            (if τ ≤ tn then γn τ else γ' τ)‖ ≤ M
+          split_ifs with h
+          · exact hγnbound τ
+          · exact hγ'bound τ
+        have hMH : ∀ i, ∀ s ∈ Icc t0 tn1, ‖(stateVecToContinuousState (glued s)).V i‖
+            ≤ (Mnn : ℝ) := by
+          intro i s _
+          rw [hMnncoe]
+          exact le_trans (norm_stateVec_le_aux
+            (F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u s (glued s))
+            i).1 (hboundGlued s)
+        have hMV : ∀ i, ∀ s ∈ Icc t0 tn1,
+            ‖F_A_V G lam gamma0 gamma1 zeta u s (stateVecToContinuousState (glued s)) i‖
+              ≤ (Mnn : ℝ) := by
+          intro i s _
+          rw [hMnncoe]
+          exact le_trans (norm_stateVec_le_aux
+            (F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u s (glued s))
+            i).2.1 (hboundGlued s)
+        have hbundleEq : ∀ s ∈ Icc t0 tn1, glued s = glued t0 + ∫ r in t0..s,
+            F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u r (glued r) := by
+          intro s hs
+          rw [hgt0]
+          exact hgluedsol s hs
+        have hintGlued : ∀ s ∈ Icc t0 tn1, IntervalIntegrable
+            (fun r => F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u r
+              (glued r)) volume t0 s := by
+          intro s _
+          exact hCarath.comp_intervalIntegrable hgluedcont (intervalIntegrable_const (c := M))
+            (Filter.Eventually.of_forall hboundGlued)
+        have hvolterraH_glued : ∀ i, ∀ s ∈ Icc t0 tn1,
+            (stateVecToContinuousState (glued s)).H i
+              = (stateVecToContinuousState (glued t0)).H i
+                + ∫ r in t0..s, F_A_H (stateVecToContinuousState (glued r)) i :=
+          fun i s hs => volterra_H_of_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2
+            kappa3 u glued t0 i (Icc t0 tn1) hbundleEq hintGlued s hs
+        have hvolterraV_glued : ∀ i, ∀ s ∈ Icc t0 tn1,
+            (stateVecToContinuousState (glued s)).V i
+              = (stateVecToContinuousState (glued t0)).V i
+                + ∫ r in t0..s,
+                    F_A_V G lam gamma0 gamma1 zeta u r (stateVecToContinuousState (glued r)) i :=
+          fun i s hs => volterra_V_of_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2
+            kappa3 u glued t0 i (Icc t0 tn1) hbundleEq hintGlued s hs
+        have hvolterraTau_glued : ∀ i, ∀ s ∈ Icc t0 tn1,
+            (stateVecToContinuousState (glued s)).tau i
+              = (stateVecToContinuousState (glued t0)).tau i
+                + ∫ r in t0..s, F_A_tau G alpha beta (stateVecToContinuousState (glued r)) i :=
+          fun i s hs => volterra_tau_of_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2
+            kappa3 u glued t0 i (Icc t0 tn1) hbundleEq hintGlued s hs
+        have hvolterraP_glued : ∀ i, ∀ s ∈ Icc t0 tn1,
+            (stateVecToContinuousState (glued s)).P i
+              = (stateVecToContinuousState (glued t0)).P i
+                + ∫ r in t0..s,
+                    F_A_P kappa1 kappa2 kappa3 (stateVecToContinuousState (glued r)) i :=
+          fun i s hs => volterra_P_of_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2
+            kappa3 u glued t0 i (Icc t0 tn1) hbundleEq hintGlued s hs
+        have hcontH_glued : ∀ i, Continuous (fun s => (stateVecToContinuousState (glued s)).H i) :=
+          fun i => continuousOn_univ.mp
+            (continuousOn_H_of_bundle glued Set.univ i hgluedcont.continuousOn)
+        have hcontV_glued : ∀ i, Continuous (fun s => (stateVecToContinuousState (glued s)).V i) :=
+          fun i => continuousOn_univ.mp
+            (continuousOn_V_of_bundle glued Set.univ i hgluedcont.continuousOn)
+        have hcontTau_glued : ∀ i,
+            Continuous (fun s => (stateVecToContinuousState (glued s)).tau i) :=
+          fun i => continuousOn_univ.mp
+            (continuousOn_tau_of_bundle glued Set.univ i hgluedcont.continuousOn)
+        have hcontP_glued : ∀ i, Continuous (fun s => (stateVecToContinuousState (glued s)).P i) :=
+          fun i => continuousOn_univ.mp
+            (continuousOn_P_of_bundle glued Set.univ i hgluedcont.continuousOn)
+        have hintV_glued : ∀ i, ∀ p q : ℝ, IntervalIntegrable
+            (fun w => F_A_V G lam gamma0 gamma1 zeta u w
+              (stateVecToContinuousState (glued w)) i) volume p q :=
+          intervalIntegrable_V_of_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3
+            u glued hCarath hgluedcont M hboundGlued
+        have hzY_glued : Continuous
+            (fun s => Y (fun r => stateVecToContinuousState (glued r)) s) := by
+          show Continuous (fun s => Finset.univ.sup' finUniv_nonempty
+            (fun i => ‖(stateVecToContinuousState (glued s)).H i‖
+              + ‖(stateVecToContinuousState (glued s)).V i‖))
+          exact Continuous.finset_sup'_apply finUniv_nonempty
+            (fun i _ => (hcontH_glued i).norm.add (hcontV_glued i).norm)
+        have hderivn' : ∀ᵐ t ∂volume, t ∈ Ico t0 tn →
+            HasDerivWithinAt γn
+              (F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u t (γn t))
+              (Ici t) t := by
+          rwa [MeasureTheory.ae_restrict_iff' measurableSet_Ico] at hderivn
+        have hderivn_glued : ∀ᵐ t ∂volume, t ∈ Ico t0 tn →
+            HasDerivWithinAt glued
+              (F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u t (glued t))
+              (Ici t) t := by
+          filter_upwards [hderivn'] with t himpl htmem
+          have hcongr : ∀ s ∈ Ici t ∩ Iio tn, glued s = γn s :=
+            fun s hs => hglued_eq_γn s hs.2.le
+          have hgt : glued t = γn t := hglued_eq_γn t htmem.2.le
+          have hres := hasDerivWithinAt_Ici_congr_of_lt htmem.2 (himpl htmem) hcongr hgt
+          rwa [← hgt] at hres
+        have hγ'deriv' : ∀ᵐ t ∂volume, t ∈ Icc tn tn1 →
+            HasDerivWithinAt γ'
+              (F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u t (γ' t))
+              (Icc tn tn1) t := by
+          rwa [MeasureTheory.ae_restrict_iff' measurableSet_Icc] at hγ'deriv
+        have hderivγ'_glued : ∀ᵐ t ∂volume, t ∈ Ico tn tn1 →
+            HasDerivWithinAt glued
+              (F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u t (glued t))
+              (Ici t) t := by
+          filter_upwards [hγ'deriv'] with t himpl htmem
+          have htmemIcc : t ∈ Icc tn tn1 := Ico_subset_Icc_self htmem
+          have hcongr : ∀ s ∈ Ici t ∩ Iio tn1, glued s = γ' s :=
+            fun s hs => hglued_eq_γ' s (le_trans htmem.1 hs.1)
+          have hgt : glued t = γ' t := hglued_eq_γ' t htmem.1
+          have hres := hasDerivWithinAt_Ici_of_Icc_congr htmem (himpl htmemIcc) hcongr hgt
+          rwa [← hgt] at hres
+        have hunion_dom : Ico t0 tn1 = Ico t0 tn ∪ Ico tn tn1 := by
+          ext x
+          simp only [mem_Ico, mem_union]
+          constructor
+          · rintro ⟨h1, h2⟩
+            rcases lt_or_ge x tn with hlt | hge
+            · exact Or.inl ⟨h1, hlt⟩
+            · exact Or.inr ⟨hge, h2⟩
+          · rintro (⟨h1, h2⟩ | ⟨h1, h2⟩)
+            · exact ⟨h1, lt_of_lt_of_le h2 htntn1⟩
+            · exact ⟨le_trans ht0tn h1, h2⟩
+        have hderiv_combined : ∀ᵐ t ∂volume, t ∈ Ico t0 tn1 →
+            HasDerivWithinAt glued
+              (F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u t (glued t))
+              (Ici t) t := by
+          filter_upwards [hderivn_glued, hderivγ'_glued] with t htA htB htmem
+          rw [hunion_dom] at htmem
+          rcases htmem with h1 | h2
+          · exact htA h1
+          · exact htB h2
+        have hderiv_glued_final : ∀ᵐ t ∂volume.restrict (Ico t0 tn1),
+            HasDerivWithinAt glued
+              (F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u t (glued t))
+              (Ici t) t := by
+          rwa [MeasureTheory.ae_restrict_iff' measurableSet_Ico]
+        have hdV_glued : ∀ᵐ t ∂volume.restrict (Ico t0 tn1), ∀ i,
+            HasDerivWithinAt (fun s => (stateVecToContinuousState (glued s)).V i)
+              (F_A_V G lam gamma0 gamma1 zeta u t (stateVecToContinuousState (glued t)) i)
+              (Ici t) t := by
+          filter_upwards [hderiv_glued_final] with t ht i
+          exact hasDerivWithinAt_V_of_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2
+            kappa3 u t glued (Ici t) i ht
+        have hbound_tn1 := norm_stateVec_le_R_max_on G lam gamma0 gamma1 alpha beta zeta kappa1
+          kappa2 kappa3 umax u hlam hgamma0 hgamma1 hbeta halpha hkappa3 hkappa1 hkappa2
+          (fun r => stateVecToContinuousState (glued r)) t0 tn1 (le_trans ht0tn htntn1)
+          hu_umax hzY_glued hcontH_glued hcontV_glued hcontTau_glued hcontP_glued
+          hvolterraH_glued hvolterraV_glued hintV_glued hvolterraTau_glued hvolterraP_glued
+          Mnn hMH hMV hdV_glued tn1 (Set.right_mem_Icc.mpr (le_trans ht0tn htntn1))
+        rw [continuousStateToStateVec_stateVecToContinuousState, hgt0,
+          stateVecToContinuousState_continuousStateToStateVec] at hbound_tn1
+        have hnormtn1 : ‖glued tn1‖ ≤ R :=
+          le_trans hbound_tn1
+            (R_max_on_mono alpha beta zeta kappa1 kappa2 kappa3 umax t0 tn1 T humax hkappa1
+              hkappa2 hkappa3 htn1_le_T x0)
+        exact ⟨glued, hgluedcont, hgt0, hgluedsol, hboundGlued, hnormtn1, hderiv_glued_final⟩
+    obtain ⟨n, hn⟩ := Archimedean.arch (T - t0) hΔtpos
+    have hn' : T - t0 ≤ (n : ℝ) * Δt := by rwa [nsmul_eq_mul] at hn
+    have hnT : min (t0 + (n : ℝ) * Δt) T = T := min_eq_right (by linarith)
+    obtain ⟨γ, hγcont, hγt0, hγsol, -, -, -⟩ := key n
+    rw [hnT] at hγsol
+    exact ⟨γ, hγcont, hγt0, hγsol⟩
 
 end IWS

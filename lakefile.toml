@@ -14,6 +14,7 @@ weak.linter.style.longLine = false
 weak.linter.flexible = false
 weak.linter.style.header = false
 weak.linter.style.emptyLine = false
+weak.linter.unnecessarySimpa = false
 
 [[require]]
 name = "mathlib"
