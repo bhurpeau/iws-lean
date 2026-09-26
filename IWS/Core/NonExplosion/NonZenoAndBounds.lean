@@ -1184,20 +1184,20 @@ theorem exists_local_flowSegment_solution_F_A_bundle (G : Graph N)
   -- `F_A_bundle` y est borné par `L` PARTOUT (`norm_F_A_bundle_le`, avec la marge `R+1` plutôt que
   -- `‖x‖+1`, pour réutiliser directement `boundL_ge_term*` en `R` sans repasser par `hLxle`).
   have hLH' : R + 1 ≤ (L : ℝ) := by
-    rw [← hLcoe]
+    rw [hLcoe]
     exact boundL_ge_termH gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R hR
       hgamma0 hgamma1 halpha hbeta hkappa1 hkappa2 hkappa3 humax
   have hLV' : (gamma0 + gamma1 * (R + 1)) * (R + 1) + (R + 1) + |zeta| * Real.sqrt d + umax
       ≤ (L : ℝ) := by
-    rw [← hLcoe]
+    rw [hLcoe]
     exact boundL_ge_termV gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R hR
       hgamma0 hgamma1 halpha hbeta hkappa1 hkappa2 hkappa3 humax
   have hLtau' : alpha * Real.sqrt d + beta * (R + 1) ≤ (L : ℝ) := by
-    rw [← hLcoe]
+    rw [hLcoe]
     exact boundL_ge_termTau gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R hR
       hgamma0 hgamma1 halpha hbeta hkappa1 hkappa2 hkappa3 humax
   have hLP' : kappa1 * (R + 1) + kappa2 * (R + 1) + kappa3 * (R + 1) ≤ (L : ℝ) := by
-    rw [← hLcoe]
+    rw [hLcoe]
     exact boundL_ge_termP gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R hR
       hgamma0 hgamma1 halpha hbeta hkappa1 hkappa2 hkappa3 humax
   have hFbound : ∀ t : ℝ, ‖F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u t

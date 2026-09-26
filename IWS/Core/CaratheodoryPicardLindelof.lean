@@ -219,6 +219,91 @@ theorem exists_isFixedPt_next [CompleteSpace E] (hf : IsCaratheodoryPicardLindel
   let ⟨_, _, h⟩ := exists_contractingWith_iterate_next hf
   ⟨_, h x hx |>.isFixedPt_fixedPoint_iterate⟩
 
+/-- **Unicité du point fixe de `next` dans la boule** (B1′, lemme 1, `annexe-existence-hybride`) :
+au niveau Picard générique, deux points fixes de `next hf hx` coïncident. Ne dépend que de
+`exists_contractingWith_iterate_next` (un certain itéré de `next` est contractant, de constante
+INDÉPENDANTE du point initial `x`, cf. sa preuve) et du fait standard (`IsFixedPt.iterate`) qu'un
+point fixe de `next` est aussi point fixe de tous ses itérés : un point fixe de `next hf hx` est en
+particulier un point fixe de l'itéré contractant `(next hf hx)^[n]`, dont le point fixe est unique
+(`ContractingWith.fixedPoint_unique'`). Volontairement isolé de tout le reste de la construction de
+`next`/`caratheodoryPicard` (aucun autre lemme de ce fichier n'est utilisé) : c'est le seul énoncé
+dont le lemme 2 (unicité locale des trajectoires de `F_A`, à suivre) aura besoin. -/
+theorem next_fixedPt_unique (hf : IsCaratheodoryPicardLindelof f t₀ x₀ a r L K)
+    (hx : x ∈ closedBall x₀ r) {α β : FunSpace t₀ x₀ r L}
+    (hα : IsFixedPt (next hf hx) α) (hβ : IsFixedPt (next hf hx) β) :
+    α = β := by
+  obtain ⟨n, C, hC⟩ := exists_contractingWith_iterate_next hf
+  exact (hC x hx).fixedPoint_unique' (hα.iterate n) (hβ.iterate n)
+
+/-- **Unicité locale des trajectoires de Carathéodory** (B1′, lemme 2, `annexe-existence-hybride`) :
+DEUX solutions CONTINUES quelconques de l'équation intégrale de Carathéodory (pas nécessairement
+construites via `next`), de même condition initiale `x` (elle-même implicite dans les équations
+`hγ₁sol`/`hγ₂sol` à `t = t₀`, pas requise séparément) et restant toutes deux dans `closedBall x₀ a`
+en TOUT temps réel, coïncident sur `Icc tmin tmax`. Ne dépend que de `next_fixedPt_unique`
+(lemme 1) : `γ₁`,`γ₂` restreintes à `Icc tmin tmax` sont automatiquement `L`-lipschitziennes — même
+argument d'intégrale bornée que la preuve de `next` elle-même (`caratheodoryPicard_apply` +
+`intervalIntegral.norm_integral_le_of_norm_le_const_ae`, mais appliqué à `γᵢ` directement plutôt
+qu'à `α.compProj`) — donc définissent chacune un élément de `FunSpace t₀ x₀ r L`, point fixe de
+`next hf hx` (`isFixedPt_next_iff`, avec `α.compProj = γᵢ` sur `Icc tmin tmax` via
+`FunSpace.compProj_of_mem`) : l'unicité du point fixe conclut. C'est le seul ingrédient dont B1
+(existence globale en temps, à graphe fixé) aura besoin côté unicité — B1 n'a donc jamais à
+regarder dans les entrailles de `next`/`caratheodoryPicard`. -/
+theorem eqOn_of_isCaratheodorySolutionOn (hf : IsCaratheodoryPicardLindelof f t₀ x₀ a r L K)
+    (hx : x ∈ closedBall x₀ r) {γ₁ γ₂ : ℝ → E}
+    (hγ₁cont : Continuous γ₁) (hγ₂cont : Continuous γ₂)
+    (hγ₁ball : ∀ t : ℝ, γ₁ t ∈ closedBall x₀ a) (hγ₂ball : ∀ t : ℝ, γ₂ t ∈ closedBall x₀ a)
+    (hγ₁sol : ∀ t ∈ Icc tmin tmax, γ₁ t = caratheodoryPicard f t₀ x γ₁ t)
+    (hγ₂sol : ∀ t ∈ Icc tmin tmax, γ₂ t = caratheodoryPicard f t₀ x γ₂ t) :
+    EqOn γ₁ γ₂ (Icc tmin tmax) := by
+  have hint : ∀ (γ : ℝ → E), Continuous γ → (∀ t : ℝ, γ t ∈ closedBall x₀ a) →
+      ∀ t : Icc tmin tmax, IntervalIntegrable (fun s ↦ f s (γ s)) volume (t₀ : ℝ) t := by
+    intro γ hγcont hγball t
+    apply hf.caratheodory.comp_intervalIntegrable hγcont (intervalIntegrable_const (c := (L : ℝ)))
+    filter_upwards [ae_restrict_of_ae hf.norm_le] with s hs
+    exact hs _ (hγball s)
+  have hlip : ∀ (γ : ℝ → E), Continuous γ → (∀ t : ℝ, γ t ∈ closedBall x₀ a) →
+      (∀ t ∈ Icc tmin tmax, γ t = caratheodoryPicard f t₀ x γ t) →
+      LipschitzWith L (fun t : Icc tmin tmax ↦ γ t.1) := by
+    intro γ hγcont hγball hγsol
+    refine LipschitzWith.of_dist_le_mul fun t₁ t₂ ↦ ?_
+    rw [dist_eq_norm, hγsol t₁.1 t₁.2, hγsol t₂.1 t₂.2, caratheodoryPicard_apply,
+      caratheodoryPicard_apply, add_sub_add_left_eq_sub,
+      integral_interval_sub_left (hint γ hγcont hγball t₁) (hint γ hγcont hγball t₂),
+      Subtype.dist_eq, Real.dist_eq]
+    apply intervalIntegral.norm_integral_le_of_norm_le_const_ae
+    filter_upwards [hf.norm_le] with s hs
+    intro _
+    exact hs _ (hγball s)
+  have hx₁ : γ₁ (t₀ : ℝ) = x := by
+    have h := hγ₁sol (t₀ : ℝ) t₀.2
+    rwa [caratheodoryPicard_apply, intervalIntegral.integral_same, add_zero] at h
+  have hx₂ : γ₂ (t₀ : ℝ) = x := by
+    have h := hγ₂sol (t₀ : ℝ) t₀.2
+    rwa [caratheodoryPicard_apply, intervalIntegral.integral_same, add_zero] at h
+  let α₁ : FunSpace t₀ x₀ r L :=
+    ⟨fun t ↦ γ₁ t.1, hlip γ₁ hγ₁cont hγ₁ball hγ₁sol, by simpa [hx₁] using hx⟩
+  let α₂ : FunSpace t₀ x₀ r L :=
+    ⟨fun t ↦ γ₂ t.1, hlip γ₂ hγ₂cont hγ₂ball hγ₂sol, by simpa [hx₂] using hx⟩
+  have hfix : ∀ (γ : ℝ → E) (α : FunSpace t₀ x₀ r L), (∀ t, α t = γ t.1) →
+      (∀ t ∈ Icc tmin tmax, γ t = caratheodoryPicard f t₀ x γ t) →
+      IsFixedPt (next hf hx) α := by
+    intro γ α hαγ hγsol
+    rw [isFixedPt_next_iff hf hx]
+    intro t
+    rw [hαγ t, hγsol t.1 t.2, caratheodoryPicard_apply, caratheodoryPicard_apply]
+    congr 1
+    apply intervalIntegral.integral_congr
+    intro s hs
+    show f s (γ s) = f s (α.compProj s)
+    have hsIcc : s ∈ Icc tmin tmax := uIcc_subset_Icc t₀.2 t.2 hs
+    rw [FunSpace.compProj_of_mem hsIcc, hαγ ⟨s, hsIcc⟩]
+  have hfix₁ : IsFixedPt (next hf hx) α₁ := hfix γ₁ α₁ (fun _ ↦ rfl) hγ₁sol
+  have hfix₂ : IsFixedPt (next hf hx) α₂ := hfix γ₂ α₂ (fun _ ↦ rfl) hγ₂sol
+  have heq : α₁ = α₂ := next_fixedPt_unique hf hx hfix₁ hfix₂
+  intro t ht
+  have hteq := congrArg (fun β : FunSpace t₀ x₀ r L ↦ β (⟨t, ht⟩ : Icc tmin tmax)) heq
+  simpa using hteq
+
 /-! ## Existence de solutions à l'EDO de Carathéodory
 
 C'est ici que se conclut `prop:A-existence-unicite-locale` (`IWS_ANNEXE_A.tex`) côté existence :
@@ -268,5 +353,46 @@ theorem exists_ae_hasDerivWithinAt [CompleteSpace E]
   · simp
   · rw [hIcc]
     exact hsol.ae_hasDerivWithinAt ht₀mem hint
+
+/-- **Existence locale de Carathéodory, forme complète** : combine, à partir d'UN SEUL témoin
+`γ`, les trois faits que `exists_eq_forall_mem_Icc_eq_caratheodoryPicard` et
+`exists_ae_hasDerivWithinAt` n'exposaient que séparément (et que la construction sous-jacente
+établit RÉELLEMENT, cf. leurs preuves respectives) : `γ` est CONTINUE (le point fixe de
+`FunSpace` est lipschitzien, `FunSpace.continuous_compProj`), satisfait l'équation intégrale de
+Carathéodory EN TOUT POINT de `Icc tmin tmax` (pas seulement p.p.), et en conséquence
+l'équation différentielle p.p. Nécessaire pour instancier `IsFlowSegment`
+(`IWS/Core/NonExplosion/HybridContinuation.lean`), qui exige la continuité et l'équation
+intégrale des composantes — pas seulement leur dérivée p.p. Expose aussi l'appartenance à la
+boule (`FunSpace.compProj_mem_closedBall`, valable pour TOUT `t : ℝ`, pas seulement sur
+`Icc tmin tmax` — `compProj` projette d'abord dans l'intervalle) : nécessaire côté appelant pour
+établir l'intégrabilité de `f τ (γ τ)` via `norm_F_A_bundle_le`/
+`IsCaratheodory.comp_intervalIntegrable`, `intervalIntegrable_comp_compProj` n'étant plus
+directement invocable une fois `γ` extrait sous
+forme opaque de l'existentielle. -/
+theorem exists_continuous_ae_hasDerivWithinAt [CompleteSpace E]
+    (hf : IsCaratheodoryPicardLindelof f t₀ x₀ a r L K) (hx : x ∈ closedBall x₀ r) :
+    ∃ γ : ℝ → E, Continuous γ ∧ γ t₀ = x ∧
+      (∀ t ∈ Icc tmin tmax, γ t = caratheodoryPicard f t₀ x γ t) ∧
+      (∀ t : ℝ, γ t ∈ closedBall x₀ a) ∧
+      ∀ᵐ t ∂volume.restrict (Icc tmin tmax),
+        HasDerivWithinAt γ (f t (γ t)) (Icc tmin tmax) t := by
+  obtain ⟨α, hα⟩ := exists_isFixedPt_next hf hx
+  have hle : tmin ≤ tmax := t₀.2.1.trans t₀.2.2
+  have hIcc : Icc tmin tmax = uIcc tmin tmax := (uIcc_of_le hle).symm
+  have heq : ∀ t ∈ Icc tmin tmax,
+      (next hf hx α).compProj t = caratheodoryPicard f t₀ x (next hf hx α).compProj t := by
+    intro t ht
+    rw [FunSpace.compProj_apply, next_apply, hα, projIcc_of_mem _ ht, caratheodoryPicard_apply]
+  have hsol : IsCaratheodorySolutionOn (next hf hx α).compProj f t₀ x (uIcc tmin tmax) := by
+    rw [← hIcc]; exact heq
+  have ht₀mem : (t₀ : ℝ) ∈ uIcc tmin tmax := hIcc ▸ t₀.2
+  have hint : IntervalIntegrable (fun τ ↦ f τ ((next hf hx α).compProj τ)) volume tmin tmax :=
+    (intervalIntegrable_comp_compProj hf (next hf hx α)
+        ⟨tmin, le_refl tmin, hle⟩).symm.trans
+      (intervalIntegrable_comp_compProj hf (next hf hx α) ⟨tmax, hle, le_refl tmax⟩)
+  refine ⟨(next hf hx α).compProj, (next hf hx α).continuous_compProj, by simp, heq,
+    fun t => (next hf hx α).compProj_mem_closedBall hf.mul_max_le, ?_⟩
+  rw [hIcc]
+  exact hsol.ae_hasDerivWithinAt ht₀mem hint
 
 end IWS
