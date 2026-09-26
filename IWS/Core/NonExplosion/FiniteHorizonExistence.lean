@@ -1789,4 +1789,569 @@ theorem exists_caratheodorySolutionOn_finite_horizon [NeZero N] (G : Graph N)
     rw [hnT] at hγsol
     exact ⟨γ, hγcont, hγt0, hγsol⟩
 
+/-! ## B1b-v : unicité sur `[t0,T]`
+
+Deux solutions de Carathéodory quelconques de `F_A_bundle`, de même donnée initiale, coïncident sur
+`[t0,T]` tout entier. Contrairement à B1b-iv, aucune borne n'est recalculée pas à pas : `R_max_on`
+est appliqué UNE SEULE FOIS à chacune des deux trajectoires directement sur `[t0,T]` (elles sont
+déjà, par hypothèse, solutions sur cet intervalle entier — pas besoin de la récurrence de B1b-iv
+pour établir leur borne). Seule l'ÉGALITÉ est propagée pas à pas, par recollement de l'unicité
+locale de Picard-Lindelöf (`eqOn_of_isCaratheodorySolutionOn`, `CaratheodoryPicardLindelof.lean`,
+jamais utilisée jusqu'ici pour `F_A_bundle`) — avec la MÊME instance `(a=1,r=1/2,L,K)` que celle que
+B1b-i construit déjà, réutilisable telle quelle : toute solution bornée globalement par `R` reste,
+sur un pas de longueur `≤stepSize(...,R)`, à distance `≤1/2` de son point de départ (même identité
+`boundL(...,R)*stepSize(...,R)=1/2` que B1b-i). `eqOn_of_isCaratheodorySolutionOn` exige la boule
+`∀t:ℝ` (calibrée pour les témoins `compProj`-étendus de Picard-Lindelöf) : `clampTrajectory`
+(ci-dessous, adaptateur local, cf. discussion avec Benoît du 26/09/2026) comble cet écart
+d'interface sans toucher à `CaratheodoryPicardLindelof.lean`. -/
+
+private def clampTrajectory {E : Type*} (a b : ℝ) (γ : ℝ → E) : ℝ → E :=
+  fun t => γ (max a (min t b))
+
+private theorem continuous_clampTrajectory {E : Type*} [TopologicalSpace E] (a b : ℝ) (γ : ℝ → E)
+    (hγ : Continuous γ) : Continuous (clampTrajectory a b γ) :=
+  hγ.comp (continuous_const.max (continuous_id.min continuous_const))
+
+private theorem clampTrajectory_eqOn {E : Type*} (a b : ℝ) (γ : ℝ → E) :
+    EqOn (clampTrajectory a b γ) γ (Icc a b) := by
+  intro t ht
+  show γ (max a (min t b)) = γ t
+  rw [min_eq_left ht.2, max_eq_right ht.1]
+
+private theorem clampTrajectory_mem_closedBall {E : Type*} [SeminormedAddGroup E]
+    (a b : ℝ) (hab : a ≤ b) (γ : ℝ → E) (x0 : E) (R : ℝ)
+    (hball : ∀ t ∈ Icc a b, γ t ∈ Metric.closedBall x0 R) :
+    ∀ t : ℝ, clampTrajectory a b γ t ∈ Metric.closedBall x0 R := by
+  intro t
+  show γ (max a (min t b)) ∈ Metric.closedBall x0 R
+  exact hball _ ⟨le_max_left _ _, max_le hab (min_le_right _ _)⟩
+
+theorem eqOn_of_caratheodorySolutionOn_finite_horizon [NeZero N] (G : Graph N)
+    (lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax : ℝ)
+    (u : ℝ → Fin N → InternalVec d) (hu : ∀ i, Measurable (fun t => u t i))
+    (hu_umax : ∀ t i, ‖u t i‖ ≤ umax)
+    (hlam : 0 ≤ lam) (hgamma0 : 0 ≤ gamma0) (hgamma1 : 0 ≤ gamma1)
+    (halpha : 0 ≤ alpha) (hbeta : 0 < beta)
+    (hkappa1 : 0 ≤ kappa1) (hkappa2 : 0 ≤ kappa2) (hkappa3 : 0 < kappa3) (humax : 0 ≤ umax)
+    (t0 T : ℝ) (hT : t0 ≤ T) (x0 : ContinuousState N d)
+    (γ1 γ2 : ℝ → StateVec N d) (hγ1cont : Continuous γ1) (hγ2cont : Continuous γ2)
+    (hsol1 : IsCaratheodorySolutionOn γ1
+      (F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u) t0
+      (continuousStateToStateVec x0) (Icc t0 T))
+    (hsol2 : IsCaratheodorySolutionOn γ2
+      (F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u) t0
+      (continuousStateToStateVec x0) (Icc t0 T)) :
+    EqOn γ1 γ2 (Icc t0 T) := by
+  rcases eq_or_lt_of_le hT with heq | hTlt
+  · intro t ht
+    have ht0 : t = t0 := by
+      have h2 : t ≤ t0 := by rw [heq]; exact ht.2
+      exact le_antisymm h2 ht.1
+    have hx1 : γ1 t0 = continuousStateToStateVec x0 := by
+      have h := hsol1 t0 (Set.left_mem_Icc.mpr hT)
+      rwa [intervalIntegral.integral_same, add_zero] at h
+    have hx2 : γ2 t0 = continuousStateToStateVec x0 := by
+      have h := hsol2 t0 (Set.left_mem_Icc.mpr hT)
+      rwa [intervalIntegral.integral_same, add_zero] at h
+    rw [ht0, hx1, hx2]
+  · set R : ℝ := R_max_on alpha beta zeta kappa1 kappa2 kappa3 umax t0 T x0 with hRdef
+    have hR : 0 ≤ R := R_max_on_nonneg alpha beta zeta kappa1 kappa2 kappa3 umax t0 T x0
+    set Δt : ℝ := stepSize gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R
+      with hΔtdef
+    have hΔtpos : 0 < Δt := stepSize_pos gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d
+      R hR hgamma0 hgamma1 halpha hbeta.le hkappa1 hkappa2 hkappa3.le humax
+    set M : ℝ := boundL gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R with hMdef
+    have hMpos : 0 < M := boundL_pos gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R hR
+      hgamma0 hgamma1 halpha hbeta.le hkappa1 hkappa2 hkappa3.le humax
+    set K : ℝ := boundK lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 d R with hKdef
+    have hKpos : 0 < K := boundK_pos lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 d R hR
+      hlam hgamma0 hgamma1 halpha hbeta.le hkappa1 hkappa2 hkappa3.le
+    set Lnn : ℝ≥0 := Real.toNNReal M with hLnndef
+    set Knn : ℝ≥0 := Real.toNNReal K with hKnndef
+    have hLnncoe : (Lnn : ℝ) = M := Real.coe_toNNReal M hMpos.le
+    have hKnncoe : (Knn : ℝ) = K := Real.coe_toNNReal K hKpos.le
+    have hMΔt : M * Δt = 1 / 2 := by
+      have hne : boundL gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R ≠ 0 :=
+        hMpos.ne'
+      rw [hMdef, hΔtdef]
+      unfold stepSize
+      field_simp
+    have hCarath : IsCaratheodory
+        (F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u) :=
+      isCaratheodory_F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 hlam u hu
+    have hx1 : γ1 t0 = continuousStateToStateVec x0 := by
+      have h := hsol1 t0 (Set.left_mem_Icc.mpr hTlt.le)
+      rwa [intervalIntegral.integral_same, add_zero] at h
+    have hx2 : γ2 t0 = continuousStateToStateVec x0 := by
+      have h := hsol2 t0 (Set.left_mem_Icc.mpr hTlt.le)
+      rwa [intervalIntegral.integral_same, add_zero] at h
+    have hglobalBound : ∀ γ : ℝ → StateVec N d, Continuous γ →
+        γ t0 = continuousStateToStateVec x0 →
+        IsCaratheodorySolutionOn γ
+          (F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u) t0
+          (continuousStateToStateVec x0) (Icc t0 T) →
+        ∀ s ∈ Icc t0 T, ‖γ s‖ ≤ R := by
+      intro γ hγcont hγt0 hγsol
+      set γc : ℝ → StateVec N d := clampTrajectory t0 T γ with hγcdef
+      have hγccont : Continuous γc := continuous_clampTrajectory t0 T γ hγcont
+      have hγceqOn : EqOn γc γ (Icc t0 T) := clampTrajectory_eqOn t0 T γ
+      have hγct0 : γc t0 = continuousStateToStateVec x0 := by
+        rw [hγceqOn (Set.left_mem_Icc.mpr hTlt.le)]; exact hγt0
+      have hγcsol : IsCaratheodorySolutionOn γc
+          (F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u) t0
+          (continuousStateToStateVec x0) (Icc t0 T) := by
+        intro s hs
+        rw [hγceqOn hs, hγsol s hs]
+        congr 1
+        apply intervalIntegral.integral_congr
+        intro r hr
+        have hrIcc : r ∈ Icc t0 T := by
+          rw [Set.uIcc_of_le hs.1] at hr
+          exact ⟨hr.1, hr.2.trans hs.2⟩
+        show F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u r (γ r)
+          = F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u r (γc r)
+        rw [hγceqOn hrIcc]
+      have hcptImg : IsCompact ((fun s => ‖γ s‖) '' Icc t0 T) := isCompact_Icc.image hγcont.norm
+      obtain ⟨R', hR'⟩ := hcptImg.bddAbove
+      have hRbound : ∀ s ∈ Icc t0 T, ‖γ s‖ ≤ R' := fun s hs => hR' (Set.mem_image_of_mem _ hs)
+      have hR'nn : 0 ≤ R' :=
+        le_trans (norm_nonneg (γ t0)) (hRbound t0 (Set.left_mem_Icc.mpr hTlt.le))
+      have hRbound' : ∀ s ∈ Icc t0 T, γ s ∈ Metric.closedBall (0 : StateVec N d) R' := by
+        intro s hs
+        rw [Metric.mem_closedBall, dist_zero_right]
+        exact hRbound s hs
+      have hγcboundGlobal : ∀ t : ℝ, ‖γc t‖ ≤ R' := by
+        intro t
+        have hmem := clampTrajectory_mem_closedBall t0 T hTlt.le γ 0 R' hRbound' t
+        rwa [Metric.mem_closedBall, dist_zero_right] at hmem
+      set L' : ℝ := boundL gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R'
+        with hL'def
+      have hL'pos : 0 < L' := boundL_pos gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d
+        R' hR'nn hgamma0 hgamma1 halpha hbeta.le hkappa1 hkappa2 hkappa3.le humax
+      have hLH' : R' + 1 ≤ L' := boundL_ge_termH gamma0 gamma1 alpha beta zeta kappa1 kappa2
+        kappa3 umax d R' hR'nn hgamma0 hgamma1 halpha hbeta.le hkappa1 hkappa2 hkappa3.le humax
+      have hLV' : (gamma0 + gamma1 * (R' + 1)) * (R' + 1) + (R' + 1) + |zeta| * Real.sqrt d + umax
+          ≤ L' := boundL_ge_termV gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R'
+        hR'nn hgamma0 hgamma1 halpha hbeta.le hkappa1 hkappa2 hkappa3.le humax
+      have hLtau' : alpha * Real.sqrt d + beta * (R' + 1) ≤ L' :=
+        boundL_ge_termTau gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R' hR'nn
+          hgamma0 hgamma1 halpha hbeta.le hkappa1 hkappa2 hkappa3.le humax
+      have hLP' : kappa1 * (R' + 1) + kappa2 * (R' + 1) + kappa3 * (R' + 1) ≤ L' :=
+        boundL_ge_termP gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R' hR'nn
+          hgamma0 hgamma1 halpha hbeta.le hkappa1 hkappa2 hkappa3.le humax
+      have hFboundc : ∀ τ : ℝ,
+          ‖F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u τ (γc τ)‖
+            ≤ L' := by
+        intro τ
+        exact norm_F_A_bundle_le G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u τ
+          (γc τ) (R' + 1) umax L' hlam hgamma0 hgamma1 halpha hbeta.le hkappa1 hkappa2 hkappa3.le
+          hLH' hLV' hLtau' hLP' (le_trans (hγcboundGlobal τ) (by linarith)) (hu_umax τ)
+      set L'nn : ℝ≥0 := Real.toNNReal L' with hL'nndef
+      have hL'nncoe : (L'nn : ℝ) = L' := Real.coe_toNNReal L' hL'pos.le
+      have hintγc : ∀ s ∈ Icc t0 T, IntervalIntegrable
+          (fun r => F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u r
+            (γc r)) volume t0 s := by
+        intro s _
+        exact hCarath.comp_intervalIntegrable hγccont (intervalIntegrable_const (c := L'))
+          (Filter.Eventually.of_forall hFboundc)
+      have hMHc : ∀ i, ∀ s ∈ Icc t0 T, ‖(stateVecToContinuousState (γc s)).V i‖ ≤ (L'nn : ℝ) := by
+        intro i s _
+        rw [hL'nncoe]
+        exact le_trans (norm_stateVec_le_aux
+          (F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u s (γc s)) i).1
+          (hFboundc s)
+      have hMVc : ∀ i, ∀ s ∈ Icc t0 T,
+          ‖F_A_V G lam gamma0 gamma1 zeta u s (stateVecToContinuousState (γc s)) i‖
+            ≤ (L'nn : ℝ) := by
+        intro i s _
+        rw [hL'nncoe]
+        exact le_trans (norm_stateVec_le_aux
+          (F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u s (γc s)) i).2.1
+          (hFboundc s)
+      have hbundleEqc : ∀ s ∈ Icc t0 T, γc s = γc t0 + ∫ r in t0..s,
+          F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u r (γc r) := by
+        intro s hs
+        rw [hγct0]
+        exact hγcsol s hs
+      have hvolterraHc : ∀ i, ∀ s ∈ Icc t0 T,
+          (stateVecToContinuousState (γc s)).H i
+            = (stateVecToContinuousState (γc t0)).H i
+              + ∫ r in t0..s, F_A_H (stateVecToContinuousState (γc r)) i :=
+        fun i s hs => volterra_H_of_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2
+          kappa3 u γc t0 i (Icc t0 T) hbundleEqc hintγc s hs
+      have hvolterraVc : ∀ i, ∀ s ∈ Icc t0 T,
+          (stateVecToContinuousState (γc s)).V i
+            = (stateVecToContinuousState (γc t0)).V i
+              + ∫ r in t0..s,
+                  F_A_V G lam gamma0 gamma1 zeta u r (stateVecToContinuousState (γc r)) i :=
+        fun i s hs => volterra_V_of_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2
+          kappa3 u γc t0 i (Icc t0 T) hbundleEqc hintγc s hs
+      have hvolterraTauc : ∀ i, ∀ s ∈ Icc t0 T,
+          (stateVecToContinuousState (γc s)).tau i
+            = (stateVecToContinuousState (γc t0)).tau i
+              + ∫ r in t0..s, F_A_tau G alpha beta (stateVecToContinuousState (γc r)) i :=
+        fun i s hs => volterra_tau_of_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2
+          kappa3 u γc t0 i (Icc t0 T) hbundleEqc hintγc s hs
+      have hvolterraPc : ∀ i, ∀ s ∈ Icc t0 T,
+          (stateVecToContinuousState (γc s)).P i
+            = (stateVecToContinuousState (γc t0)).P i
+              + ∫ r in t0..s, F_A_P kappa1 kappa2 kappa3 (stateVecToContinuousState (γc r)) i :=
+        fun i s hs => volterra_P_of_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2
+          kappa3 u γc t0 i (Icc t0 T) hbundleEqc hintγc s hs
+      have hcontHc : ∀ i, Continuous (fun s => (stateVecToContinuousState (γc s)).H i) :=
+        fun i => continuousOn_univ.mp
+          (continuousOn_H_of_bundle γc Set.univ i hγccont.continuousOn)
+      have hcontVc : ∀ i, Continuous (fun s => (stateVecToContinuousState (γc s)).V i) :=
+        fun i => continuousOn_univ.mp
+          (continuousOn_V_of_bundle γc Set.univ i hγccont.continuousOn)
+      have hcontTauc : ∀ i, Continuous (fun s => (stateVecToContinuousState (γc s)).tau i) :=
+        fun i => continuousOn_univ.mp
+          (continuousOn_tau_of_bundle γc Set.univ i hγccont.continuousOn)
+      have hcontPc : ∀ i, Continuous (fun s => (stateVecToContinuousState (γc s)).P i) :=
+        fun i => continuousOn_univ.mp
+          (continuousOn_P_of_bundle γc Set.univ i hγccont.continuousOn)
+      have hintVc : ∀ i, ∀ p q : ℝ, IntervalIntegrable
+          (fun w => F_A_V G lam gamma0 gamma1 zeta u w
+            (stateVecToContinuousState (γc w)) i) volume p q :=
+        intervalIntegrable_V_of_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3
+          u γc hCarath hγccont L' hFboundc
+      have hzYc : Continuous (fun s => Y (fun r => stateVecToContinuousState (γc r)) s) := by
+        show Continuous (fun s => Finset.univ.sup' finUniv_nonempty
+          (fun i => ‖(stateVecToContinuousState (γc s)).H i‖
+            + ‖(stateVecToContinuousState (γc s)).V i‖))
+        exact Continuous.finset_sup'_apply finUniv_nonempty
+          (fun i _ => (hcontHc i).norm.add (hcontVc i).norm)
+      have hderivγc_icc : ∀ᵐ t ∂volume.restrict (Icc t0 T), HasDerivWithinAt γc
+          (F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u t (γc t))
+          (Icc t0 T) t := by
+        have h := IsCaratheodorySolutionOn.ae_hasDerivWithinAt (E := StateVec N d) (γ := γc)
+          (f := F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u)
+          (t₀ := t0) (x₀ := continuousStateToStateVec x0) (a := t0) (b := T)
+          (by rw [Set.uIcc_of_le hTlt.le]; exact hγcsol)
+          (by rw [Set.uIcc_of_le hTlt.le]; exact Set.left_mem_Icc.mpr hTlt.le)
+          (hintγc T (Set.right_mem_Icc.mpr hTlt.le))
+        rwa [Set.uIcc_of_le hTlt.le] at h
+      have hderivγc_icc' : ∀ᵐ t ∂volume, t ∈ Icc t0 T → HasDerivWithinAt γc
+          (F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u t (γc t))
+          (Icc t0 T) t := by
+        rwa [MeasureTheory.ae_restrict_iff' measurableSet_Icc] at hderivγc_icc
+      have hderivγc_ici : ∀ᵐ t ∂volume, t ∈ Ico t0 T → HasDerivWithinAt γc
+          (F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u t (γc t))
+          (Ici t) t := by
+        filter_upwards [hderivγc_icc'] with t himpl htmem
+        have htmemIcc : t ∈ Icc t0 T := Ico_subset_Icc_self htmem
+        exact hasDerivWithinAt_Ici_of_Icc_congr htmem (himpl htmemIcc) (fun s _ => rfl) rfl
+      have hderivγc_ici' : ∀ᵐ t ∂volume.restrict (Ico t0 T), HasDerivWithinAt γc
+          (F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u t (γc t))
+          (Ici t) t := by
+        rwa [MeasureTheory.ae_restrict_iff' measurableSet_Ico]
+      have hdVc : ∀ᵐ t ∂volume.restrict (Ico t0 T), ∀ i, HasDerivWithinAt
+          (fun s => (stateVecToContinuousState (γc s)).V i)
+          (F_A_V G lam gamma0 gamma1 zeta u t (stateVecToContinuousState (γc t)) i)
+          (Ici t) t := by
+        filter_upwards [hderivγc_ici'] with t ht i
+        exact hasDerivWithinAt_V_of_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2
+          kappa3 u t γc (Ici t) i ht
+      have hboundAll := norm_stateVec_le_R_max_on G lam gamma0 gamma1 alpha beta zeta kappa1
+        kappa2 kappa3 umax u hlam hgamma0 hgamma1 hbeta halpha hkappa3 hkappa1 hkappa2
+        (fun r => stateVecToContinuousState (γc r)) t0 T hTlt.le
+        hu_umax hzYc hcontHc hcontVc hcontTauc hcontPc
+        hvolterraHc hvolterraVc hintVc hvolterraTauc hvolterraPc
+        L'nn hMHc hMVc hdVc
+      intro s hs
+      have h1 := hboundAll s hs
+      rw [continuousStateToStateVec_stateVecToContinuousState, hγct0,
+        stateVecToContinuousState_continuousStateToStateVec] at h1
+      rw [hγceqOn hs] at h1
+      exact h1
+    have hbound1 : ∀ s ∈ Icc t0 T, ‖γ1 s‖ ≤ R := hglobalBound γ1 hγ1cont hx1 hsol1
+    have hbound2 : ∀ s ∈ Icc t0 T, ‖γ2 s‖ ≤ R := hglobalBound γ2 hγ2cont hx2 hsol2
+    have hLH : R + 1 ≤ M := boundL_ge_termH gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3
+      umax d R hR hgamma0 hgamma1 halpha hbeta.le hkappa1 hkappa2 hkappa3.le humax
+    have hLV : (gamma0 + gamma1 * (R + 1)) * (R + 1) + (R + 1) + |zeta| * Real.sqrt d + umax
+        ≤ M := boundL_ge_termV gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R hR
+      hgamma0 hgamma1 halpha hbeta.le hkappa1 hkappa2 hkappa3.le humax
+    have hLtau : alpha * Real.sqrt d + beta * (R + 1) ≤ M :=
+      boundL_ge_termTau gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R hR
+        hgamma0 hgamma1 halpha hbeta.le hkappa1 hkappa2 hkappa3.le humax
+    have hLP : kappa1 * (R + 1) + kappa2 * (R + 1) + kappa3 * (R + 1) ≤ M :=
+      boundL_ge_termP gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d R hR
+        hgamma0 hgamma1 halpha hbeta.le hkappa1 hkappa2 hkappa3.le humax
+    have hFbound1 : ∀ τ ∈ Icc t0 T,
+        ‖F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u τ (γ1 τ)‖ ≤ M :=
+      fun τ hτ => norm_F_A_bundle_le G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u τ
+        (γ1 τ) (R + 1) umax M hlam hgamma0 hgamma1 halpha hbeta.le hkappa1 hkappa2 hkappa3.le
+        hLH hLV hLtau hLP (le_trans (hbound1 τ hτ) (by linarith)) (hu_umax τ)
+    have hFbound2 : ∀ τ ∈ Icc t0 T,
+        ‖F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u τ (γ2 τ)‖ ≤ M :=
+      fun τ hτ => norm_F_A_bundle_le G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u τ
+        (γ2 τ) (R + 1) umax M hlam hgamma0 hgamma1 halpha hbeta.le hkappa1 hkappa2 hkappa3.le
+        hLH hLV hLtau hLP (le_trans (hbound2 τ hτ) (by linarith)) (hu_umax τ)
+    have hint1 : ∀ s ∈ Icc t0 T, IntervalIntegrable
+        (fun r => F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u r
+          (γ1 r)) volume t0 s := by
+      intro s hs
+      apply hCarath.comp_intervalIntegrable hγ1cont (intervalIntegrable_const (c := M))
+      rw [MeasureTheory.ae_restrict_iff' measurableSet_uIoc]
+      apply Filter.Eventually.of_forall
+      intro r hr
+      have hrIcc : r ∈ Icc t0 T := by
+        rw [Set.uIoc_of_le hs.1] at hr
+        exact ⟨hr.1.le, hr.2.trans hs.2⟩
+      exact hFbound1 r hrIcc
+    have hint2 : ∀ s ∈ Icc t0 T, IntervalIntegrable
+        (fun r => F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u r
+          (γ2 r)) volume t0 s := by
+      intro s hs
+      apply hCarath.comp_intervalIntegrable hγ2cont (intervalIntegrable_const (c := M))
+      rw [MeasureTheory.ae_restrict_iff' measurableSet_uIoc]
+      apply Filter.Eventually.of_forall
+      intro r hr
+      have hrIcc : r ∈ Icc t0 T := by
+        rw [Set.uIoc_of_le hs.1] at hr
+        exact ⟨hr.1.le, hr.2.trans hs.2⟩
+      exact hFbound2 r hrIcc
+    have hexcursion : ∀ γ : ℝ → StateVec N d,
+        (∀ t ∈ Icc t0 T, γ t = continuousStateToStateVec x0 + ∫ r in t0..t,
+          F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u r (γ r)) →
+        (∀ s ∈ Icc t0 T, IntervalIntegrable
+          (fun r => F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u r
+            (γ r)) volume t0 s) →
+        (∀ τ ∈ Icc t0 T,
+          ‖F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u τ (γ τ)‖ ≤ M) →
+        ∀ a b : ℝ, t0 ≤ a → a ≤ b → b ≤ T → ‖γ b - γ a‖ ≤ M * (b - a) := by
+      intro γ hγsol hintγ hFboundγ a b hta hab hbT
+      have haIcc : a ∈ Icc t0 T := ⟨hta, le_trans hab hbT⟩
+      have hbIcc : b ∈ Icc t0 T := ⟨le_trans hta hab, hbT⟩
+      have hsub : γ b - γ a = ∫ r in a..b,
+          F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u r (γ r) := by
+        rw [hγsol a haIcc, hγsol b hbIcc, add_sub_add_left_eq_sub,
+          intervalIntegral.integral_interval_sub_left (hintγ b hbIcc) (hintγ a haIcc)]
+      have hbound : ‖∫ r in a..b,
+          F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u r (γ r)‖
+          ≤ M * |b - a| :=
+        intervalIntegral.norm_integral_le_of_norm_le_const (fun r hr => by
+          have hrIcc : r ∈ Icc t0 T := by
+            rw [Set.uIoc_of_le hab] at hr
+            exact ⟨le_trans hta hr.1.le, le_trans hr.2 hbT⟩
+          exact hFboundγ r hrIcc)
+      rw [hsub]
+      rwa [abs_of_nonneg (sub_nonneg.mpr hab)] at hbound
+    have hcplAt : ∀ (tstart : ℝ) (x : StateVec N d), ‖x‖ ≤ R →
+        ∀ d' : ℝ, (hd'0 : 0 ≤ d') → d' ≤ Δt →
+        IsCaratheodoryPicardLindelof
+          (F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u)
+          (⟨tstart, le_refl tstart, le_add_of_nonneg_right hd'0⟩ :
+            Set.Icc tstart (tstart + d')) x
+          (1 : ℝ≥0) (1 / 2 : ℝ≥0) Lnn Knn := by
+      intro tstart x hxR d' hd'0 hd'
+      have hxnn : (0 : ℝ) ≤ ‖x‖ := norm_nonneg x
+      have hLxle := boundL_le_boundL gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d
+        hxnn hxR hgamma0 hgamma1 halpha hbeta.le hkappa1 hkappa2 hkappa3.le
+      have hKxle := boundK_le_boundK lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 d hxnn
+        hxR hlam hgamma0 hgamma1 halpha hbeta.le hkappa1 hkappa2 hkappa3.le
+      have ha1 : ((1 : ℝ≥0) : ℝ) = 1 := NNReal.coe_one
+      have har : ((1 / 2 : ℝ≥0) : ℝ) = 1 / 2 := by norm_num
+      have htsubval : ((⟨tstart, le_refl tstart, le_add_of_nonneg_right hd'0⟩ :
+          Set.Icc tstart (tstart + d')) : ℝ) = tstart := rfl
+      refine isCaratheodoryPicardLindelof_F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1
+        kappa2 kappa3 u hu umax hu_umax _ x (1 : ℝ≥0) (1 / 2 : ℝ≥0) Lnn Knn hlam hgamma0 hgamma1
+        halpha hbeta.le hkappa1 hkappa2 hkappa3.le ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
+      · rw [ha1, hLnncoe]
+        have h := boundL_ge_termH gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d ‖x‖
+          hxnn hgamma0 hgamma1 halpha hbeta.le hkappa1 hkappa2 hkappa3.le humax
+        linarith
+      · rw [ha1, hLnncoe]
+        have h := boundL_ge_termV gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d ‖x‖
+          hxnn hgamma0 hgamma1 halpha hbeta.le hkappa1 hkappa2 hkappa3.le humax
+        linarith
+      · rw [ha1, hLnncoe]
+        have h := boundL_ge_termTau gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d ‖x‖
+          hxnn hgamma0 hgamma1 halpha hbeta.le hkappa1 hkappa2 hkappa3.le humax
+        linarith
+      · rw [ha1, hLnncoe]
+        have h := boundL_ge_termP gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 umax d ‖x‖
+          hxnn hgamma0 hgamma1 halpha hbeta.le hkappa1 hkappa2 hkappa3.le humax
+        linarith
+      · rw [hKnncoe]
+        have h := boundK_ge_termH lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 d ‖x‖
+          hxnn hlam hgamma0 hgamma1 halpha hbeta.le hkappa1 hkappa2 hkappa3.le
+        linarith
+      · rw [ha1, hKnncoe]
+        have h := boundK_ge_termV lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 d ‖x‖
+          hxnn hlam hgamma0 hgamma1 halpha hbeta.le hkappa1 hkappa2 hkappa3.le
+        linarith
+      · rw [hKnncoe]
+        have h := boundK_ge_termTau lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 d ‖x‖
+          hxnn hlam hgamma0 hgamma1 halpha hbeta.le hkappa1 hkappa2 hkappa3.le
+        linarith
+      · rw [hKnncoe]
+        have h := boundK_ge_termP lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 d ‖x‖
+          hxnn hlam hgamma0 hgamma1 halpha hbeta.le hkappa1 hkappa2 hkappa3.le
+        linarith
+      · rw [htsubval, ha1, har]
+        have hrw : (1 : ℝ) - 1 / 2 = 1 / 2 := by norm_num
+        rw [hrw, hLnncoe]
+        have hmax : max (tstart + d' - tstart) (tstart - tstart) = d' := by
+          have h1 : tstart + d' - tstart = d' := by ring
+          rw [h1, sub_self]
+          exact max_eq_left hd'0
+        rw [hmax]
+        calc M * d' ≤ M * Δt := mul_le_mul_of_nonneg_left hd' hMpos.le
+          _ = 1 / 2 := hMΔt
+    have key : ∀ n : ℕ, EqOn γ1 γ2 (Icc t0 (min (t0 + (n : ℝ) * Δt) T)) := by
+      intro n
+      induction n with
+      | zero =>
+        have h0 : min (t0 + ((0 : ℕ) : ℝ) * Δt) T = t0 := by
+          have hz : ((0 : ℕ) : ℝ) * Δt = 0 := by norm_num
+          rw [hz, add_zero]
+          exact min_eq_left hTlt.le
+        rw [h0]
+        intro t ht
+        have ht0 : t = t0 := le_antisymm ht.2 ht.1
+        rw [ht0, hx1, hx2]
+      | succ n ih =>
+        have hcast : ((n + 1 : ℕ) : ℝ) = (n : ℝ) + 1 := by exact_mod_cast rfl
+        rw [hcast]
+        set tn : ℝ := min (t0 + (n : ℝ) * Δt) T with htndef
+        set tn1 : ℝ := min (t0 + ((n : ℝ) + 1) * Δt) T with htn1def
+        have hstep : 0 ≤ tn1 - tn ∧ tn1 - tn ≤ Δt := by
+          have h := step_time_bounds t0 T Δt hΔtpos.le n
+          rwa [← htndef, ← htn1def] at h
+        have ht0tn : t0 ≤ tn := le_min (by nlinarith [hΔtpos.le]) hTlt.le
+        have htntn1 : tn ≤ tn1 := by linarith [hstep.1]
+        have htn1_le_T : tn1 ≤ T := min_le_right _ _
+        have htnT : tn ≤ T := le_trans htntn1 htn1_le_T
+        set xn : StateVec N d := γ1 tn with hxndef
+        have hxneq : γ2 tn = xn := (ih (Set.right_mem_Icc.mpr ht0tn)).symm
+        have hxnR : ‖xn‖ ≤ R := hbound1 tn ⟨ht0tn, htnT⟩
+        have hexc1' : ∀ s ∈ Icc tn tn1, ‖γ1 s - xn‖ ≤ 1 := by
+          intro s hs
+          have h := hexcursion γ1 hsol1 hint1 hFbound1 tn s ht0tn hs.1 (le_trans hs.2 htn1_le_T)
+          calc ‖γ1 s - xn‖ ≤ M * (s - tn) := h
+            _ ≤ M * Δt := mul_le_mul_of_nonneg_left (by linarith [hstep.2, hs.2]) hMpos.le
+            _ = 1 / 2 := hMΔt
+            _ ≤ 1 := by norm_num
+        have hexc2' : ∀ s ∈ Icc tn tn1, ‖γ2 s - xn‖ ≤ 1 := by
+          intro s hs
+          have h := hexcursion γ2 hsol2 hint2 hFbound2 tn s ht0tn hs.1 (le_trans hs.2 htn1_le_T)
+          rw [hxneq] at h
+          calc ‖γ2 s - xn‖ ≤ M * (s - tn) := h
+            _ ≤ M * Δt := mul_le_mul_of_nonneg_left (by linarith [hstep.2, hs.2]) hMpos.le
+            _ = 1 / 2 := hMΔt
+            _ ≤ 1 := by norm_num
+        have hball1 : ∀ s ∈ Icc tn tn1, γ1 s ∈ Metric.closedBall xn 1 := by
+          intro s hs
+          rw [Metric.mem_closedBall, dist_eq_norm]
+          exact hexc1' s hs
+        have hball2 : ∀ s ∈ Icc tn tn1, γ2 s ∈ Metric.closedBall xn 1 := by
+          intro s hs
+          rw [Metric.mem_closedBall, dist_eq_norm]
+          exact hexc2' s hs
+        set clamp1 : ℝ → StateVec N d := clampTrajectory tn tn1 γ1 with hclamp1def
+        set clamp2 : ℝ → StateVec N d := clampTrajectory tn tn1 γ2 with hclamp2def
+        have hclamp1cont : Continuous clamp1 := continuous_clampTrajectory tn tn1 γ1 hγ1cont
+        have hclamp2cont : Continuous clamp2 := continuous_clampTrajectory tn tn1 γ2 hγ2cont
+        have hclamp1eqOn : EqOn clamp1 γ1 (Icc tn tn1) := clampTrajectory_eqOn tn tn1 γ1
+        have hclamp2eqOn : EqOn clamp2 γ2 (Icc tn tn1) := clampTrajectory_eqOn tn tn1 γ2
+        have hclamp1ball : ∀ t : ℝ, clamp1 t ∈ Metric.closedBall xn 1 :=
+          clampTrajectory_mem_closedBall tn tn1 htntn1 γ1 xn 1 hball1
+        have hclamp2ball : ∀ t : ℝ, clamp2 t ∈ Metric.closedBall xn 1 :=
+          clampTrajectory_mem_closedBall tn tn1 htntn1 γ2 xn 1 hball2
+        have hcpl' := hcplAt tn xn hxnR (tn1 - tn) hstep.1 hstep.2
+        have htnval : ((⟨tn, le_refl tn, by linarith [hstep.1]⟩ :
+            Set.Icc tn (tn + (tn1 - tn))) : ℝ) = tn := rfl
+        have hclamp1sol : ∀ t ∈ Set.Icc tn (tn + (tn1 - tn)), clamp1 t
+            = caratheodoryPicard
+                (F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u)
+                (⟨tn, le_refl tn, by linarith [hstep.1]⟩ : Set.Icc tn (tn + (tn1 - tn))) xn
+                clamp1 t := by
+          intro t ht
+          rw [caratheodoryPicard_apply, htnval]
+          have htIcctn : t ∈ Icc tn tn1 := ⟨ht.1, by have := ht.2; linarith⟩
+          have hTIcc : t ∈ Icc t0 T := ⟨le_trans ht0tn htIcctn.1, le_trans htIcctn.2 htn1_le_T⟩
+          have hintTnT : IntervalIntegrable
+              (fun r => F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u r
+                (γ1 r)) volume tn t := by
+            apply hCarath.comp_intervalIntegrable hγ1cont (intervalIntegrable_const (c := M))
+            rw [MeasureTheory.ae_restrict_iff' measurableSet_uIoc]
+            apply Filter.Eventually.of_forall
+            intro r hr
+            have hrIcc : r ∈ Icc t0 T := by
+              rw [Set.uIoc_of_le htIcctn.1] at hr
+              exact ⟨le_trans ht0tn hr.1.le, le_trans hr.2 hTIcc.2⟩
+            exact hFbound1 r hrIcc
+          have hcongrClamp : (∫ s in tn..t,
+              F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u s (clamp1 s))
+              = ∫ s in tn..t, F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2
+                  kappa3 u s (γ1 s) := by
+            apply intervalIntegral.integral_congr
+            intro s hs
+            have hsIcctn : s ∈ Icc tn tn1 := by
+              rw [Set.uIcc_of_le htIcctn.1] at hs
+              exact ⟨hs.1, le_trans hs.2 htIcctn.2⟩
+            show F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u s
+                (clamp1 s)
+              = F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u s (γ1 s)
+            rw [hclamp1eqOn hsIcctn]
+          rw [hclamp1eqOn htIcctn, hxndef, hsol1 t hTIcc, hsol1 tn ⟨ht0tn, htnT⟩, add_assoc,
+            hcongrClamp,
+            intervalIntegral.integral_add_adjacent_intervals (hint1 tn ⟨ht0tn, htnT⟩) hintTnT]
+        have hclamp2sol : ∀ t ∈ Set.Icc tn (tn + (tn1 - tn)), clamp2 t
+            = caratheodoryPicard
+                (F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u)
+                (⟨tn, le_refl tn, by linarith [hstep.1]⟩ : Set.Icc tn (tn + (tn1 - tn))) xn
+                clamp2 t := by
+          intro t ht
+          rw [caratheodoryPicard_apply, htnval]
+          have htIcctn : t ∈ Icc tn tn1 := ⟨ht.1, by have := ht.2; linarith⟩
+          have hTIcc : t ∈ Icc t0 T := ⟨le_trans ht0tn htIcctn.1, le_trans htIcctn.2 htn1_le_T⟩
+          have hintTnT : IntervalIntegrable
+              (fun r => F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u r
+                (γ2 r)) volume tn t := by
+            apply hCarath.comp_intervalIntegrable hγ2cont (intervalIntegrable_const (c := M))
+            rw [MeasureTheory.ae_restrict_iff' measurableSet_uIoc]
+            apply Filter.Eventually.of_forall
+            intro r hr
+            have hrIcc : r ∈ Icc t0 T := by
+              rw [Set.uIoc_of_le htIcctn.1] at hr
+              exact ⟨le_trans ht0tn hr.1.le, le_trans hr.2 hTIcc.2⟩
+            exact hFbound2 r hrIcc
+          have hcongrClamp : (∫ s in tn..t,
+              F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u s (clamp2 s))
+              = ∫ s in tn..t, F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2
+                  kappa3 u s (γ2 s) := by
+            apply intervalIntegral.integral_congr
+            intro s hs
+            have hsIcctn : s ∈ Icc tn tn1 := by
+              rw [Set.uIcc_of_le htIcctn.1] at hs
+              exact ⟨hs.1, le_trans hs.2 htIcctn.2⟩
+            show F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u s
+                (clamp2 s)
+              = F_A_bundle G lam gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 u s (γ2 s)
+            rw [hclamp2eqOn hsIcctn]
+          rw [hclamp2eqOn htIcctn, hxneq.symm, hsol2 t hTIcc, hsol2 tn ⟨ht0tn, htnT⟩, add_assoc,
+            hcongrClamp,
+            intervalIntegral.integral_add_adjacent_intervals (hint2 tn ⟨ht0tn, htnT⟩) hintTnT]
+        have heqLocal : EqOn clamp1 clamp2 (Icc tn (tn + (tn1 - tn))) :=
+          eqOn_of_isCaratheodorySolutionOn hcpl'
+            (Metric.mem_closedBall_self (NNReal.coe_nonneg _))
+            hclamp1cont hclamp2cont hclamp1ball hclamp2ball hclamp1sol hclamp2sol
+        have heqTn1eq : tn + (tn1 - tn) = tn1 := by ring
+        rw [heqTn1eq] at heqLocal
+        have heqStep : EqOn γ1 γ2 (Icc tn tn1) := by
+          intro t ht
+          rw [← hclamp1eqOn ht, ← hclamp2eqOn ht]
+          exact heqLocal ht
+        intro t ht
+        rcases le_total t tn with hle | hge
+        · exact ih ⟨ht.1, hle⟩
+        · exact heqStep ⟨hge, ht.2⟩
+    obtain ⟨n, hn⟩ := Archimedean.arch (T - t0) hΔtpos
+    have hn' : T - t0 ≤ (n : ℝ) * Δt := by rwa [nsmul_eq_mul] at hn
+    have hnT : min (t0 + (n : ℝ) * Δt) T = T := min_eq_right (by linarith)
+    have hkeyres := key n
+    rwa [hnT] at hkeyres
+
 end IWS
