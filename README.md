@@ -53,3 +53,51 @@ Références mathématiques citées dans les fichiers eux-mêmes :
   *A general version of Carathéodory's existence and uniqueness theorem*,
   arXiv:2505.24516 [math.CA].
 - Filip Rindler (2018), *Calculus of Variations*, Universitext, Springer (Lemme 2.4).
+
+## Correspondance Annexe A ↔ Lean
+
+| Section du `.tex` | Fichier(s) | Résultat principal |
+|---|---|---|
+| Matrice relationnelle normalisée, saturation | `IWS/Core/Relational.lean` | `normalizedAdjacencyMatrix_lipschitz`, `norm_tanh_matMul_sub_le` |
+| Trace | `Relational.lean`, `NonExplosion/DiniBounds.lean` | `norm_tau_le_max` |
+| Préconditionneur, dérivée de `M`, friction | `IWS/Core/Preconditioner.lean` | `Mmat_eq_inv_Qmat`, `Mmat_loewner_bounds`, `DMmat_mulVec_norm_le`, `abs_Gamma_sub_le` |
+| Champ de vecteurs (hypothèses de Carathéodory) | `VectorField.lean`, `VectorFieldBundle.lean` | `isCaratheodory_F_A_bundle`, `isCaratheodoryPicardLindelof_F_A_bundle` |
+| Existence-unicité locale | `CaratheodoryPicardLindelof.lean`, `NonExplosion/HybridContinuation.lean` | `exists_local_solution_F_A_bundle` |
+| Absence d'explosion (horizon fini) | `NonExplosion/FiniteHorizonExistence.lean` | `exists_caratheodorySolutionOn_finite_horizon`, `eqOn_of_caratheodorySolutionOn_finite_horizon` |
+| `prop:A-non-explosion-flot` (flot global) | `Hybrid/GlobalFlow.lean` | `exists_global_caratheodorySolution`, `eqOn_Ici_of_caratheodorySolutionOn` |
+| Premier saut, saut bien défini, événements simultanés | `NonExplosion/JumpMechanics.lean` | `isLeast_firstJumpTime`, `card_edgeFinset_rewiredGraph`, `thresholdSet_cascadeState_eq_empty_of_le_N` |
+| Borne sur horizon fini malgré les sauts | `Hybrid/WellPosedness.lean` | `segment_bounds`, `finalFlow_bounds` |
+| `prop:A-absence-zenon` | `NonExplosion/NonZenoAndBounds.lean`, `Hybrid/WellPosedness.lean` | `isNonZeno_of_caratheodory_steps` (cas `K_T>0` et `K_T=0`) |
+| `prop:A-execution-hybride-unique` | `Hybrid/WellPosedness.lean`, `Hybrid/Existence.lean` | `exists_unique_caratheodoryExecution`, `hybridDomain_eq`, `eq_on_hybridDomain` |
+
+Note : l'unicité est énoncée pour les exécutions *de Carathéodory* (`IsCaratheodoryExecution` :
+segments continus solutions de l'équation intégrale). Le prédicat plus faible `IsFlowSegment`
+(dérivée seulement presque partout) n'assure pas l'unicité — une fonction de type escalier de
+Cantor pourrait s'y ajouter ; il en est une conséquence (`isFlowSegment_of_caratheodory`).
+
+L'unicité porte sur le **domaine hybride valide** (`hybridDomain`) : les points `(t,j)` d'un
+indice actif avec `t` dans son segment physique. Les valeurs des fonctions Lean
+`state j : ℝ → StateVec N d` hors de ce domaine sont des prolongements sans signification.
+
+Domaine initial : le théorème final suppose `ContinuousState.FlowAdmissible Θ`
+(`0 ≤ P_i ≤ Θ`, c'est-à-dire un état de `C`), et montre que toute l'exécution reste dans `C`. Sur ces
+états, la garde Lean `P_i = Θ` coïncide avec la garde `P_i ≥ Θ` du noyau, et le reset Lean
+`r_P Θ` avec le reset `r_P P_i^-`. Hors de `C`, les deux sémantiques divergent, et ce cas
+n'est pas traité ici.
+
+## Dépendances logiques du théorème final
+
+Vérifié le 25 novembre 2026 (Lean `v4.33.1`, mathlib `v4.33.1`), avec `lake build` réussi :
+
+```lean
+import IWS
+#print axioms IWS.exists_unique_caratheodoryExecution
+-- 'IWS.exists_unique_caratheodoryExecution' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+Ce sont les trois axiomes standard de Lean/mathlib : extensionnalité propositionnelle, choix,
+quotients. Aucun `sorryAx` et aucun axiome propre au projet n'apparaissent. Les résultats
+empruntés (Sherman-Morrison et Carathéodory, dans `IWS/Vendor/`) sont dans la clôture
+transitive du théorème : ils sont donc couverts par cette vérification. Une recherche
+textuelle de `sorry`, `admit`, `axiom`, `native_decide`, `implemented_by` et `@[extern]` dans `IWS/`
+ne renvoie rien.
