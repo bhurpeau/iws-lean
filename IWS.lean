@@ -1,3 +1,4 @@
+import IWS.AnnexC.BranchSlope
 import IWS.AnnexC.Cascade
 import IWS.AnnexC.Equilibria
 import IWS.AnnexC.Homogeneous
