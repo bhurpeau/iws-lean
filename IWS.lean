@@ -1,6 +1,9 @@
+import IWS.AnnexC.ScalarSystem
 import IWS.Analysis.BlockDiagonalization
+import IWS.Analysis.LocalChetaev
 import IWS.Analysis.LocalLinearization
 import IWS.Analysis.RouthHurwitz
+import IWS.Analysis.Tanh
 import IWS.Core.CaratheodoryContinuation
 import IWS.Core.CaratheodoryPicardLindelof
 import IWS.Core.Hybrid.Existence

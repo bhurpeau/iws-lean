@@ -75,9 +75,10 @@ Restrictions connues, à traiter dans des modules d'interopérabilité :
 - `hurwitz_linearization_locally_exponentially_stable` et
   `unstable_of_exists_complex_eigenvalue_re_pos` exigent `ContDiff ℝ 1 f` **globalement**. Le champ
   réduit d'IWS n'est pas `C¹` en `θ = 0` (terme `γ₁‖θ‖v`), mais il y est Fréchet-différentiable.
-  Ces deux restrictions sont levées dans `IWS/Analysis/LocalLinearization.lean`. La branche
-  stable n'y demande que `HasFDerivAt` au point d'équilibre, et la branche instable seulement
-  `C¹` sur une boule.
+  Ces deux restrictions sont levées dans `IWS/Analysis/LocalLinearization.lean` et
+  `IWS/Analysis/LocalChetaev.lean`. La branche stable n'y demande que `HasFDerivAt` au point
+  d'équilibre. La branche instable demande `HasFDerivAt` au point, plus la continuité et une
+  constante de Lipschitz sur une boule ; le Chetaev sous-jacent est généralisé de la même façon.
 - `lasalle_invariance_principle` exige `f` globalement lipschitzien et ne prouve que
   l'invariance **positive** de l'ensemble ω-limite : l'ensemble `M` doit absorber tous les
   sous-ensembles positivement invariants de `{∇V·f = 0}`.
@@ -97,6 +98,23 @@ Restrictions connues, à traiter dans des modules d'interopérabilité :
 | Borne sur horizon fini malgré les sauts | `Hybrid/WellPosedness.lean` | `segment_bounds`, `finalFlow_bounds` |
 | `prop:A-absence-zenon` | `NonExplosion/NonZenoAndBounds.lean`, `Hybrid/WellPosedness.lean` | `isNonZeno_of_caratheodory_steps` (cas `K_T>0` et `K_T=0`) |
 | `prop:A-execution-hybride-unique` | `Hybrid/WellPosedness.lean`, `Hybrid/Existence.lean` | `exists_unique_caratheodoryExecution`, `hybridDomain_eq`, `eq_on_hybridDomain` |
+
+Note : l'unicité est énoncée pour les exécutions *de Carathéodory* (`IsCaratheodoryExecution` :
+segments continus solutions de l'équation intégrale). Le prédicat plus faible `IsFlowSegment`
+(dérivée seulement presque partout) n'assure pas l'unicité — une fonction de type escalier de
+Cantor pourrait s'y ajouter ; il en est une conséquence (`isFlowSegment_of_caratheodory`).
+
+L'unicité porte sur le **domaine hybride valide** (`hybridDomain`) : les points `(t,j)` d'un
+indice actif avec `t` dans son segment physique. Les valeurs des fonctions Lean
+`state j : ℝ → StateVec N d` hors de ce domaine sont des prolongements sans signification.
+
+Domaine initial : le théorème final suppose `ContinuousState.FlowAdmissible Θ`
+(`0 ≤ P_i ≤ Θ`, c'est-à-dire un état de `C`), et montre que toute l'exécution reste dans `C`. Sur ces
+états, la garde Lean `P_i = Θ` coïncide avec la garde `P_i ≥ Θ` du noyau, et le reset Lean
+`r_P Θ` avec le reset `r_P P_i^-`. Hors de `C`, les deux sémantiques divergent, et ce cas
+n'est pas traité ici.
+
+## Modules génériques et d'interopérabilité
 
 ### Interopérabilité avec LeanForControl (`IWS/Interop/LeanForControl.lean`)
 
@@ -120,27 +138,28 @@ Restrictions connues, à traiter dans des modules d'interopérabilité :
 | Méthode indirecte, branche stable, sous **différentiabilité ponctuelle** (`HasFDerivAt f A x_eq`) | `LocalLinearization.lean` | `locallyExponentiallyStable_of_hasFDerivAt_of_isHurwitz` |
 | Localisation : des champs égaux sur une boule donnent la même stabilité | `LocalLinearization.lean` | `stable_of_eq_on_ball`, `unstable_of_eq_on_ball` |
 | Méthode indirecte, branche instable, sous régularité **`C¹` locale** (prolongement plateau) | `LocalLinearization.lean` | `unstable_of_contDiffOn_ball_of_hasEigenvalueRePos` |
+| Chetaev (géométrique et exponentiel) pour un champ **continu et lipschitzien sur une boule** | `LocalChetaev.lean` | `unstable_of_geometric_chetaev_of_lipschitzOnWith`, `unstable_of_exponential_chetaev_of_lipschitzOnWith` |
+| Méthode indirecte, branche instable, sous **différentiabilité ponctuelle** et lipschitzianité locale | `LocalChetaev.lean` | `unstable_of_hasFDerivAt_of_hasEigenvalueRePos` |
 
-Note : l'unicité est énoncée pour les exécutions *de Carathéodory* (`IsCaratheodoryExecution` :
-segments continus solutions de l'équation intégrale). Le prédicat plus faible `IsFlowSegment`
-(dérivée seulement presque partout) n'assure pas l'unicité — une fonction de type escalier de
-Cantor pourrait s'y ajouter ; il en est une conséquence (`isFlowSegment_of_caratheodory`).
+## Correspondance Annexe C ↔ Lean (en cours)
 
-L'unicité porte sur le **domaine hybride valide** (`hybridDomain`) : les points `(t,j)` d'un
-indice actif avec `t` dans son segment physique. Les valeurs des fonctions Lean
-`state j : ℝ → StateVec N d` hors de ce domaine sont des prolongements sans signification.
+| Section du `.tex` | Fichier | Résultat principal |
+|---|---|---|
+| Système scalaire `(x, v, ϑ)` (`d = 1` si `c = 1`, réduction sur `𝒟` si `c = √2`, forçage `u`) | `IWS/AnnexC/ScalarSystem.lean` | `field`, `fieldPlus`, `jac`, `hasFDerivAt_fieldPlus` |
+| Stabilité locale de l'origine (`ζ < 1`) | `ScalarSystem.lean` | `locallyExponentiallyStable_origin` |
+| Instabilité de l'origine (`ζ > 1`) | `ScalarSystem.lean` | `unstable_origin` |
+| Stabilité d'un équilibre en dimension un : coefficients `a₂, a₁, a₀` | `ScalarSystem.lean` | `charCoeffs_jac_equilibrium` |
+| Routh–Hurwitz ⇒ stabilité ; `a₀ < 0` ⇒ instabilité (équilibre tel que `ϑ* > 0`) | `ScalarSystem.lean` | `locallyExponentiallyStable_equilibrium_of_routhHurwitz`, `unstable_equilibrium_of_charCoeff₀_neg` |
+| Dérivée de `tanh` (absente de Mathlib) | `IWS/Analysis/Tanh.lean` | `Real.hasDerivAt_tanh`, `Real.contDiff_tanh` |
 
-Domaine initial : le théorème final suppose `ContinuousState.FlowAdmissible Θ`
-(`0 ≤ P_i ≤ Θ`, c'est-à-dire un état de `C`), et montre que toute l'exécution reste dans `C`. Sur ces
-états, la garde Lean `P_i = Θ` coïncide avec la garde `P_i ≥ Θ` du noyau, et le reset Lean
-`r_P Θ` avec le reset `r_P P_i^-`. Hors de `C`, les deux sémantiques divergent, et ce cas
-n'est pas traité ici.
+Les racines numériques (`[PROP-NUM]`) ne sont pas certifiées. Les équations d'équilibre et les
+signes des coefficients figurent en hypothèses des théorèmes.
 
 ## Dépendances logiques du théorème final
 
 Vérifié le 26 novembre 2026 (Lean `v4.36.0`, mathlib `v4.36.0`), avec `lake build` réussi.
-L'audit complet (`scripts/AuditAxioms.lean`, sortie dans `audits/`) couvre les 481 théorèmes
-des modules `IWS.*` (438 pour l'Annexe A, 14 pour l'interopérabilité, 21 pour l'analyse spectrale, 8 pour la linéarisation locale) : axiomes `{propext, Classical.choice, Quot.sound}`, aucun `sorryAx`.
+L'audit complet (`scripts/AuditAxioms.lean`, sortie dans `audits/`) couvre les 515 théorèmes
+des modules `IWS.*` (438 pour l'Annexe A, 14 pour l'interopérabilité, 21 pour l'analyse spectrale, 12 pour la linéarisation et Chetaev locaux, 30 pour l'Annexe C, `tanh` compris) : axiomes `{propext, Classical.choice, Quot.sound}`, aucun `sorryAx`.
 La version certifiée précédente (Lean `v4.33.1`) est conservée sous le tag
 `annex-a-certified-v4.33.1`, avec le même résultat d'audit (438 théorèmes).
 
