@@ -3,6 +3,7 @@ import Mathlib.Analysis.Calculus.DSlope
 import Mathlib.Analysis.Calculus.Deriv.Shift
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import IWS.Analysis.TaylorBigO
 
 /-!
 # La fonction `tanhc x = tanh x / x`, prolongée par `1` en `0` (Annexe D, D5a)
@@ -19,10 +20,12 @@ de classe `C^∞` : on évite la représentation intégrale `∫₀¹ sech²(tx)
 * `tanhc_neg` : `tanhc` est paire ;
 * `hasDerivAt_tanhc_zero` : `tanhc'(0) = 0` ;
 * `hasDerivAt_deriv_tanhc_zero` : `tanhc''(0) = -2/3`, obtenu en dérivant trois fois
-  `x · tanhc x = tanh x`.
+  `x · tanhc x = tanh x` ;
+* `isBigO_tanhc` : `tanhc x = 1 - x²/3 + O(x⁴)`. La dérivée troisième d'une fonction paire est
+  impaire, donc nulle en `0`, et l'on itère le lemme de la moyenne en grand O.
 -/
 
-open Real
+open Real Filter Topology Asymptotics
 open scoped ContDiff
 
 namespace Real
@@ -122,5 +125,62 @@ theorem hasDerivAt_deriv_tanhc_zero : HasDerivAt (deriv tanhc) (-2 / 3) 0 := by
   have : deriv (deriv tanhc) 0 = -2 / 3 := by linarith
   rw [← this]
   exact (hd1 0).hasDerivAt
+
+/-- La dérivée d'une fonction paire est impaire. -/
+private lemma deriv_neg_of_even {f : ℝ → ℝ} (hf : ∀ x, f (-x) = f x) (x : ℝ) :
+    deriv f (-x) = -deriv f x := by
+  have h := deriv_comp_neg (f := f) (x := x)
+  rw [show (fun y => f (-y)) = f from funext hf] at h
+  linarith
+
+/-- La dérivée d'une fonction impaire est paire. -/
+private lemma deriv_neg_of_odd {f : ℝ → ℝ} (hf : ∀ x, f (-x) = -f x) (x : ℝ) :
+    deriv f (-x) = deriv f x := by
+  have h := deriv_comp_neg (f := f) (x := x)
+  rw [show (fun y => f (-y)) = fun y => -f y from funext hf, deriv.fun_neg] at h
+  linarith
+
+/-- **`tanhc x = 1 - x²/3 + O(x⁴)`.** -/
+theorem isBigO_tanhc :
+    (fun x => tanhc x - 1 + x ^ 2 / 3) =O[𝓝 0] fun x => x ^ 4 := by
+  have hc1 : ContDiff ℝ ∞ (deriv tanhc) := contDiff_deriv_tanhc
+  have hc2 : ContDiff ℝ ∞ (deriv (deriv tanhc)) := (contDiff_infty_iff_deriv.mp hc1).2
+  have hc3 : ContDiff ℝ ∞ (deriv (deriv (deriv tanhc))) := (contDiff_infty_iff_deriv.mp hc2).2
+  have hd0 : Differentiable ℝ tanhc := differentiable_tanhc
+  have hd1 : Differentiable ℝ (deriv tanhc) := hc1.differentiable (by simp)
+  have hd2 : Differentiable ℝ (deriv (deriv tanhc)) := hc2.differentiable (by simp)
+  have hd3 : Differentiable ℝ (deriv (deriv (deriv tanhc))) := hc3.differentiable (by simp)
+  -- parités successives
+  have e1 : ∀ x, deriv tanhc (-x) = -deriv tanhc x := deriv_neg_of_even tanhc_neg
+  have e2 : ∀ x, deriv (deriv tanhc) (-x) = deriv (deriv tanhc) x := deriv_neg_of_odd e1
+  have e3 : ∀ x, deriv (deriv (deriv tanhc)) (-x) = -deriv (deriv (deriv tanhc)) x :=
+    deriv_neg_of_even e2
+  have h30 : deriv (deriv (deriv tanhc)) 0 = 0 := by
+    have := e3 0; simp only [neg_zero] at this; linarith
+  have h20 : deriv (deriv tanhc) 0 = -2 / 3 := hasDerivAt_deriv_tanhc_zero.deriv
+  have h10 : deriv tanhc 0 = 0 := hasDerivAt_tanhc_zero.deriv
+  -- la dérivée troisième est `O(x)`
+  have k3 : (fun x => deriv (deriv (deriv tanhc)) x) =O[𝓝 0] fun x => (x - 0) ^ 1 := by
+    have := (hd3 0).hasDerivAt.isBigO_sub
+    simpa [h30] using this
+  -- `tanhc'' + 2/3 = O(x²)`
+  have k2 : (fun x => deriv (deriv tanhc) x + 2 / 3) =O[𝓝 0] fun x => (x - 0) ^ (1 + 1) :=
+    IWS.Analysis.isBigO_pow_succ_of_hasDerivAt
+      (Eventually.of_forall fun x => by simpa using ((hd2 x).hasDerivAt.add_const (2 / 3)))
+      (by rw [h20]; norm_num) k3
+  -- `tanhc' + 2x/3 = O(x³)`
+  have k1 : (fun x => deriv tanhc x + 2 * x / 3) =O[𝓝 0] fun x => (x - 0) ^ (1 + 1 + 1) :=
+    IWS.Analysis.isBigO_pow_succ_of_hasDerivAt
+      (Eventually.of_forall fun x => by
+        have := (hd1 x).hasDerivAt.fun_add (((hasDerivAt_id' x).const_mul 2).div_const 3)
+        convert this using 1; ring)
+      (by simp [h10]) k2
+  -- `tanhc - 1 + x²/3 = O(x⁴)`
+  have k0 := IWS.Analysis.isBigO_pow_succ_of_hasDerivAt (f := fun x => tanhc x - 1 + x ^ 2 / 3)
+    (Eventually.of_forall fun x => by
+      have := ((hd0 x).hasDerivAt.sub_const 1).fun_add ((hasDerivAt_pow 2 x).div_const 3)
+      convert this using 1; simp)
+    (by simp [tanhc_zero]) k1
+  simpa using k0
 
 end Real

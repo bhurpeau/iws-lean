@@ -1,4 +1,5 @@
 import IWS.AnnexD.ExchangeStability
+import IWS.Analysis.TaylorBigO
 
 /-!
 # Annexe D, D10 : le terme quadratique de la branche résistante
@@ -17,11 +18,12 @@ Annexe D, § « Développement à l'ordre deux ». Le manuscrit écrit
 * `hasDerivAt_deriv_xRes` : `xRes''(g_c) = 2 c₂`. La preuve dérive deux fois `G(g, xRes g) = 0`.
   Le long de la branche, la norme de trace a une dérivée **nulle** en `g_c`
   (`r'(g_c) = √2/β · (α c₁ + w) = 0`), ce qui élimine `m''` ;
-* `isLittleO_xRes` : `xRes(g) - c₁δ - c₂δ² = o(δ²)`.
+* `isLittleO_xRes` : `xRes(g) - c₁δ - c₂δ² = o(δ²)` ;
+* `isBigO_xRes` : `xRes(g) - c₁δ - c₂δ² = O(δ³)`, la forme exacte du manuscrit. On utilise la
+  régularité `C³` de la branche et deux fois le lemme de la moyenne en grand O
+  (`IWS.Analysis.isBigO_pow_succ_of_hasDerivAt`).
 
-**Écart signalé.** Le reste `O(δ³)` du manuscrit n'est pas formalisé : il demanderait une
-version « grand O » du lemme de la moyenne. La branche est pourtant `C^∞` en `g_c`. Seul le
-reste `o(δ²)` est certifié ici. La valeur numérique `0.3220` relève de `[PROP-NUM]`.
+La valeur numérique `0.3220` relève de `[PROP-NUM]`.
 -/
 
 open Real Filter Topology Set Asymptotics
@@ -271,5 +273,50 @@ theorem isLittleO_xRes :
   rw [nhdsWithin_eq_nhds.mpr (Metric.ball_mem_nhds gc hε)] at h
   refine h.congr_left fun g => ?_
   simp [e, hψ0]
+
+/-- **Développement à l'ordre deux avec reste `O(δ³)`** (forme exacte du manuscrit) :
+`xRes(g) = c₁ δ + c₂ δ² + O(δ³)`. On utilise la régularité `C³` de la branche et deux fois le
+lemme de la moyenne en grand O (`isBigO_pow_succ_of_hasDerivAt`). -/
+theorem isBigO_xRes :
+    (fun g => xRes lam α β ζ w hlam hlow hhigh hα hβ hw g - (-w / α) * (g - gCrit lam β ζ w)
+        - c2 lam α β ζ w * (g - gCrit lam β ζ w) ^ 2) =O[𝓝 (gCrit lam β ζ w)]
+      fun g => (g - gCrit lam β ζ w) ^ 3 := by
+  set ψ := xRes lam α β ζ w hlam hlow hhigh hα hβ hw
+  set gc := gCrit lam β ζ w
+  set c₂ := c2 lam α β ζ w
+  have hψ0 : ψ gc = 0 := xRes_crit hlam hlow hhigh hα hβ hw
+  have hd1 : deriv ψ gc = -w / α := (hasDerivAt_xRes hlam hlow hhigh hα hβ hw).deriv
+  have hd2 : deriv (deriv ψ) gc = 2 * c₂ := (hasDerivAt_deriv_xRes hlam hlow hhigh hα hβ hw).deriv
+  have hinf := contDiffAt_xRes hlam hlow hhigh hα hβ hw
+  have h3 : ContDiffAt ℝ 3 ψ gc := hinf.of_le (by norm_cast)
+  -- dérivabilité de `ψ` et de `ψ'` près de `g_c`
+  have hnear : ∀ᶠ g in 𝓝 gc,
+      HasDerivAt ψ (deriv ψ g) g ∧ HasDerivAt (deriv ψ) (deriv (deriv ψ) g) g := by
+    filter_upwards [h3.eventually (by simp)] with g hg
+    refine ⟨(hg.differentiableAt (by norm_num)).hasDerivAt, ?_⟩
+    have : ContDiffAt ℝ 2 (deriv ψ) g := hg.derivWithin (m := 2) (by norm_num)
+    exact (this.differentiableAt (by norm_num)).hasDerivAt
+  -- `ψ''` est dérivable en `g_c`
+  have hC1 : ContDiffAt ℝ 1 (deriv (deriv ψ)) gc :=
+    (hinf.derivWithin (m := ∞) (by simp)).derivWithin (m := 1) (by norm_cast)
+  have he'' : (fun g => deriv (deriv ψ) g - 2 * c₂) =O[𝓝 gc] fun g => (g - gc) ^ 1 := by
+    have := (hC1.differentiableAt (by norm_num)).hasDerivAt.isBigO_sub
+    rw [hd2] at this
+    simpa using this
+  have he' : (fun g => deriv ψ g - (-w / α) - 2 * c₂ * (g - gc)) =O[𝓝 gc]
+      fun g => (g - gc) ^ (1 + 1) := by
+    refine IWS.Analysis.isBigO_pow_succ_of_hasDerivAt (f' := fun g => deriv (deriv ψ) g - 2 * c₂)
+      ?_ (by simp [hd1]) he''
+    filter_upwards [hnear] with g hg
+    have := (hg.2.sub_const (-w / α)).fun_sub
+      (((hasDerivAt_id g).sub_const gc).const_mul (2 * c₂))
+    simpa using this
+  refine IWS.Analysis.isBigO_pow_succ_of_hasDerivAt
+    (f' := fun g => deriv ψ g - (-w / α) - 2 * c₂ * (g - gc)) ?_ (by simp [hψ0]) he'
+  filter_upwards [hnear] with g hg
+  have := (hg.1.fun_sub (((hasDerivAt_id g).sub_const gc).const_mul (-w / α))).fun_sub
+    ((((hasDerivAt_id g).sub_const gc).fun_pow' 2).const_mul c₂)
+  refine this.congr_deriv ?_
+  simp [Finset.sum_range_succ]; ring
 
 end IWS.AnnexD

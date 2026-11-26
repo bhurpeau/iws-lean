@@ -161,6 +161,7 @@ n'est pas traité ici.
 | Matrices compagnes `2 × 2` : Hurwitz si `g, a > 0` ; valeur propre réelle `> 0` si `a < 0` | `Companion2.lean` | `isHurwitz_companion2`, `hasEigenvalueRePos_companion2` |
 | Spectre réel d'une matrice symétrique réelle, et par similitude | `SymmetricSpectrum.lean` | `im_eq_zero_of_eigenpair_of_transpose_eq`, `im_eq_zero_of_eigenpair_of_conj_symm` |
 | Unicité sur `[a, b]` des courbes intégrales d'un champ autonome **localement** lipschitzien (espace propre) | `ODEUniqueness.lean` | `eqOn_Icc_of_isIntegralCurveOn_of_locallyLipschitz` |
+| Lemme de la moyenne en grand O : `f(x₀) = 0`, `f' = O((x - x₀)ⁿ)` ⇒ `f = O((x - x₀)ⁿ⁺¹)` (Mathlib n'a que la version petit o) | `TaylorBigO.lean` | `isBigO_pow_succ_of_hasDerivAt` |
 
 ### Troncature d'une solution de Carathéodory (`IWS/Core/Hybrid/ClampSolution.lean`)
 
@@ -226,8 +227,8 @@ Statuts : **D** démontré ; **P** démontré pour une partie de l'énoncé ; **
 | Fonction `tanhc = tanh x/x` prolongée par 1 : analytique, `C^∞`, paire, `tanhc'(0) = 0`, `tanhc''(0) = -2/3` (D5a) | D | `IWS/Analysis/Tanhc.lean` | `Real.tanhc`, `Real.contDiff_tanhc`, `Real.mul_tanhc`, `Real.hasDerivAt_tanhc_zero`, `Real.hasDerivAt_deriv_tanhc_zero` |
 | Branche résistante (théorème des fonctions implicites de Mathlib) : `G(g_c, 0) = 0`, `∂ₓG = m₁A ≠ 0`, branche `xRes` unique localement et `C^∞`, `xRes'(g_c) = -w/α`, `xRes < 0` pour `g > g_c`, `xRes > 0` pour `g < g_c` (D5b) ; près de `(g_c, 0)`, équilibre forcé ⇔ `x = 0` ou `x = xRes(g)` (D5c) | D | `IWS/AnnexD/ResistantBranch.lean` | `Gres`, `Gfun_forced_eq`, `Gres_crit`, `xRes`, `eventually_Gres_eq_zero_iff`, `contDiffAt_xRes`, `hasDerivAt_xRes`, `xRes_neg_of_gt`, `xRes_pos_of_lt`, `eventually_equilibrium_iff` |
 | **Naissance transcritique**, `prop:D-bifurcation-transcritique` : près de `(g_c, 0)`, équilibres = `{x = 0} ∪ {x = xRes(g)}`, croisement en `g_c` de pente `-w/α` ; pour `g < g_c` repos stable et branche (`xRes > 0`) instable, pour `g > g_c` repos instable et branche antiparallèle stable (`a₀ = β·xRes·∂ₓG`, écart RH `Γ_c²β + Γ_cβ² > 0` en `g_c`). Au sens de la structure locale des équilibres et de leur stabilité, sans variété centrale (D6) | D | `IWS/AnnexD/ExchangeStability.lean` | `unstable_branch_of_lt`, `locallyExponentiallyStable_branch_of_gt`, `transcritical_bifurcation` |
-| Terme quadratique : annulation des termes en `m''` (`A c₁ + B = 0`), forme close `c₂ = -ζc₁²/(3m₁A) > 0` ; `xRes''(g_c) = 2c₂` (la norme de trace a une dérivée nulle en `g_c` le long de la branche) ; `xRes(g) = c₁δ + c₂δ² + o(δ²)` (D10). Le reste `O(δ³)` du manuscrit n'est **pas** formalisé, et la valeur `0.3220` relève de `[PROP-NUM]` | P | `IWS/AnnexD/QuadraticTerm.lean` | `quad_cancel`, `c2_eq_closed`, `c2_pos`, `hasDerivAt_deriv_xRes`, `isLittleO_xRes` |
-| La trace n'est pas épinglée au seuil : `m(r*) = ζ tanh x*/x*`, donc `m(r*) < ζ` (D4 ; le développement `ζ - ζx²/3 + O(x⁴)` n'est pas formalisé) | D | `IWS/AnnexD/ForcedBranch.lean` | `mpar_eq_zeta_tanh_div`, `mpar_lt_zeta_of_equilibrium` |
+| Terme quadratique : annulation des termes en `m''` (`A c₁ + B = 0`), forme close `c₂ = -ζc₁²/(3m₁A) > 0` ; `xRes''(g_c) = 2c₂` (la norme de trace a une dérivée nulle en `g_c` le long de la branche) ; `xRes(g) = c₁δ + c₂δ² + O(δ³)` (D10). La valeur `0.3220` relève de `[PROP-NUM]` | D | `IWS/AnnexD/QuadraticTerm.lean`, `IWS/Analysis/TaylorBigO.lean` | `quad_cancel`, `c2_eq_closed`, `c2_pos`, `hasDerivAt_deriv_xRes`, `isLittleO_xRes`, `isBigO_xRes`, `isBigO_pow_succ_of_hasDerivAt` |
+| La trace n'est pas épinglée au seuil : `m(r*) = ζ tanh x*/x*`, donc `m(r*) < ζ`, et `m(r*) = ζ - (ζ/3)x*² + O(x*⁴)` uniformément (`tanhc x = 1 - x²/3 + O(x⁴)`) (D4) | D | `IWS/AnnexD/ForcedBranch.lean`, `IWS/AnnexD/MarginalityExpansion.lean`, `IWS/Analysis/Tanhc.lean` | `mpar_eq_zeta_tanh_div`, `mpar_lt_zeta_of_equilibrium`, `Real.isBigO_tanhc`, `marginality_expansion` |
 | Jacobien sur une branche forcée et signe des coefficients : `sech² x < tanh x/x` (`x ≠ 0`), `κ* > 0`, `b* < 0`, `a₂, a₁, a₀ > 0` sur la branche antiparallèle, `a₂a₁ - a₀ = Γ²β + Γβ² + Γκ + αb*s*` (D3) | D | `IWS/AnnexD/ForcedBranch.lean` | `sech_sq_lt_tanh_div`, `kappa_pos_of_equilibrium`, `charCoeffs_pos_of_resistant`, `routhHurwitz_gap_eq`, `locallyExponentiallyStable_of_resistant` |
 | Condition de Hopf (algébrique) : si `a₂a₁ = a₀` et `a₁ > 0`, le spectre est exactement `{-a₂, ±i√a₁}`, `ω_H = √a₁`. Énoncé **spectral** : transversalité, coefficient de Lyapunov et orbites périodiques non traités (D7) | D | `IWS/Analysis/HopfSpectral.lean` | `boundary_roots_iff`, `hopf_spectral_condition`, `exists_eigenvector_I_omegaH` |
 | Localisation numérique de la perte de stabilité (`g_H = 0.1285`, `ω_H ≃ 0.334`), transversalité de Hopf, premier coefficient de Lyapunov | N (`[PROP-NUM]`) | — | continuation numérique ; seule la condition spectrale est formalisée (D7) |
@@ -241,10 +242,6 @@ Statuts : **D** démontré ; **P** démontré pour une partie de l'énoncé ; **
 * Seuil de compétition : le manuscrit écrit `min_{x>0}` alors que ce minimum n'existe pas
   toujours. La formalisation utilise l'infimum `ζ_inf(k)` et démontre l'équivalence attendue
   dans le régime `ζ < 1`.
-* Terme quadratique : `xRes(g) = c₁δ + c₂δ² + o(δ²)` est démontré, mais pas le reste `O(δ³)`.
-  La branche est pourtant `C^∞`.
-* Développement de la marginalité `m(r*) = ζ - ζx*²/3 + O(x*⁴)` : non formalisé. L'inégalité
-  `m(r*) < ζ` l'est.
 * « Transcritique » s'entend au sens de la structure locale des équilibres et de l'échange de
   stabilité linéarisée, sans variété centrale ni forme normale.
 * Condition de Hopf : énoncé spectral uniquement (`hopf_spectral_condition`).
@@ -252,8 +249,8 @@ Statuts : **D** démontré ; **P** démontré pour une partie de l'énoncé ; **
 ## Dépendances logiques du théorème final
 
 Vérifié le 26 novembre 2026 (Lean `v4.36.0`, mathlib `v4.36.0`), avec `lake build` réussi.
-L'audit complet (`scripts/AuditAxioms.lean`, sortie dans `audits/`) couvre les 901 théorèmes
-des modules `IWS.*` (438 pour l'Annexe A, 14 pour l'interopérabilité, 35 pour l'analyse spectrale, 12 pour la linéarisation et Chetaev locaux, 2 pour l'unicité et la troncature génériques, 276 pour l'Annexe C, `tanh` compris, 124 pour l'Annexe D, `tanhc` et condition spectrale de Hopf comprises) : axiomes `{propext, Classical.choice, Quot.sound}`, aucun `sorryAx`.
+L'audit complet (`scripts/AuditAxioms.lean`, sortie dans `audits/`) couvre les 905 théorèmes
+des modules `IWS.*` (438 pour l'Annexe A, 14 pour l'interopérabilité, 35 pour l'analyse spectrale, 12 pour la linéarisation et Chetaev locaux, 2 pour l'unicité et la troncature génériques, 276 pour l'Annexe C, `tanh` compris, 124 pour l'Annexe D, `tanhc`, condition spectrale de Hopf et restes de Taylor en grand O compris) : axiomes `{propext, Classical.choice, Quot.sound}`, aucun `sorryAx`.
 La version certifiée précédente (Lean `v4.33.1`) est conservée sous le tag
 `annex-a-certified-v4.33.1`, avec le même résultat d'audit (438 théorèmes).
 

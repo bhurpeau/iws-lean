@@ -9,6 +9,7 @@ import IWS.Analysis.RouthHurwitzConverse
 import IWS.Analysis.SymmetricSpectrum
 import IWS.Analysis.Tanh
 import IWS.Analysis.Tanhc
+import IWS.Analysis.TaylorBigO
 import IWS.AnnexC.BranchSlope
 import IWS.AnnexC.Cascade
 import IWS.AnnexC.DeltaExecution
@@ -32,6 +33,7 @@ import IWS.AnnexD.CompetitionThreshold
 import IWS.AnnexD.ExchangeStability
 import IWS.AnnexD.ForcedBranch
 import IWS.AnnexD.ForcedSystem
+import IWS.AnnexD.MarginalityExpansion
 import IWS.AnnexD.MutualCoupling
 import IWS.AnnexD.QuadraticTerm
 import IWS.AnnexD.ResistantBranch

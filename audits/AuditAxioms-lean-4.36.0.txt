@@ -1,4 +1,4 @@
-901 théorèmes IWS audités; axiomes utilisés: [Quot.sound, Classical.choice, propext]; avec sorryAx: []
+905 théorèmes IWS audités; axiomes utilisés: [Quot.sound, Classical.choice, propext]; avec sorryAx: []
 'IWS.exists_unique_caratheodoryExecution' depends on axioms: [propext, Classical.choice, Quot.sound]
 
 -- Audit ciblé de l'extinction globale (refactorisation ζ < 1)
@@ -27,3 +27,6 @@
 'IWS.AnnexD.isTrajectoryOn_antipodal' depends on axioms: [propext, Classical.choice, Quot.sound]
 'IWS.AnnexD.exists_amplitude_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'IWS.AnnexD.minExposure_eq_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IWS.AnnexD.isBigO_xRes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Real.isBigO_tanhc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IWS.AnnexD.marginality_expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
