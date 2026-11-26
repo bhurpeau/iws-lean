@@ -5,6 +5,7 @@ import IWS.AnnexC.Homogeneous
 import IWS.AnnexC.PlanarSystem
 import IWS.AnnexC.Reduction
 import IWS.AnnexC.ScalarSystem
+import IWS.AnnexC.Symmetry
 import IWS.Analysis.BlockDiagonalization
 import IWS.Analysis.LocalChetaev
 import IWS.Analysis.LocalLinearization

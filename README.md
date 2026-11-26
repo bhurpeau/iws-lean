@@ -162,6 +162,7 @@ n'est pas traité ici.
 | Terme constant et pente de branche : `a₀ = β G'(x*)`, pour tout `c` et tout `u` ; `G'(x*) < 0` ⇒ instable | `IWS/AnnexC/BranchSlope.lean` | `charCoeff₀_jac_eq_beta_mul_deriv`, `isEquilibrium_iff_Gfun_eq_zero`, `unstable_of_deriv_Gfun_neg` |
 | Points d'axe : `J = diag(J∥, J⊥)`, instabilité transverse si `a₀,⊥ = β(1-ζ) - αb⊥ < 0` | `PlanarSystem.lean` | `reindex_jac6_axisPt`, `unstable_axisPt_of_transverse`, `…_of_longitudinal`, `locallyExponentiallyStable_axisPt` |
 | Points à deux composantes actives : `J ∼ diag(J₊, J₋)` dans la base `(e₊, e₋)` | `PlanarSystem.lean` | `reindex_conj_jac6_diagPt`, `locallyExponentiallyStable_diagPt`, `unstable_diagPt_of_longitudinal`, `…_of_disagreement` |
+| Symétries de `field6` (changements de signe, échange des composantes) et transport de la stabilité : les quatre points `(±x, ±x)`, et les quatre points d'axe | `IWS/AnnexC/Symmetry.lean` | `field6_signFlip`, `field6_swap`, `stability_iff_of_equivariant`, `locallyExponentiallyStable_diagPt_signs`, `stability_axisPt_images` |
 | Dérivée de `tanh` (absente de Mathlib) | `IWS/Analysis/Tanh.lean` | `Real.hasDerivAt_tanh`, `Real.contDiff_tanh` |
 
 Les racines numériques (`[PROP-NUM]`) ne sont pas certifiées. Les équations d'équilibre et les
@@ -170,8 +171,8 @@ signes des coefficients figurent en hypothèses des théorèmes.
 ## Dépendances logiques du théorème final
 
 Vérifié le 26 novembre 2026 (Lean `v4.36.0`, mathlib `v4.36.0`), avec `lake build` réussi.
-L'audit complet (`scripts/AuditAxioms.lean`, sortie dans `audits/`) couvre les 633 théorèmes
-des modules `IWS.*` (438 pour l'Annexe A, 14 pour l'interopérabilité, 21 pour l'analyse spectrale, 12 pour la linéarisation et Chetaev locaux, 148 pour l'Annexe C, `tanh` compris) : axiomes `{propext, Classical.choice, Quot.sound}`, aucun `sorryAx`.
+L'audit complet (`scripts/AuditAxioms.lean`, sortie dans `audits/`) couvre les 647 théorèmes
+des modules `IWS.*` (438 pour l'Annexe A, 14 pour l'interopérabilité, 21 pour l'analyse spectrale, 12 pour la linéarisation et Chetaev locaux, 162 pour l'Annexe C, `tanh` compris) : axiomes `{propext, Classical.choice, Quot.sound}`, aucun `sorryAx`.
 La version certifiée précédente (Lean `v4.33.1`) est conservée sous le tag
 `annex-a-certified-v4.33.1`, avec le même résultat d'audit (438 théorèmes).
 
