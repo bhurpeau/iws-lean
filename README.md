@@ -140,49 +140,57 @@ n'est pas traité ici.
 | Méthode indirecte, branche instable, sous régularité **`C¹` locale** (prolongement plateau) | `LocalLinearization.lean` | `unstable_of_contDiffOn_ball_of_hasEigenvalueRePos` |
 | Chetaev (géométrique et exponentiel) pour un champ **continu et lipschitzien sur une boule** | `LocalChetaev.lean` | `unstable_of_geometric_chetaev_of_lipschitzOnWith`, `unstable_of_exponential_chetaev_of_lipschitzOnWith` |
 | Méthode indirecte, branche instable, sous **différentiabilité ponctuelle** et lipschitzianité locale | `LocalChetaev.lean` | `unstable_of_hasFDerivAt_of_hasEigenvalueRePos` |
+| Réciproque de Routh–Hurwitz cubique (par racine réelle et facteur quadratique) ; équivalence `IsHurwitz A ⇔ (c₂ > 0, c₀ > 0, c₂c₁ > c₀)` en `3 × 3` | `RouthHurwitzConverse.lean` | `routhHurwitz_of_cubic_roots_re_neg`, `isHurwitz_fin_three_iff_routhHurwitz` |
+| Frontière `a₂a₁ = a₀` : `p(s) = (s + a₂)(s² + a₁)`, racine `i√a₁`, perte du caractère Hurwitz (énoncé spectral, **pas** un théorème de Hopf) | `RouthHurwitzConverse.lean` | `cubic_eq_of_boundary`, `cubic_root_I_sqrt_of_boundary`, `not_isHurwitz_of_boundary` |
+| Matrices compagnes `2 × 2` : Hurwitz si `g, a > 0` ; valeur propre réelle `> 0` si `a < 0` | `Companion2.lean` | `isHurwitz_companion2`, `hasEigenvalueRePos_companion2` |
+| Spectre réel d'une matrice symétrique réelle, et par similitude | `SymmetricSpectrum.lean` | `im_eq_zero_of_eigenpair_of_transpose_eq`, `im_eq_zero_of_eigenpair_of_conj_symm` |
 | Unicité sur `[a, b]` des courbes intégrales d'un champ autonome **localement** lipschitzien (espace propre) | `ODEUniqueness.lean` | `eqOn_Icc_of_isIntegralCurveOn_of_locallyLipschitz` |
 
 ### Troncature d'une solution de Carathéodory (`IWS/Core/Hybrid/ClampSolution.lean`)
 
 Une solution sur `[a, b]`, seulement continue sur `[a, b]`, coïncide sur `[a, b]` avec une solution continue sur `ℝ` de même donnée initiale (`exists_continuous_eqOn_of_caratheodorySolutionOn_Icc`). Le lemme vaut pour tout champ et regroupe `clampIcc`, `continuous_clampIcc` et `solOn_congr`.
 
-## Correspondance Annexe C ↔ Lean (en cours)
+## Correspondance Annexe C ↔ Lean
 
-| Section du `.tex` | Fichier | Résultat principal |
-|---|---|---|
-| Invariance de `Δ` le long du flot (tout graphe, entrée uniforme) : le système sur `Δ` est le réseau de l'Annexe A à un nœud | `IWS/AnnexC/Homogeneous.lean` | `F_A_bundle_liftΔ`, `isCaratheodorySolutionOn_liftΔ`, `eqOn_liftΔ_of_caratheodorySolutionOn`, `inDelta_of_caratheodorySolutionOn` |
-| Rétablissement de `Δ` après une cascade complète : `N` sauts élémentaires instantanés, puis `v⁺ = r_V v` et `p⁺ = r_P Θ` | `IWS/AnnexC/Cascade.lean` | `fullJumpStep_cascadePartial`, `cascade_of_homogeneous_threshold`, `inDelta_after_cascade` |
-| Invariance de `Δ` sur un segment **seulement continu sur l'intervalle** (forme utilisée le long d'une exécution) | `IWS/AnnexC/HomogeneousSegment.lean` | `eqOn_liftΔ_of_caratheodorySolutionOn_continuousOn`, `inDelta_of_caratheodorySolutionOn_continuousOn` |
-| **Invariance de `Δ` le long d'une exécution** (entrée uniforme, `x₀ ∈ Δ`) : pour tout `t` avec `(t, mN)` dans le domaine hybride, `state (mN) t ∈ Δ` ; la cascade qui suit chaque segment `mN` est instantanée. Les états intermédiaires de cascade (`mN + r`, `0 < r < N`) sont exclus | `IWS/AnnexC/DeltaExecution.lean` | `inDelta_of_segment`, `inDelta_period`, `inDelta_segStart_mul`, `segStart_succ_mul_eq`, `inDelta_of_mem_hybridDomain` |
-| Raccord réseau → `field6` entre deux sauts (sans entrée) : la partie structurelle d'une solution du réseau issue de `Δ` est une trajectoire de `field6` | `IWS/AnnexC/Reduction.lean` | `structProj_F_A_bundle`, `isCaratheodorySolutionOn_structProj`, `isTrajectoryOn_field6_of_network` |
-| Réduction exacte sur la diagonale `𝒟` : `field6 ∘ ιD = ιD ∘ field(c = √2)` | `Reduction.lean` | `field6_ιD`, `isTrajectoryOn_field6_ιD` |
-| `field6` localement lipschitzien (origine comprise), unicité de ses trajectoires ; **`𝒟` invariant** (par l'échange et l'unicité, sans existence) et réciproque de C1d : une trajectoire issue de `𝒟` est `ιD ∘ ψ`, `ψ` trajectoire scalaire | `IWS/AnnexC/DiagonalInvariance.lean` | `locallyLipschitz_field6`, `eqOn_of_isTrajectoryOn_field6`, `swapFun_eq_self_iff`, `mem_range_ιD_of_isTrajectoryOn_field6`, `exists_scalar_of_isTrajectoryOn_field6` |
-| Équilibres structurels (`d` quelconque) : `équilibre ⇔ v = 0 ∧ θ = k tanh h ∧ h = ζΛ(h) tanh h` | `IWS/AnnexC/Equilibria.lean` | `structural_F_A_bundle_eq_zero_iff`, `isStructuralEquilibrium_iff` |
-| Amplitude commune des composantes actives, et son équation `x = ζΛ tanh x` | `Equilibria.lean` | `abs_eq_abs_of_isStructuralEquilibrium`, `amplitude_eq_of_isStructuralEquilibrium`, `Real.strictMonoOn_xOverTanh` |
-| Extinction structurelle : `ζ(1+λ) ≤ 1` ⇒ l'origine est le seul équilibre | `Equilibria.lean` | `eq_zero_of_isStructuralEquilibrium` |
-| **Extinction dynamique globale** pour `λ = 0`, `ζ < 1` : toute trajectoire `(h, v, θ) → 0` (Lyapunov, compact invariant, troncature, LaSalle, filtre stable) | `IWS/AnnexC/GlobalExtinction.lean` | `lie_Vext`, `isForwardInvariant_OmegaSet`, `tendsto_hv_zero`, `tendsto_zero_of_stable_filter`, `tendsto_zero_of_lam_zero` |
-| Seuil `τ_ign` de la raideur effective `m(r) - ζ` ; `τ_ign = 1/√7` aux paramètres de référence | `Equilibria.lean` | `mpar_eq_zeta_iff`, `mpar_tauIgn`, `zeta_lt_mpar_of_lt_tauIgn`, `mpar_lt_zeta_of_tauIgn_lt`, `tauIgn_reference` |
-| Pression et « puits » : l'origine est un vrai équilibre hybride ; un équilibre structurel actif est un **régime hybride périodique** (flot de durée `Δ_p`, puis cascade, puis retour exact) | `IWS/AnnexC/PressureWell.lean` | `F_A_bundle_liftΔ_zero`, `eqOn_network_wellTraj`, `wellReturn`, `wellStep`, `well_periodic` |
-| Système scalaire `(x, v, ϑ)` (`d = 1` si `c = 1`, réduction sur `𝒟` si `c = √2`, forçage `u`) | `IWS/AnnexC/ScalarSystem.lean` | `field`, `fieldPlus`, `jac`, `hasFDerivAt_fieldPlus` |
-| Stabilité locale de l'origine (`ζ < 1`) | `ScalarSystem.lean` | `locallyExponentiallyStable_origin` |
-| Instabilité de l'origine (`ζ > 1`) | `ScalarSystem.lean` | `unstable_origin` |
-| Stabilité d'un équilibre en dimension un : coefficients `a₂, a₁, a₀` | `ScalarSystem.lean` | `charCoeffs_jac_equilibrium` |
-| Routh–Hurwitz ⇒ stabilité ; `a₀ < 0` ⇒ instabilité (équilibre tel que `ϑ* > 0`) | `ScalarSystem.lean` | `locallyExponentiallyStable_equilibrium_of_routhHurwitz`, `unstable_equilibrium_of_charCoeff₀_neg` |
-| Système sur `Δ` en `d = 2` (`ℝ⁶`), identique au champ de l'Annexe A (`Gamma`, `Mmat`) | `IWS/AnnexC/PlanarSystem.lean` | `field6`, `field6_velocity_eq_annexA`, `hasFDerivAt_field6` |
-| Terme constant et pente de branche : `a₀ = β G'(x*)`, pour tout `c` et tout `u` ; `G'(x*) < 0` ⇒ instable | `IWS/AnnexC/BranchSlope.lean` | `charCoeff₀_jac_eq_beta_mul_deriv`, `isEquilibrium_iff_Gfun_eq_zero`, `unstable_of_deriv_Gfun_neg` |
-| Points d'axe : `J = diag(J∥, J⊥)`, instabilité transverse si `a₀,⊥ = β(1-ζ) - αb⊥ < 0` | `PlanarSystem.lean` | `reindex_jac6_axisPt`, `unstable_axisPt_of_transverse`, `…_of_longitudinal`, `locallyExponentiallyStable_axisPt` |
-| Points à deux composantes actives : `J ∼ diag(J₊, J₋)` dans la base `(e₊, e₋)` | `PlanarSystem.lean` | `reindex_conj_jac6_diagPt`, `locallyExponentiallyStable_diagPt`, `unstable_diagPt_of_longitudinal`, `…_of_disagreement` |
-| Symétries de `field6` (changements de signe, échange des composantes) et transport de la stabilité : les quatre points `(±x, ±x)`, et les quatre points d'axe | `IWS/AnnexC/Symmetry.lean` | `field6_signFlip`, `field6_swap`, `stability_iff_of_equivariant`, `locallyExponentiallyStable_diagPt_signs`, `stability_axisPt_images` |
-| Dérivée de `tanh` (absente de Mathlib) | `IWS/Analysis/Tanh.lean` | `Real.hasDerivAt_tanh`, `Real.contDiff_tanh` |
+Statuts : **D** démontré tel quel ; **D⁺** démontré sous une hypothèse supplémentaire, signalée ;
+**P** démontré pour une partie de l'énoncé ; **N** non formalisé (numérique `[PROP-NUM]` ou
+approximation).
 
-Les racines numériques (`[PROP-NUM]`) ne sont pas certifiées. Les équations d'équilibre et les
-signes des coefficients figurent en hypothèses des théorèmes.
+| Section du manuscrit (`tex/IWS_ANNEXE_C.tex`) | Statut | Fichier(s) | Résultats principaux |
+|---|---|---|---|
+| Invariance de `Δ` le long des flots, `prop:C-invariance-flot-delta` (tout graphe, entrée uniforme) | D | `Homogeneous.lean`, `HomogeneousSegment.lean` | `eqOn_liftΔ_of_caratheodorySolutionOn`, `inDelta_of_caratheodorySolutionOn`, variantes `…_continuousOn` |
+| Effet d'une cascade Kairos, `prop:C-invariance-cascade-delta` | D | `Cascade.lean` | `cascade_of_homogeneous_threshold`, `inDelta_after_cascade` |
+| Enchaînement flot + cascade le long d'une exécution : `state (mN) t ∈ Δ` sur le domaine hybride, cascades instantanées (états intermédiaires exclus) | D | `DeltaExecution.lean` | `inDelta_period`, `inDelta_segStart_mul`, `segStart_succ_mul_eq`, `inDelta_of_mem_hybridDomain` |
+| Système réduit sur `Δ` ; raccord réseau → `field6` (`d = 2`) et réseau → `fExt` (`d` quelconque, `λ = 0`), entre deux sauts | D | `Reduction.lean`, `NetworkExtinction.lean` | `structProj_F_A_bundle`, `isTrajectoryOn_field6_of_network`, `structProjD_F_A_bundle`, `isTrajectoryOn_fExt_of_network`, `…_Ici` |
+| Équilibres structurels, `prop:C-equilibres-structurels` : `v = 0`, `θ = k tanh h`, composantes dans `{0, ±x_q}`, `x = ζ Λ_q(x) tanh x` | D | `Equilibria.lean`, `FrozenTrace.lean` | `isStructuralEquilibrium_iff`, `abs_eq_abs_of_isStructuralEquilibrium`, `mem_zero_pm_of_isStructuralEquilibrium`, `norm_blockTanh_sq_of_isStructuralEquilibrium`, `amplitude_eq_LambdaQ` |
+| Développement près de l'origine (`x_{u,q}` approché) | N | — | approximation locale, non revendiquée comme théorème par le manuscrit |
+| Extinction structurelle, `prop:C-extinction-structurelle` (`ζ(1+λ) ≤ 1`) | D⁺ (`ζ ≥ 0`) | `Equilibria.lean` | `eq_zero_of_isStructuralEquilibrium` |
+| Stabilité locale de l'origine (`ζ < 1` stable, `ζ > 1` instable) | D | `ScalarSystem.lean`, `PlanarSystem.lean` | `locallyExponentiallyStable_origin`, `unstable_origin` |
+| Seuil de trace `τ_ign` ; bloc `2 × 2` à trace gelée : Hurwitz sous le seuil, valeur propre `> 0` au-delà, aucun seuil si `ζ(1+λ) ≤ 1` (énoncés à `r` fixé, **pas** une bifurcation du système complet) | D | `Equilibria.lean`, `FrozenTrace.lean` | `mpar_tauIgn`, `tauIgn_reference`, `isHurwitz_frozenBlock_of_lt_tauIgn`, `hasEigenvalueRePos_frozenBlock_of_tauIgn_lt`, `isHurwitz_frozenBlock_of_no_threshold` |
+| Extinction globale pour `λ = 0`, `ζ < 1` (Lyapunov, LaSalle, filtre stable) ; transport au flot homogène du réseau | D⁺ (`ζ ≥ 0`, voir ci-dessous) | `GlobalExtinction.lean`, `NetworkExtinction.lean` | `tendsto_zero_of_lam_zero`, `tendsto_zero_of_network`, `Vext_lower_max` |
+| Stabilité d'un équilibre en dimension un : coefficients, Routh–Hurwitz, `a₀ = βG'(x*)` ; `G'(x*) < 0` ⇒ instable | D (`ϑ* ≠ 0` sans forçage ; `ϑ* > 0` avec forçage) | `ScalarSystem.lean`, `BranchSlope.lean`, `ScalarSymmetry.lean` | `charCoeffs_jac_equilibrium`, `locallyExponentiallyStable_equilibrium_of_routhHurwitz` (et `…_of_neg`), `charCoeff₀_jac_eq_beta_mul_deriv`, `unstable_of_deriv_Gfun_neg_of_ne`, `unstable_of_deriv_Gfun_neg_of_x_ne` |
+| Classification en dimension deux ; points d'axe non attractifs | D | `PlanarSystem.lean`, `Symmetry.lean` | `reindex_jac6_axisPt`, `unstable_axisPt_of_transverse`, `stability_axisPt_images` |
+| Points à deux composantes actives : `J ∼ diag(J₊, J₋)`, symétries de signe | D | `PlanarSystem.lean`, `Symmetry.lean` | `reindex_conj_jac6_diagPt`, `locallyExponentiallyStable_diagPt`, `unstable_diagPt_of_disagreement`, `locallyExponentiallyStable_diagPt_signs` |
+| Paysage autonome aux paramètres de référence (racines, spectres) | N (`[PROP-NUM]`) | — | les signes des coefficients figurent en hypothèses des théorèmes |
+| Pression et sens du mot « puits » : régime **périodique en état** (le graphe n'est pas périodique), infinité de sauts, sans accumulation | D | `PressureWell.lean`, `WellIteration.lean` | `well_periodic`, `well_iterate`, `isCaratheodoryStep_of_well`, `tendsto_segStart_well` |
+| Réduction scalaire du Livre II sur `𝒟` (`c = √2`) ; invariance de `𝒟` et réciproque | D (sans forçage) | `Reduction.lean`, `DiagonalInvariance.lean` | `field6_ιD`, `isTrajectoryOn_field6_ιD`, `locallyLipschitz_field6`, `mem_range_ιD_of_isTrajectoryOn_field6`, `exists_scalar_of_isTrajectoryOn_field6` |
+| Portée pour le réseau complet : réduction modale à graphe figé, `J(ρ)`, modes `ρ` réels (flot continu seulement) | D | `ModalReduction.lean` | `hasDerivAt_nodeStruct_modal`, `transpose_degSqrt_mul_normalizedAdjacencyMatrix`, `im_eq_zero_of_eigenpair_normalizedAdjacencyMatrix` |
+| Décroissance numérique des modes transverses ; stabilité hybride transverse | N | — | hors périmètre (manuscrit : « non démontré ici ») |
+
+**Écarts restant signalés.**
+* Extinction globale (§ « Extinction globale … ») : le manuscrit suppose `ζ < 1` ; la preuve Lean
+  de `tendsto_hv_zero` suppose en plus `ζ ≥ 0`, par la borne de coercivité `Vext_lower`. La borne
+  `Vext_lower_max` couvre `ζ < 0`, mais l'étendre au théorème demande de refactoriser la preuve de
+  `tendsto_hv_zero` (déjà certifiée), ce qui reste soumis à autorisation.
+* Les équations d'équilibre et les signes des coefficients sont des hypothèses : les racines
+  numériques (`[PROP-NUM]`) ne sont pas certifiées.
+* Dérivée de `tanh` (absente de Mathlib) : `IWS/Analysis/Tanh.lean`.
 
 ## Dépendances logiques du théorème final
 
 Vérifié le 26 novembre 2026 (Lean `v4.36.0`, mathlib `v4.36.0`), avec `lake build` réussi.
-L'audit complet (`scripts/AuditAxioms.lean`, sortie dans `audits/`) couvre les 706 théorèmes
-des modules `IWS.*` (438 pour l'Annexe A, 14 pour l'interopérabilité, 21 pour l'analyse spectrale, 12 pour la linéarisation et Chetaev locaux, 2 pour l'unicité et la troncature génériques, 219 pour l'Annexe C, `tanh` compris) : axiomes `{propext, Classical.choice, Quot.sound}`, aucun `sorryAx`.
+L'audit complet (`scripts/AuditAxioms.lean`, sortie dans `audits/`) couvre les 771 théorèmes
+des modules `IWS.*` (438 pour l'Annexe A, 14 pour l'interopérabilité, 35 pour l'analyse spectrale, 12 pour la linéarisation et Chetaev locaux, 2 pour l'unicité et la troncature génériques, 270 pour l'Annexe C, `tanh` compris) : axiomes `{propext, Classical.choice, Quot.sound}`, aucun `sorryAx`.
 La version certifiée précédente (Lean `v4.33.1`) est conservée sous le tag
 `annex-a-certified-v4.33.1`, avec le même résultat d'audit (438 théorèmes).
 
