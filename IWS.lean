@@ -1,5 +1,6 @@
 import IWS.Analysis.BlockDiagonalization
 import IWS.Analysis.Companion2
+import IWS.Analysis.HopfSpectral
 import IWS.Analysis.LocalChetaev
 import IWS.Analysis.LocalLinearization
 import IWS.Analysis.ODEUniqueness
