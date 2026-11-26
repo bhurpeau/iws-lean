@@ -145,6 +145,7 @@ n'est pas traité ici.
 
 | Section du `.tex` | Fichier | Résultat principal |
 |---|---|---|
+| Invariance de `Δ` le long du flot (tout graphe, entrée uniforme) : le système sur `Δ` est le réseau de l'Annexe A à un nœud | `IWS/AnnexC/Homogeneous.lean` | `F_A_bundle_liftΔ`, `isCaratheodorySolutionOn_liftΔ`, `eqOn_liftΔ_of_caratheodorySolutionOn`, `inDelta_of_caratheodorySolutionOn` |
 | Système scalaire `(x, v, ϑ)` (`d = 1` si `c = 1`, réduction sur `𝒟` si `c = √2`, forçage `u`) | `IWS/AnnexC/ScalarSystem.lean` | `field`, `fieldPlus`, `jac`, `hasFDerivAt_fieldPlus` |
 | Stabilité locale de l'origine (`ζ < 1`) | `ScalarSystem.lean` | `locallyExponentiallyStable_origin` |
 | Instabilité de l'origine (`ζ > 1`) | `ScalarSystem.lean` | `unstable_origin` |
@@ -161,8 +162,8 @@ signes des coefficients figurent en hypothèses des théorèmes.
 ## Dépendances logiques du théorème final
 
 Vérifié le 26 novembre 2026 (Lean `v4.36.0`, mathlib `v4.36.0`), avec `lake build` réussi.
-L'audit complet (`scripts/AuditAxioms.lean`, sortie dans `audits/`) couvre les 560 théorèmes
-des modules `IWS.*` (438 pour l'Annexe A, 14 pour l'interopérabilité, 21 pour l'analyse spectrale, 12 pour la linéarisation et Chetaev locaux, 75 pour l'Annexe C, `tanh` compris) : axiomes `{propext, Classical.choice, Quot.sound}`, aucun `sorryAx`.
+L'audit complet (`scripts/AuditAxioms.lean`, sortie dans `audits/`) couvre les 581 théorèmes
+des modules `IWS.*` (438 pour l'Annexe A, 14 pour l'interopérabilité, 21 pour l'analyse spectrale, 12 pour la linéarisation et Chetaev locaux, 96 pour l'Annexe C, `tanh` compris) : axiomes `{propext, Classical.choice, Quot.sound}`, aucun `sorryAx`.
 La version certifiée précédente (Lean `v4.33.1`) est conservée sous le tag
 `annex-a-certified-v4.33.1`, avec le même résultat d'audit (438 théorèmes).
 

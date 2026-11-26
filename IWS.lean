@@ -1,3 +1,4 @@
+import IWS.AnnexC.Homogeneous
 import IWS.AnnexC.PlanarSystem
 import IWS.AnnexC.ScalarSystem
 import IWS.Analysis.BlockDiagonalization
