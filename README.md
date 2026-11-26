@@ -191,34 +191,53 @@ lui-même non démontré (stabilité hybride transverse, bassins, états mixtes 
   numériques (`[PROP-NUM]`) ne sont pas certifiées.
 * Dérivée de `tanh` (absente de Mathlib) : `IWS/Analysis/Tanh.lean`.
 
-## Correspondance Annexe D ↔ Lean (en cours)
+## Correspondance Annexe D ↔ Lean
 
 L'Annexe D est formalisée au niveau du **système réduit forcé**, comme dans le manuscrit. C'est
 le système scalaire `field` de l'Annexe C avec `c = √2` et `u = g w`. Le forçage agit sur la
 trace, alors que l'entrée `uᵢ` de l'Annexe A agit sur la vitesse : aucun raccord avec le réseau
-de l'Annexe A n'est revendiqué pour ce forçage.
+de l'Annexe A n'est revendiqué pour ce forçage. Le couplage mutuel (D8a) repose sur un modèle à
+deux copies **défini ici**, conforme au texte.
+
+Statuts : **D** démontré ; **P** démontré pour une partie de l'énoncé ; **N** non formalisé
+(numérique `[PROP-NUM]` ou construction approchée).
 
 | Section du manuscrit (`tex/IWS_ANNEXE_D.tex`) | Statut | Fichier(s) | Résultats principaux |
 |---|---|---|---|
 | Système réduit forcé (D0) | D | `IWS/AnnexD/ForcedSystem.lean` | `forcedParams`, `locallyLipschitz_field`, `eqOn_of_isTrajectoryOn_field` |
 | Le repos exact reste invariant, `prop:D-repos-invariant`, pour toute intensité `g` ; la trace converge vers `gw/β` (D1) | D | `IWS/AnnexD/RestInvariance.lean` | `eq_restState_of_isTrajectoryOn`, `isForwardInvariant_rest`, `tendsto_rest` |
 | Perte de stabilité du repos : `g_c = βτ_ign/(√2 w)`, `r₀(g) < τ_ign ⇔ g < g_c` ; repos **localement exponentiellement stable** pour `0 ≤ g < g_c`, **instable** pour `g > g_c` (dynamique non linéaire ; `1/(1+λ) < ζ < 1`, `β, w > 0`, `γ₀ > 0`) (D2) | D | `IWS/AnnexD/RestStability.lean` | `gCrit`, `r0_lt_tauIgn_iff`, `locallyExponentiallyStable_rest_of_lt_gc`, `unstable_rest_of_gc_lt` |
-| La trace n'est pas épinglée au seuil : `m(r*) = ζ tanh x*/x*`, donc `m(r*) < ζ` (D4 ; le développement `ζ - ζx²/3 + O(x⁴)` n'est pas formalisé) | D | `IWS/AnnexD/ForcedBranch.lean` | `mpar_eq_zeta_tanh_div`, `mpar_lt_zeta_of_equilibrium` |
-| Jacobien sur une branche forcée et signe des coefficients : `sech² x < tanh x/x` (`x ≠ 0`), `κ* > 0`, `b* < 0`, `a₂, a₁, a₀ > 0` sur la branche antiparallèle, `a₂a₁ - a₀ = Γ²β + Γβ² + Γκ + αb*s*` (D3) | D | `IWS/AnnexD/ForcedBranch.lean` | `sech_sq_lt_tanh_div`, `kappa_pos_of_equilibrium`, `charCoeffs_pos_of_resistant`, `routhHurwitz_gap_eq`, `locallyExponentiallyStable_of_resistant` |
 | Fonction `tanhc = tanh x/x` prolongée par 1 : analytique, `C^∞`, paire, `tanhc'(0) = 0`, `tanhc''(0) = -2/3` (D5a) | D | `IWS/Analysis/Tanhc.lean` | `Real.tanhc`, `Real.contDiff_tanhc`, `Real.mul_tanhc`, `Real.hasDerivAt_tanhc_zero`, `Real.hasDerivAt_deriv_tanhc_zero` |
 | Branche résistante (théorème des fonctions implicites de Mathlib) : `G(g_c, 0) = 0`, `∂ₓG = m₁A ≠ 0`, branche `xRes` unique localement et `C^∞`, `xRes'(g_c) = -w/α`, `xRes < 0` pour `g > g_c`, `xRes > 0` pour `g < g_c` (D5b) ; près de `(g_c, 0)`, équilibre forcé ⇔ `x = 0` ou `x = xRes(g)` (D5c) | D | `IWS/AnnexD/ResistantBranch.lean` | `Gres`, `Gfun_forced_eq`, `Gres_crit`, `xRes`, `eventually_Gres_eq_zero_iff`, `contDiffAt_xRes`, `hasDerivAt_xRes`, `xRes_neg_of_gt`, `xRes_pos_of_lt`, `eventually_equilibrium_iff` |
 | **Naissance transcritique**, `prop:D-bifurcation-transcritique` : près de `(g_c, 0)`, équilibres = `{x = 0} ∪ {x = xRes(g)}`, croisement en `g_c` de pente `-w/α` ; pour `g < g_c` repos stable et branche (`xRes > 0`) instable, pour `g > g_c` repos instable et branche antiparallèle stable (`a₀ = β·xRes·∂ₓG`, écart RH `Γ_c²β + Γ_cβ² > 0` en `g_c`). Au sens de la structure locale des équilibres et de leur stabilité, sans variété centrale (D6) | D | `IWS/AnnexD/ExchangeStability.lean` | `unstable_branch_of_lt`, `locallyExponentiallyStable_branch_of_gt`, `transcritical_bifurcation` |
 | Terme quadratique : annulation des termes en `m''` (`A c₁ + B = 0`), forme close `c₂ = -ζc₁²/(3m₁A) > 0` ; `xRes''(g_c) = 2c₂` (la norme de trace a une dérivée nulle en `g_c` le long de la branche) ; `xRes(g) = c₁δ + c₂δ² + o(δ²)` (D10). Le reste `O(δ³)` du manuscrit n'est **pas** formalisé, et la valeur `0.3220` relève de `[PROP-NUM]` | P | `IWS/AnnexD/QuadraticTerm.lean` | `quad_cancel`, `c2_eq_closed`, `c2_pos`, `hasDerivAt_deriv_xRes`, `isLittleO_xRes` |
+| La trace n'est pas épinglée au seuil : `m(r*) = ζ tanh x*/x*`, donc `m(r*) < ζ` (D4 ; le développement `ζ - ζx²/3 + O(x⁴)` n'est pas formalisé) | D | `IWS/AnnexD/ForcedBranch.lean` | `mpar_eq_zeta_tanh_div`, `mpar_lt_zeta_of_equilibrium` |
+| Jacobien sur une branche forcée et signe des coefficients : `sech² x < tanh x/x` (`x ≠ 0`), `κ* > 0`, `b* < 0`, `a₂, a₁, a₀ > 0` sur la branche antiparallèle, `a₂a₁ - a₀ = Γ²β + Γβ² + Γκ + αb*s*` (D3) | D | `IWS/AnnexD/ForcedBranch.lean` | `sech_sq_lt_tanh_div`, `kappa_pos_of_equilibrium`, `charCoeffs_pos_of_resistant`, `routhHurwitz_gap_eq`, `locallyExponentiallyStable_of_resistant` |
 | Condition de Hopf (algébrique) : si `a₂a₁ = a₀` et `a₁ > 0`, le spectre est exactement `{-a₂, ±i√a₁}`, `ω_H = √a₁`. Énoncé **spectral** : transversalité, coefficient de Lyapunov et orbites périodiques non traités (D7) | D | `IWS/Analysis/HopfSpectral.lean` | `boundary_roots_iff`, `hopf_spectral_condition`, `exists_eigenvector_I_omegaH` |
+| Localisation numérique de la perte de stabilité (`g_H = 0.1285`, `ω_H ≃ 0.334`), transversalité de Hopf, premier coefficient de Lyapunov | N (`[PROP-NUM]`) | — | continuation numérique ; seule la condition spectrale est formalisée (D7) |
+| Trois seuils de natures différentes : `g_c` (spectral, D2), `g_H` (condition `a₂a₁ = a₀`, D7), `g_ign` (frontière de bassin, dépendante du protocole et de la condition initiale) ; influence du protocole | N pour `g_ign` et les protocoles | — | `g_ign ≃ 0.0556` et la hiérarchie `g_c < g_ign < g_H` sont des observations numériques |
+| Appropriation par les bassins, `def:D-appropriation`, et durée minimale `T*` (définitions relationnelles par les trajectoires, ω-limites de Mathlib, `T* ∈ ℝ≥0∞` avec `T* = +∞` si aucune durée ne convient) ; la notion d'attracteur reste une hypothèse (D9) | D (définitions) | `IWS/AnnexD/Appropriation.lean` | `IsExposure`, `HasAutonomousOmega`, `IsAppropriated`, `minExposure`, `minExposure_eq_top`, `minExposure_le`, `minExposure_lt_top_iff`, `not_appropriated_of_transient` |
+| Trajectoire de charge, système linéaire non autonome, prédicteur `T*_lin`, comparaison avec la dynamique complète ; « prolonger l'exposition ne suffit pas toujours » | N (`[PROP-NUM]`) | — | construction approchée, statut numérique selon le manuscrit |
 | Réductions exactes sous couplage mutuel (modèle à deux copies couplées par la trace, défini ici) : sous-espaces aligné `z_B = z_A` et antipodal `z_B = -z_A` (état complet) invariants, réduits exactement au système scalaire avec `α_eff = α ± g` ; `α_eff < 0` admis (D8a) | D | `IWS/AnnexD/MutualCoupling.lean` | `coupledField`, `coupledField_aligned`, `coupledField_antipodal`, `mem_aligned_of_isTrajectoryOn`, `mem_antipodal_of_isTrajectoryOn`, `isTrajectoryOn_aligned`, `isTrajectoryOn_antipodal` |
 | Seuil de compétition : **correction du manuscrit**, le minimum `ζ_min(k)` n'existe pas toujours (pour `k = 0`, `Ψ_0 > 1` et l'infimum `1` n'est pas atteint). Avec `ζ_inf(k) = inf_{x>0} Ψ_k`, `ζ > ζ_inf` ⇒ amplitude active, `ζ < ζ_inf` ⇒ aucune, `ζ_inf < 1` ⇒ infimum atteint, donc pour `ζ < 1`, existence ⇔ `ζ ≥ ζ_inf(k)` ; `g_comp` numérique `[PROP-NUM]` (D8b) | D | `IWS/AnnexD/CompetitionThreshold.lean` | `psiComp`, `zetaInf`, `amplitude_eq_iff_psiComp`, `exists_amplitude_of_zetaInf_lt`, `not_exists_amplitude_of_lt_zetaInf`, `exists_psiComp_eq_zetaInf`, `exists_amplitude_iff`, `psiComp_zero_k_gt_one` |
-| Appropriation par les bassins, `def:D-appropriation`, et durée minimale `T*` (définitions relationnelles par les trajectoires, ω-limites de Mathlib, `T* ∈ ℝ≥0∞` avec `T* = +∞` si aucune durée ne convient) ; la notion d'attracteur reste une hypothèse (D9) | D (définitions) | `IWS/AnnexD/Appropriation.lean` | `IsExposure`, `HasAutonomousOmega`, `IsAppropriated`, `minExposure`, `minExposure_eq_top`, `minExposure_le`, `minExposure_lt_top_iff`, `not_appropriated_of_transient` |
+
+**Écarts et corrections signalés.**
+* Seuil de compétition : le manuscrit écrit `min_{x>0}` alors que ce minimum n'existe pas
+  toujours. La formalisation utilise l'infimum `ζ_inf(k)` et démontre l'équivalence attendue
+  dans le régime `ζ < 1`.
+* Terme quadratique : `xRes(g) = c₁δ + c₂δ² + o(δ²)` est démontré, mais pas le reste `O(δ³)`.
+  La branche est pourtant `C^∞`.
+* Développement de la marginalité `m(r*) = ζ - ζx*²/3 + O(x*⁴)` : non formalisé. L'inégalité
+  `m(r*) < ζ` l'est.
+* « Transcritique » s'entend au sens de la structure locale des équilibres et de l'échange de
+  stabilité linéarisée, sans variété centrale ni forme normale.
+* Condition de Hopf : énoncé spectral uniquement (`hopf_spectral_condition`).
 
 ## Dépendances logiques du théorème final
 
 Vérifié le 26 novembre 2026 (Lean `v4.36.0`, mathlib `v4.36.0`), avec `lake build` réussi.
 L'audit complet (`scripts/AuditAxioms.lean`, sortie dans `audits/`) couvre les 901 théorèmes
-des modules `IWS.*` (438 pour l'Annexe A, 14 pour l'interopérabilité, 35 pour l'analyse spectrale, 12 pour la linéarisation et Chetaev locaux, 2 pour l'unicité et la troncature génériques, 276 pour l'Annexe C, `tanh` compris, 124 pour l'Annexe D) : axiomes `{propext, Classical.choice, Quot.sound}`, aucun `sorryAx`.
+des modules `IWS.*` (438 pour l'Annexe A, 14 pour l'interopérabilité, 35 pour l'analyse spectrale, 12 pour la linéarisation et Chetaev locaux, 2 pour l'unicité et la troncature génériques, 276 pour l'Annexe C, `tanh` compris, 124 pour l'Annexe D, `tanhc` et condition spectrale de Hopf comprises) : axiomes `{propext, Classical.choice, Quot.sound}`, aucun `sorryAx`.
 La version certifiée précédente (Lean `v4.33.1`) est conservée sous le tag
 `annex-a-certified-v4.33.1`, avec le même résultat d'audit (438 théorèmes).
 

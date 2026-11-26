@@ -12,3 +12,18 @@
 -- Audit ciblé de l'extinction structurelle (tout ζ)
 'IWS.AnnexC.eq_zero_of_isStructuralEquilibrium' depends on axioms: [propext, Classical.choice, Quot.sound]
 'IWS.AnnexC.eq_zero_of_isStructuralEquilibrium_of_mul_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+-- Audit ciblé des théorèmes principaux de l'Annexe D
+'IWS.AnnexD.eq_restState_of_isTrajectoryOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IWS.AnnexD.locallyExponentiallyStable_rest_of_lt_gc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IWS.AnnexD.unstable_rest_of_gc_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IWS.AnnexD.charCoeffs_pos_of_resistant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IWS.AnnexD.eventually_equilibrium_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IWS.AnnexD.hasDerivAt_xRes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IWS.AnnexD.transcritical_bifurcation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IWS.AnnexD.hasDerivAt_deriv_xRes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IWS.AnnexD.isLittleO_xRes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IWS.hopf_spectral_condition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IWS.AnnexD.isTrajectoryOn_antipodal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IWS.AnnexD.exists_amplitude_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IWS.AnnexD.minExposure_eq_top' depends on axioms: [propext, Classical.choice, Quot.sound]
