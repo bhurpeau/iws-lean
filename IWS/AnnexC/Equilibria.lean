@@ -255,6 +255,36 @@ theorem eq_zero_of_isStructuralEquilibrium {lam gamma0 gamma1 alpha beta zeta : 
   ext i
   simp
 
+/-- **Extinction structurelle, sans hypothèse de signe sur `ζ`** (Annexe C, Proposition
+`prop:C-extinction-structurelle`, dans la généralité du manuscrit). Si `λ ≥ 0`, `β > 0` et
+`ζ(1 + λ) ≤ 1`, l'origine est le seul équilibre structurel.
+
+* Si `ζ ≥ 0`, c'est `eq_zero_of_isStructuralEquilibrium`.
+* Si `ζ < 0`, une composante `hᵢ ≠ 0` donnerait `|hᵢ| = ζ Λ(h) tanh |hᵢ|`. Or `Λ(h) ≥ 1 > 0` et
+  `tanh |hᵢ| > 0`, si bien que le membre de droite est strictement négatif, alors que `|hᵢ| > 0`.
+  Contradiction. -/
+theorem eq_zero_of_isStructuralEquilibrium_of_mul_le_one {lam gamma0 gamma1 alpha beta zeta : ℝ}
+    (hlam : 0 ≤ lam) (hbeta : 0 < beta) (hext : zeta * (1 + lam) ≤ 1)
+    {h v θ : InternalVec d} (he : IsStructuralEquilibrium lam gamma0 gamma1 alpha beta zeta h v θ) :
+    h = 0 ∧ v = 0 ∧ θ = 0 := by
+  rcases le_or_gt 0 zeta with hzeta | hzeta
+  · exact eq_zero_of_isStructuralEquilibrium hlam hbeta hzeta hext he
+  obtain ⟨hv, hθ, -⟩ := (isStructuralEquilibrium_iff hlam hbeta h v θ).mp he
+  have hneg : zeta * LambdaFac lam (alpha / beta) h < 0 :=
+    mul_neg_of_neg_of_pos hzeta (lt_of_lt_of_le zero_lt_one (one_le_LambdaFac hlam _ h))
+  have hh : h = 0 := by
+    ext i
+    by_contra hne
+    have hx := amplitude_eq_of_isStructuralEquilibrium hlam hbeta he i
+    have hpos : 0 < |h i| := abs_pos.mpr hne
+    have ht := Real.tanh_pos_of_pos hpos
+    have : zeta * LambdaFac lam (alpha / beta) h * tanh |h i| < 0 := mul_neg_of_neg_of_pos hneg ht
+    linarith
+  refine ⟨hh, hv, ?_⟩
+  rw [hθ, hh]
+  ext i
+  simp
+
 /-! ## C2d : seuil de trace `τ_ign` -/
 
 /-- **Changement de signe de la raideur effective.** Si `λ ≥ 0` et `ζ(1+λ) ≠ 1`, alors

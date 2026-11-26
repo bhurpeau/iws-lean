@@ -1,4 +1,4 @@
-776 théorèmes IWS audités; axiomes utilisés: [Quot.sound, Classical.choice, propext]; avec sorryAx: []
+777 théorèmes IWS audités; axiomes utilisés: [Quot.sound, Classical.choice, propext]; avec sorryAx: []
 'IWS.exists_unique_caratheodoryExecution' depends on axioms: [propext, Classical.choice, Quot.sound]
 
 -- Audit ciblé de l'extinction globale (refactorisation ζ < 1)
@@ -8,3 +8,7 @@
 'IWS.AnnexC.tendsto_zero_of_lam_zero_of_zeta_lt_one' depends on axioms: [propext, Classical.choice, Quot.sound]
 'IWS.AnnexC.tendsto_zero_of_network' depends on axioms: [propext, Classical.choice, Quot.sound]
 'IWS.AnnexC.tendsto_zero_of_network_of_zeta_lt_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+-- Audit ciblé de l'extinction structurelle (tout ζ)
+'IWS.AnnexC.eq_zero_of_isStructuralEquilibrium' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IWS.AnnexC.eq_zero_of_isStructuralEquilibrium_of_mul_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]

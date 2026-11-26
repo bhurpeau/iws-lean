@@ -164,7 +164,7 @@ approximation).
 | Système réduit sur `Δ` ; raccord réseau → `field6` (`d = 2`) et réseau → `fExt` (`d` quelconque, `λ = 0`), entre deux sauts | D | `Reduction.lean`, `NetworkExtinction.lean` | `structProj_F_A_bundle`, `isTrajectoryOn_field6_of_network`, `structProjD_F_A_bundle`, `isTrajectoryOn_fExt_of_network`, `…_Ici` |
 | Équilibres structurels, `prop:C-equilibres-structurels` : `v = 0`, `θ = k tanh h`, composantes dans `{0, ±x_q}`, `x = ζ Λ_q(x) tanh x` | D | `Equilibria.lean`, `FrozenTrace.lean` | `isStructuralEquilibrium_iff`, `abs_eq_abs_of_isStructuralEquilibrium`, `mem_zero_pm_of_isStructuralEquilibrium`, `norm_blockTanh_sq_of_isStructuralEquilibrium`, `amplitude_eq_LambdaQ` |
 | Développement près de l'origine (`x_{u,q}` approché) | N | — | approximation locale, non revendiquée comme théorème par le manuscrit |
-| Extinction structurelle, `prop:C-extinction-structurelle` (`ζ(1+λ) ≤ 1`) | D⁺ (`ζ ≥ 0`) | `Equilibria.lean` | `eq_zero_of_isStructuralEquilibrium` |
+| Extinction structurelle, `prop:C-extinction-structurelle` (`ζ(1+λ) ≤ 1`, tout `ζ`) | D | `Equilibria.lean` | `eq_zero_of_isStructuralEquilibrium_of_mul_le_one` ; version historique sous `ζ ≥ 0` : `eq_zero_of_isStructuralEquilibrium` |
 | Stabilité locale de l'origine (`ζ < 1` stable, `ζ > 1` instable) | D | `ScalarSystem.lean`, `PlanarSystem.lean` | `locallyExponentiallyStable_origin`, `unstable_origin` |
 | Seuil de trace `τ_ign` ; bloc `2 × 2` à trace gelée : Hurwitz sous le seuil, valeur propre `> 0` au-delà, aucun seuil si `ζ(1+λ) ≤ 1` (énoncés à `r` fixé, **pas** une bifurcation du système complet) | D | `Equilibria.lean`, `FrozenTrace.lean` | `mpar_tauIgn`, `tauIgn_reference`, `isHurwitz_frozenBlock_of_lt_tauIgn`, `hasEigenvalueRePos_frozenBlock_of_tauIgn_lt`, `isHurwitz_frozenBlock_of_no_threshold` |
 | Extinction globale pour `λ = 0`, `ζ < 1` (Lyapunov, LaSalle, filtre stable) ; transport au flot homogène du réseau | D | `GlobalExtinction.lean`, `NetworkExtinction.lean` | `tendsto_zero_of_lam_zero_of_zeta_lt_one`, `tendsto_hv_zero_of_zeta_lt_one`, `tendsto_zero_of_network_of_zeta_lt_one`, `Vext_lower_max` ; versions historiques sous `ζ ≥ 0` : `tendsto_zero_of_lam_zero`, `tendsto_zero_of_network` |
@@ -177,9 +177,16 @@ approximation).
 | Portée pour le réseau complet : réduction modale à graphe figé, `J(ρ)`, modes `ρ` réels (flot continu seulement) | D | `ModalReduction.lean` | `hasDerivAt_nodeStruct_modal`, `transpose_degSqrt_mul_normalizedAdjacencyMatrix`, `im_eq_zero_of_eigenpair_normalizedAdjacencyMatrix` |
 | Décroissance numérique des modes transverses ; stabilité hybride transverse | N | — | hors périmètre (manuscrit : « non démontré ici ») |
 
-**Écarts restant signalés.**
-* L'extinction structurelle (`eq_zero_of_isStructuralEquilibrium`) suppose `ζ ≥ 0`, en plus de
-  `ζ(1+λ) ≤ 1`.
+**Clôture.** La formalisation analytique de l'Annexe C est close : toutes les sections
+analytiques ont le statut D, sous les hypothèses du manuscrit. Ce qui n'est pas formalisé relève
+du numérique (`[PROP-NUM]`), d'une approximation locale, ou de ce que le manuscrit déclare
+lui-même non démontré (stabilité hybride transverse, bassins, états mixtes du réseau complet).
+
+**Limites de périmètre conservées.**
+* Entrée uniforme pour l'invariance de `Δ`.
+* Raccord avec `field6` et `fExt` pendant le flot seulement.
+* Symétries énoncées en `d = 2`.
+* Restriction `ϑ* > 0` en présence de forçage, qui concerne l'Annexe D.
 * Les équations d'équilibre et les signes des coefficients sont des hypothèses : les racines
   numériques (`[PROP-NUM]`) ne sont pas certifiées.
 * Dérivée de `tanh` (absente de Mathlib) : `IWS/Analysis/Tanh.lean`.
@@ -187,8 +194,8 @@ approximation).
 ## Dépendances logiques du théorème final
 
 Vérifié le 26 novembre 2026 (Lean `v4.36.0`, mathlib `v4.36.0`), avec `lake build` réussi.
-L'audit complet (`scripts/AuditAxioms.lean`, sortie dans `audits/`) couvre les 776 théorèmes
-des modules `IWS.*` (438 pour l'Annexe A, 14 pour l'interopérabilité, 35 pour l'analyse spectrale, 12 pour la linéarisation et Chetaev locaux, 2 pour l'unicité et la troncature génériques, 275 pour l'Annexe C, `tanh` compris) : axiomes `{propext, Classical.choice, Quot.sound}`, aucun `sorryAx`.
+L'audit complet (`scripts/AuditAxioms.lean`, sortie dans `audits/`) couvre les 777 théorèmes
+des modules `IWS.*` (438 pour l'Annexe A, 14 pour l'interopérabilité, 35 pour l'analyse spectrale, 12 pour la linéarisation et Chetaev locaux, 2 pour l'unicité et la troncature génériques, 276 pour l'Annexe C, `tanh` compris) : axiomes `{propext, Classical.choice, Quot.sound}`, aucun `sorryAx`.
 La version certifiée précédente (Lean `v4.33.1`) est conservée sous le tag
 `annex-a-certified-v4.33.1`, avec le même résultat d'audit (438 théorèmes).
 
