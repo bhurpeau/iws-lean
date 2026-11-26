@@ -208,13 +208,14 @@ de l'Annexe A n'est revendiqué pour ce forçage.
 | Fonction `tanhc = tanh x/x` prolongée par 1 : analytique, `C^∞`, paire, `tanhc'(0) = 0`, `tanhc''(0) = -2/3` (D5a) | D | `IWS/Analysis/Tanhc.lean` | `Real.tanhc`, `Real.contDiff_tanhc`, `Real.mul_tanhc`, `Real.hasDerivAt_tanhc_zero`, `Real.hasDerivAt_deriv_tanhc_zero` |
 | Branche résistante (théorème des fonctions implicites de Mathlib) : `G(g_c, 0) = 0`, `∂ₓG = m₁A ≠ 0`, branche `xRes` unique localement et `C^∞`, `xRes'(g_c) = -w/α`, `xRes < 0` pour `g > g_c`, `xRes > 0` pour `g < g_c` (D5b) ; près de `(g_c, 0)`, équilibre forcé ⇔ `x = 0` ou `x = xRes(g)` (D5c) | D | `IWS/AnnexD/ResistantBranch.lean` | `Gres`, `Gfun_forced_eq`, `Gres_crit`, `xRes`, `eventually_Gres_eq_zero_iff`, `contDiffAt_xRes`, `hasDerivAt_xRes`, `xRes_neg_of_gt`, `xRes_pos_of_lt`, `eventually_equilibrium_iff` |
 | **Naissance transcritique**, `prop:D-bifurcation-transcritique` : près de `(g_c, 0)`, équilibres = `{x = 0} ∪ {x = xRes(g)}`, croisement en `g_c` de pente `-w/α` ; pour `g < g_c` repos stable et branche (`xRes > 0`) instable, pour `g > g_c` repos instable et branche antiparallèle stable (`a₀ = β·xRes·∂ₓG`, écart RH `Γ_c²β + Γ_cβ² > 0` en `g_c`). Au sens de la structure locale des équilibres et de leur stabilité, sans variété centrale (D6) | D | `IWS/AnnexD/ExchangeStability.lean` | `unstable_branch_of_lt`, `locallyExponentiallyStable_branch_of_gt`, `transcritical_bifurcation` |
+| Terme quadratique : annulation des termes en `m''` (`A c₁ + B = 0`), forme close `c₂ = -ζc₁²/(3m₁A) > 0` ; `xRes''(g_c) = 2c₂` (la norme de trace a une dérivée nulle en `g_c` le long de la branche) ; `xRes(g) = c₁δ + c₂δ² + o(δ²)` (D10). Le reste `O(δ³)` du manuscrit n'est **pas** formalisé, et la valeur `0.3220` relève de `[PROP-NUM]` | P | `IWS/AnnexD/QuadraticTerm.lean` | `quad_cancel`, `c2_eq_closed`, `c2_pos`, `hasDerivAt_deriv_xRes`, `isLittleO_xRes` |
 | Condition de Hopf (algébrique) : si `a₂a₁ = a₀` et `a₁ > 0`, le spectre est exactement `{-a₂, ±i√a₁}`, `ω_H = √a₁`. Énoncé **spectral** : transversalité, coefficient de Lyapunov et orbites périodiques non traités (D7) | D | `IWS/Analysis/HopfSpectral.lean` | `boundary_roots_iff`, `hopf_spectral_condition`, `exists_eigenvector_I_omegaH` |
 
 ## Dépendances logiques du théorème final
 
 Vérifié le 26 novembre 2026 (Lean `v4.36.0`, mathlib `v4.36.0`), avec `lake build` réussi.
-L'audit complet (`scripts/AuditAxioms.lean`, sortie dans `audits/`) couvre les 859 théorèmes
-des modules `IWS.*` (438 pour l'Annexe A, 14 pour l'interopérabilité, 35 pour l'analyse spectrale, 12 pour la linéarisation et Chetaev locaux, 2 pour l'unicité et la troncature génériques, 276 pour l'Annexe C, `tanh` compris, 82 pour l'Annexe D) : axiomes `{propext, Classical.choice, Quot.sound}`, aucun `sorryAx`.
+L'audit complet (`scripts/AuditAxioms.lean`, sortie dans `audits/`) couvre les 867 théorèmes
+des modules `IWS.*` (438 pour l'Annexe A, 14 pour l'interopérabilité, 35 pour l'analyse spectrale, 12 pour la linéarisation et Chetaev locaux, 2 pour l'unicité et la troncature génériques, 276 pour l'Annexe C, `tanh` compris, 90 pour l'Annexe D) : axiomes `{propext, Classical.choice, Quot.sound}`, aucun `sorryAx`.
 La version certifiée précédente (Lean `v4.33.1`) est conservée sous le tag
 `annex-a-certified-v4.33.1`, avec le même résultat d'audit (438 théorèmes).
 

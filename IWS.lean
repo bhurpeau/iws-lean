@@ -30,6 +30,7 @@ import IWS.AnnexC.WellIteration
 import IWS.AnnexD.ExchangeStability
 import IWS.AnnexD.ForcedBranch
 import IWS.AnnexD.ForcedSystem
+import IWS.AnnexD.QuadraticTerm
 import IWS.AnnexD.ResistantBranch
 import IWS.AnnexD.RestInvariance
 import IWS.AnnexD.RestStability
