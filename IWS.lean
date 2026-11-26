@@ -1,6 +1,7 @@
 import IWS.AnnexC.BranchSlope
 import IWS.AnnexC.Cascade
 import IWS.AnnexC.Equilibria
+import IWS.AnnexC.GlobalExtinction
 import IWS.AnnexC.Homogeneous
 import IWS.AnnexC.PlanarSystem
 import IWS.AnnexC.Reduction
