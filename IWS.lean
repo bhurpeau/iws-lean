@@ -8,6 +8,7 @@ import IWS.Analysis.RouthHurwitz
 import IWS.Analysis.RouthHurwitzConverse
 import IWS.Analysis.SymmetricSpectrum
 import IWS.Analysis.Tanh
+import IWS.Analysis.Tanhc
 import IWS.AnnexC.BranchSlope
 import IWS.AnnexC.Cascade
 import IWS.AnnexC.DeltaExecution
