@@ -191,11 +191,22 @@ lui-même non démontré (stabilité hybride transverse, bassins, états mixtes 
   numériques (`[PROP-NUM]`) ne sont pas certifiées.
 * Dérivée de `tanh` (absente de Mathlib) : `IWS/Analysis/Tanh.lean`.
 
+## Correspondance Annexe D ↔ Lean (en cours)
+
+L'Annexe D est formalisée au niveau du **système réduit forcé**, comme dans le manuscrit. C'est
+le système scalaire `field` de l'Annexe C avec `c = √2` et `u = g w`. Le forçage agit sur la
+trace, alors que l'entrée `uᵢ` de l'Annexe A agit sur la vitesse : aucun raccord avec le réseau
+de l'Annexe A n'est revendiqué pour ce forçage.
+
+| Section du manuscrit (`tex/IWS_ANNEXE_D.tex`) | Statut | Fichier(s) | Résultats principaux |
+|---|---|---|---|
+| Système réduit forcé (D0) | D | `IWS/AnnexD/ForcedSystem.lean` | `forcedParams`, `locallyLipschitz_field`, `eqOn_of_isTrajectoryOn_field` |
+
 ## Dépendances logiques du théorème final
 
 Vérifié le 26 novembre 2026 (Lean `v4.36.0`, mathlib `v4.36.0`), avec `lake build` réussi.
-L'audit complet (`scripts/AuditAxioms.lean`, sortie dans `audits/`) couvre les 777 théorèmes
-des modules `IWS.*` (438 pour l'Annexe A, 14 pour l'interopérabilité, 35 pour l'analyse spectrale, 12 pour la linéarisation et Chetaev locaux, 2 pour l'unicité et la troncature génériques, 276 pour l'Annexe C, `tanh` compris) : axiomes `{propext, Classical.choice, Quot.sound}`, aucun `sorryAx`.
+L'audit complet (`scripts/AuditAxioms.lean`, sortie dans `audits/`) couvre les 782 théorèmes
+des modules `IWS.*` (438 pour l'Annexe A, 14 pour l'interopérabilité, 35 pour l'analyse spectrale, 12 pour la linéarisation et Chetaev locaux, 2 pour l'unicité et la troncature génériques, 276 pour l'Annexe C, `tanh` compris, 5 pour l'Annexe D) : axiomes `{propext, Classical.choice, Quot.sound}`, aucun `sorryAx`.
 La version certifiée précédente (Lean `v4.33.1`) est conservée sous le tag
 `annex-a-certified-v4.33.1`, avec le même résultat d'audit (438 théorèmes).
 
