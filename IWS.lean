@@ -29,6 +29,7 @@ import IWS.AnnexC.Symmetry
 import IWS.AnnexC.WellIteration
 import IWS.AnnexD.ForcedBranch
 import IWS.AnnexD.ForcedSystem
+import IWS.AnnexD.ResistantBranch
 import IWS.AnnexD.RestInvariance
 import IWS.AnnexD.RestStability
 import IWS.Core.CaratheodoryContinuation

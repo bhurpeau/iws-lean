@@ -206,13 +206,14 @@ de l'Annexe A n'est revendiqué pour ce forçage.
 | La trace n'est pas épinglée au seuil : `m(r*) = ζ tanh x*/x*`, donc `m(r*) < ζ` (D4 ; le développement `ζ - ζx²/3 + O(x⁴)` n'est pas formalisé) | D | `IWS/AnnexD/ForcedBranch.lean` | `mpar_eq_zeta_tanh_div`, `mpar_lt_zeta_of_equilibrium` |
 | Jacobien sur une branche forcée et signe des coefficients : `sech² x < tanh x/x` (`x ≠ 0`), `κ* > 0`, `b* < 0`, `a₂, a₁, a₀ > 0` sur la branche antiparallèle, `a₂a₁ - a₀ = Γ²β + Γβ² + Γκ + αb*s*` (D3) | D | `IWS/AnnexD/ForcedBranch.lean` | `sech_sq_lt_tanh_div`, `kappa_pos_of_equilibrium`, `charCoeffs_pos_of_resistant`, `routhHurwitz_gap_eq`, `locallyExponentiallyStable_of_resistant` |
 | Fonction `tanhc = tanh x/x` prolongée par 1 : analytique, `C^∞`, paire, `tanhc'(0) = 0`, `tanhc''(0) = -2/3` (D5a) | D | `IWS/Analysis/Tanhc.lean` | `Real.tanhc`, `Real.contDiff_tanhc`, `Real.mul_tanhc`, `Real.hasDerivAt_tanhc_zero`, `Real.hasDerivAt_deriv_tanhc_zero` |
+| Branche résistante (théorème des fonctions implicites de Mathlib) : `G(g_c, 0) = 0`, `∂ₓG = m₁A ≠ 0`, branche `xRes` unique localement et `C^∞`, `xRes'(g_c) = -w/α`, `xRes < 0` pour `g > g_c`, `xRes > 0` pour `g < g_c` (D5b) ; près de `(g_c, 0)`, équilibre forcé ⇔ `x = 0` ou `x = xRes(g)` (D5c) | D | `IWS/AnnexD/ResistantBranch.lean` | `Gres`, `Gfun_forced_eq`, `Gres_crit`, `xRes`, `eventually_Gres_eq_zero_iff`, `contDiffAt_xRes`, `hasDerivAt_xRes`, `xRes_neg_of_gt`, `xRes_pos_of_lt`, `eventually_equilibrium_iff` |
 | Condition de Hopf (algébrique) : si `a₂a₁ = a₀` et `a₁ > 0`, le spectre est exactement `{-a₂, ±i√a₁}`, `ω_H = √a₁`. Énoncé **spectral** : transversalité, coefficient de Lyapunov et orbites périodiques non traités (D7) | D | `IWS/Analysis/HopfSpectral.lean` | `boundary_roots_iff`, `hopf_spectral_condition`, `exists_eigenvector_I_omegaH` |
 
 ## Dépendances logiques du théorème final
 
 Vérifié le 26 novembre 2026 (Lean `v4.36.0`, mathlib `v4.36.0`), avec `lake build` réussi.
-L'audit complet (`scripts/AuditAxioms.lean`, sortie dans `audits/`) couvre les 822 théorèmes
-des modules `IWS.*` (438 pour l'Annexe A, 14 pour l'interopérabilité, 35 pour l'analyse spectrale, 12 pour la linéarisation et Chetaev locaux, 2 pour l'unicité et la troncature génériques, 276 pour l'Annexe C, `tanh` compris, 45 pour l'Annexe D) : axiomes `{propext, Classical.choice, Quot.sound}`, aucun `sorryAx`.
+L'audit complet (`scripts/AuditAxioms.lean`, sortie dans `audits/`) couvre les 836 théorèmes
+des modules `IWS.*` (438 pour l'Annexe A, 14 pour l'interopérabilité, 35 pour l'analyse spectrale, 12 pour la linéarisation et Chetaev locaux, 2 pour l'unicité et la troncature génériques, 276 pour l'Annexe C, `tanh` compris, 59 pour l'Annexe D) : axiomes `{propext, Classical.choice, Quot.sound}`, aucun `sorryAx`.
 La version certifiée précédente (Lean `v4.33.1`) est conservée sous le tag
 `annex-a-certified-v4.33.1`, avec le même résultat d'audit (438 théorèmes).
 
