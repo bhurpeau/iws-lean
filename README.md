@@ -201,12 +201,13 @@ de l'Annexe A n'est revendiqué pour ce forçage.
 | Section du manuscrit (`tex/IWS_ANNEXE_D.tex`) | Statut | Fichier(s) | Résultats principaux |
 |---|---|---|---|
 | Système réduit forcé (D0) | D | `IWS/AnnexD/ForcedSystem.lean` | `forcedParams`, `locallyLipschitz_field`, `eqOn_of_isTrajectoryOn_field` |
+| Le repos exact reste invariant, `prop:D-repos-invariant`, pour toute intensité `g` ; la trace converge vers `gw/β` (D1) | D | `IWS/AnnexD/RestInvariance.lean` | `eq_restState_of_isTrajectoryOn`, `isForwardInvariant_rest`, `tendsto_rest` |
 
 ## Dépendances logiques du théorème final
 
 Vérifié le 26 novembre 2026 (Lean `v4.36.0`, mathlib `v4.36.0`), avec `lake build` réussi.
-L'audit complet (`scripts/AuditAxioms.lean`, sortie dans `audits/`) couvre les 782 théorèmes
-des modules `IWS.*` (438 pour l'Annexe A, 14 pour l'interopérabilité, 35 pour l'analyse spectrale, 12 pour la linéarisation et Chetaev locaux, 2 pour l'unicité et la troncature génériques, 276 pour l'Annexe C, `tanh` compris, 5 pour l'Annexe D) : axiomes `{propext, Classical.choice, Quot.sound}`, aucun `sorryAx`.
+L'audit complet (`scripts/AuditAxioms.lean`, sortie dans `audits/`) couvre les 790 théorèmes
+des modules `IWS.*` (438 pour l'Annexe A, 14 pour l'interopérabilité, 35 pour l'analyse spectrale, 12 pour la linéarisation et Chetaev locaux, 2 pour l'unicité et la troncature génériques, 276 pour l'Annexe C, `tanh` compris, 13 pour l'Annexe D) : axiomes `{propext, Classical.choice, Quot.sound}`, aucun `sorryAx`.
 La version certifiée précédente (Lean `v4.33.1`) est conservée sous le tag
 `annex-a-certified-v4.33.1`, avec le même résultat d'audit (438 théorèmes).
 
