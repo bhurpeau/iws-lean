@@ -149,6 +149,10 @@ n'est pas traité ici.
 | Rétablissement de `Δ` après une cascade complète : `N` sauts élémentaires instantanés, puis `v⁺ = r_V v` et `p⁺ = r_P Θ` | `IWS/AnnexC/Cascade.lean` | `fullJumpStep_cascadePartial`, `cascade_of_homogeneous_threshold`, `inDelta_after_cascade` |
 | Raccord réseau → `field6` entre deux sauts (sans entrée) : la partie structurelle d'une solution du réseau issue de `Δ` est une trajectoire de `field6` | `IWS/AnnexC/Reduction.lean` | `structProj_F_A_bundle`, `isCaratheodorySolutionOn_structProj`, `isTrajectoryOn_field6_of_network` |
 | Réduction exacte sur la diagonale `𝒟` : `field6 ∘ ιD = ιD ∘ field(c = √2)` | `Reduction.lean` | `field6_ιD`, `isTrajectoryOn_field6_ιD` |
+| Équilibres structurels (`d` quelconque) : `équilibre ⇔ v = 0 ∧ θ = k tanh h ∧ h = ζΛ(h) tanh h` | `IWS/AnnexC/Equilibria.lean` | `structural_F_A_bundle_eq_zero_iff`, `isStructuralEquilibrium_iff` |
+| Amplitude commune des composantes actives, et son équation `x = ζΛ tanh x` | `Equilibria.lean` | `abs_eq_abs_of_isStructuralEquilibrium`, `amplitude_eq_of_isStructuralEquilibrium`, `Real.strictMonoOn_xOverTanh` |
+| Extinction structurelle : `ζ(1+λ) ≤ 1` ⇒ l'origine est le seul équilibre | `Equilibria.lean` | `eq_zero_of_isStructuralEquilibrium` |
+| Seuil `τ_ign` de la raideur effective `m(r) - ζ` ; `τ_ign = 1/√7` aux paramètres de référence | `Equilibria.lean` | `mpar_eq_zeta_iff`, `mpar_tauIgn`, `zeta_lt_mpar_of_lt_tauIgn`, `mpar_lt_zeta_of_tauIgn_lt`, `tauIgn_reference` |
 | Système scalaire `(x, v, ϑ)` (`d = 1` si `c = 1`, réduction sur `𝒟` si `c = √2`, forçage `u`) | `IWS/AnnexC/ScalarSystem.lean` | `field`, `fieldPlus`, `jac`, `hasFDerivAt_fieldPlus` |
 | Stabilité locale de l'origine (`ζ < 1`) | `ScalarSystem.lean` | `locallyExponentiallyStable_origin` |
 | Instabilité de l'origine (`ζ > 1`) | `ScalarSystem.lean` | `unstable_origin` |
@@ -165,8 +169,8 @@ signes des coefficients figurent en hypothèses des théorèmes.
 ## Dépendances logiques du théorème final
 
 Vérifié le 26 novembre 2026 (Lean `v4.36.0`, mathlib `v4.36.0`), avec `lake build` réussi.
-L'audit complet (`scripts/AuditAxioms.lean`, sortie dans `audits/`) couvre les 604 théorèmes
-des modules `IWS.*` (438 pour l'Annexe A, 14 pour l'interopérabilité, 21 pour l'analyse spectrale, 12 pour la linéarisation et Chetaev locaux, 119 pour l'Annexe C, `tanh` compris) : axiomes `{propext, Classical.choice, Quot.sound}`, aucun `sorryAx`.
+L'audit complet (`scripts/AuditAxioms.lean`, sortie dans `audits/`) couvre les 627 théorèmes
+des modules `IWS.*` (438 pour l'Annexe A, 14 pour l'interopérabilité, 21 pour l'analyse spectrale, 12 pour la linéarisation et Chetaev locaux, 142 pour l'Annexe C, `tanh` compris) : axiomes `{propext, Classical.choice, Quot.sound}`, aucun `sorryAx`.
 La version certifiée précédente (Lean `v4.33.1`) est conservée sous le tag
 `annex-a-certified-v4.33.1`, avec le même résultat d'audit (438 théorèmes).
 

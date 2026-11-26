@@ -1,4 +1,5 @@
 import IWS.AnnexC.Cascade
+import IWS.AnnexC.Equilibria
 import IWS.AnnexC.Homogeneous
 import IWS.AnnexC.PlanarSystem
 import IWS.AnnexC.Reduction
