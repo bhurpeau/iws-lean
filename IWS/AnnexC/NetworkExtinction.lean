@@ -15,7 +15,8 @@ quelconque, on établit ici le raccord direct réseau → `fExt`.
 * `isTrajectoryOn_fExt_of_network` : la partie structurelle commune d'une solution du réseau
   complet issue de `Δ` est une trajectoire de `fExt` sur `[t₀, T]`.
 * `isTrajectoryOn_fExt_of_network_Ici`, `tendsto_zero_of_network` : même chose sur
-  `[t₀, +∞)`, puis convergence vers `0` par C5.
+  `[t₀, +∞)`, puis convergence vers `0` par C5 ;
+* `tendsto_zero_of_network_of_zeta_lt_one` : la même convergence pour tout `ζ < 1`.
 
 **Périmètre.** Il s'agit de **flots homogènes sans saut** : une solution de Carathéodory à
 graphe fixé, issue de `Δ`, sur l'intervalle considéré. Pour une exécution hybride, cela
@@ -152,19 +153,23 @@ theorem tendsto_zero_of_network [NeZero N] (G : Graph N)
     (isTrajectoryOn_fExt_of_network_Ici G gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3
       hgamma0.le hgamma1 halpha hbeta hkappa1 hkappa2 hkappa3 t₀ w₀ γ hγ hsol hF)
 
-/-! ## Coercivité de `𝒱` pour tout `ζ < 1` -/
-
-/-- **Coercivité sans hypothèse de signe sur `ζ`** :
-`𝒱 ≥ ½‖v‖² + ½(1 - max(ζ, 0))‖h‖²`. Pour `ζ ≥ 0`, c'est `Vext_lower`. Pour `ζ < 0`, le terme
-`-ζ Σ log cosh hₖ` est positif, et l'on garde seulement `½‖h‖²`. -/
-theorem Vext_lower_max (ζ : ℝ) (x : StructState d) :
-    ‖x.2.1‖ ^ 2 / 2 + (1 - max ζ 0) * ‖x.1‖ ^ 2 / 2 ≤ Vext ζ x := by
-  rcases le_or_gt 0 ζ with hζ | hζ
-  · rw [max_eq_left hζ]; exact Vext_lower hζ x
-  · rw [max_eq_right hζ.le]
-    have hsum : 0 ≤ ∑ k, Real.log (Real.cosh (x.1 k)) :=
-      Finset.sum_nonneg fun k _ => log_cosh_nonneg _
-    unfold Vext
-    nlinarith
+/-- **Extinction d'un flot homogène du réseau pour tout `ζ < 1`** (fidèle au manuscrit). Même
+énoncé que `tendsto_zero_of_network`, sans hypothèse de signe sur `ζ`. -/
+theorem tendsto_zero_of_network_of_zeta_lt_one [NeZero N] (G : Graph N)
+    (gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3 : ℝ)
+    (hgamma0 : 0 < gamma0) (hgamma1 : 0 ≤ gamma1) (halpha : 0 ≤ alpha) (hbeta : 0 < beta)
+    (hkappa1 : 0 ≤ kappa1) (hkappa2 : 0 ≤ kappa2) (hkappa3 : 0 < kappa3) (hζ1 : zeta < 1)
+    (t₀ : ℝ) (w₀ : StateVec 1 d) (γ : ℝ → StateVec N d) (hγ : ContinuousOn γ (Ici t₀))
+    (hsol : IsCaratheodorySolutionOn γ
+      (F_A_bundle G 0 gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3
+        (uniformInput N (fun _ _ => 0))) t₀ (liftΔ N w₀) (Ici t₀)) :
+    Tendsto (fun t => structProjD (projΔ (γ t))) atTop (𝓝 0) := by
+  let p : ExtParams := ⟨gamma0, gamma1, alpha, beta, zeta⟩
+  let sys : ContinuousSystem (StructState d) Unit Unit :=
+    ContinuousSystem.autonomous (fun _ x => fExt p x) fun _ _ => ()
+  have hF : ∀ t z, sys.F t z () = fExt p z := fun _ _ => rfl
+  exact tendsto_zero_of_lam_zero_of_zeta_lt_one p hF hgamma0 hgamma1 halpha hbeta hζ1
+    (isTrajectoryOn_fExt_of_network_Ici G gamma0 gamma1 alpha beta zeta kappa1 kappa2 kappa3
+      hgamma0.le hgamma1 halpha hbeta hkappa1 hkappa2 hkappa3 t₀ w₀ γ hγ hsol hF)
 
 end IWS.AnnexC

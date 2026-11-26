@@ -14,8 +14,10 @@ n'agit pas sur le terme de rappel »). Le sous-système structurel est
 
 ## Résultat principal
 
-`tendsto_zero_of_lam_zero` : pour `λ = 0`, `γ₀ > 0`, `γ₁ ≥ 0`, `α ≥ 0`, `β > 0` et `0 ≤ ζ < 1`,
-**toute** trajectoire `(h, v, θ)` converge vers l'origine. C'est une extinction **dynamique**,
+`tendsto_zero_of_lam_zero_of_zeta_lt_one` : pour `λ = 0`, `γ₀ > 0`, `γ₁ ≥ 0`, `α ≥ 0`, `β > 0` et
+`ζ < 1` (hypothèse du manuscrit), **toute** trajectoire `(h, v, θ)` converge vers l'origine. Le
+théorème historique `tendsto_zero_of_lam_zero`, qui suppose en plus `ζ ≥ 0`, en est un cas
+particulier, conservé avec sa signature. C'est une extinction **dynamique**,
 plus forte que l'extinction structurelle de C2, qui ne disait rien des trajectoires.
 
 ## Architecture de la preuve
@@ -26,7 +28,10 @@ plus forte que l'extinction structurelle de C2, qui ne disait rien des trajectoi
 2. **Compact invariant** : `Ω = {𝒱 ≤ c} ∩ {‖θ‖ ≤ ρ}`, avec `ρ > α√d/β`. Il est compact
    (`isCompact_OmegaSet`) et positivement invariant (`isForwardInvariant_OmegaSet`). La borne
    sur `θ` est une barrière stricte.
-3. **Troncature puis LaSalle** (`tendsto_hv_zero`). Le LaSalle de LeanForControl exige un champ
+3. **Troncature puis LaSalle** (cœur privé `tendsto_hv_zero_of_coercive`, qui ne reçoit du
+   potentiel qu'une coercivité `𝒱 ≥ ½‖v‖² + κ‖h‖²`, `κ > 0`). L'ancienne borne `Vext_lower`
+   (`κ = (1-ζ)/2`, pour `ζ ≥ 0`) donne `tendsto_hv_zero`. La borne `Vext_lower_max`
+   (`κ = (1 - max(ζ, 0))/2`) donne `tendsto_hv_zero_of_zeta_lt_one`. Le LaSalle de LeanForControl exige un champ
    globalement lipschitzien. On multiplie donc `fExt` par une fonction plateau égale à `1` sur
    une boule contenant `Ω`, et l'on démontre que les trajectoires du champ tronqué issues de
    `Ω` sont celles du vrai champ. Ce LaSalle ne fournit que l'invariance **positive** :
@@ -216,6 +221,54 @@ theorem isCompact_OmegaSet {ζ c ρ : ℝ} (hζ0 : 0 ≤ ζ) (hζ1 : ζ < 1) :
   · rw [isBounded_iff_forall_norm_le]
     exact ⟨_, fun x hx => norm_le_omegaRadius hζ0 hζ1 hx⟩
 
+/-- **Coercivité sans hypothèse de signe sur `ζ`** :
+`𝒱 ≥ ½‖v‖² + ½(1 - max(ζ, 0))‖h‖²`. Pour `ζ ≥ 0`, c'est `Vext_lower`. Pour `ζ < 0`, le terme
+`-ζ Σ log cosh hₖ` est positif, et l'on garde seulement `½‖h‖²`. -/
+theorem Vext_lower_max (ζ : ℝ) (x : StructState d) :
+    ‖x.2.1‖ ^ 2 / 2 + (1 - max ζ 0) * ‖x.1‖ ^ 2 / 2 ≤ Vext ζ x := by
+  rcases le_or_gt 0 ζ with hζ | hζ
+  · rw [max_eq_left hζ]; exact Vext_lower hζ x
+  · rw [max_eq_right hζ.le]
+    have hsum : 0 ≤ ∑ k, Real.log (Real.cosh (x.1 k)) :=
+      Finset.sum_nonneg fun k _ => log_cosh_nonneg _
+    unfold Vext
+    nlinarith
+
+/-- Rayon d'une boule contenant `Ω`, sous une coercivité `𝒱 ≥ ½‖v‖² + κ‖h‖²`. -/
+noncomputable def coerciveRadius (κ c ρ : ℝ) : ℝ := √(c / κ) + √(2 * c) + |ρ|
+
+/-- **`Ω` est borné sous une hypothèse de coercivité** `𝒱 ≥ ½‖v‖² + κ‖h‖²`, `κ > 0`. Aucune
+hypothèse de signe sur `ζ`. -/
+lemma norm_le_coerciveRadius {ζ c ρ κ : ℝ} (hκ : 0 < κ)
+    (hcoer : ∀ x : StructState d, ‖x.2.1‖ ^ 2 / 2 + κ * ‖x.1‖ ^ 2 ≤ Vext ζ x)
+    {x : StructState d} (hx : x ∈ OmegaSet ζ c ρ) : ‖x‖ ≤ coerciveRadius κ c ρ := by
+  obtain ⟨hV, hθ⟩ := hx
+  have hlow := hcoer x
+  have hv : ‖x.2.1‖ ≤ √(2 * c) := by
+    apply Real.le_sqrt_of_sq_le
+    nlinarith [mul_nonneg hκ.le (sq_nonneg ‖x.1‖)]
+  have hh : ‖x.1‖ ≤ √(c / κ) := by
+    apply Real.le_sqrt_of_sq_le
+    rw [le_div_iff₀ hκ]
+    nlinarith [sq_nonneg ‖x.2.1‖]
+  have h0a := Real.sqrt_nonneg (c / κ)
+  have h0b := Real.sqrt_nonneg (2 * c)
+  have h0c := abs_nonneg ρ
+  rw [Prod.norm_def, Prod.norm_def]
+  refine max_le (by unfold coerciveRadius; linarith) (max_le ?_ ?_)
+  · unfold coerciveRadius; linarith
+  · unfold coerciveRadius; linarith [le_abs_self ρ]
+
+/-- **`Ω` est compact sous une hypothèse de coercivité.** -/
+theorem isCompact_OmegaSet_of_coercive {ζ c ρ κ : ℝ} (hκ : 0 < κ)
+    (hcoer : ∀ x : StructState d, ‖x.2.1‖ ^ 2 / 2 + κ * ‖x.1‖ ^ 2 ≤ Vext ζ x) :
+    IsCompact (OmegaSet (d := d) ζ c ρ) := by
+  refine Metric.isCompact_of_isClosed_isBounded ?_ ?_
+  · exact (isClosed_le (continuous_Vext ζ) continuous_const).inter
+      (isClosed_le (continuous_snd.comp continuous_snd).norm continuous_const)
+  · rw [isBounded_iff_forall_norm_le]
+    exact ⟨_, fun x hx => norm_le_coerciveRadius hκ hcoer hx⟩
+
 /-- Le long d'une trajectoire, la composante `θ` a pour dérivée `α tanh h - βθ`. -/
 private lemma hasDerivWithinAt_theta {Y : Type*} {p : ExtParams}
     {sys : ContinuousSystem (StructState d) Unit Y} (hF : ∀ t x, sys.F t x () = fExt p x)
@@ -359,28 +412,16 @@ theorem contDiff_Vext (ζ : ℝ) : ContDiff ℝ 1 (Vext (d := d) ζ) := by
   exact ((hv.div_const 2).add (hh.div_const 2)).sub
     (contDiff_const.mul (ContDiff.sum fun k _ => hk k))
 
-/-- **LaSalle : `(h, v) → (0, 0)`** (Annexe C, § « Extinction globale … »). Pour `λ = 0`,
-`γ₀ > 0`, `γ₁ ≥ 0`, `α ≥ 0`, `β > 0` et `0 ≤ ζ < 1`, toute trajectoire du sous-système
-structurel sur `[t₀, ∞)` vérifie `(h(t), v(t)) → (0, 0)`.
-
-Preuve.
-1. `Ω = {𝒱 ≤ 𝒱(φ t₀)} ∩ {‖θ‖ ≤ ρ}` est compact, positivement invariant, et contient la
-   trajectoire (étape 2).
-2. Le champ est tronqué par une fonction plateau égale à `1` sur une boule contenant `Ω`. Le
-   champ tronqué est globalement lipschitzien et coïncide avec `fExt` sur `Ω`. C'est une
-   adaptation à l'interface du théorème, **pas une approximation** : on démontre que les
-   trajectoires du champ tronqué issues de `Ω` restent dans la boule, et sont donc des
-   trajectoires du vrai champ.
-3. Le LaSalle de LeanForControl n'utilise que l'invariance **positive**. Tout ensemble `N`
-   positivement invariant contenu dans `{𝒱̇ = 0} ∩ Ω` est contenu dans `{h = 0, v = 0}`. En
-   effet, `𝒱̇ = -Γ‖v‖² = 0` force `v = 0`. Le long de la trajectoire issue d'un point de `N`,
-   `v` reste nul, donc `v̇ = -h + ζ tanh h = 0`, donc `h = 0`.
-4. La convergence vers `{h = 0, v = 0}` donne `(h, v) → 0`. La trace `θ` n'est pas encore
-   contrôlée : c'est l'étape 4. -/
-theorem tendsto_hv_zero {Y : Type*} (p : ExtParams)
+/-- **Cœur analytique de l'extinction** : compact invariant, troncature, dissipation, LaSalle et
+identification de l'équilibre mécanique. La seule information utilisée sur le potentiel est
+la coercivité `𝒱 ≥ ½‖v‖² + κ‖h‖²` avec `κ > 0`. L'identification `v = 0, v̇ = 0 ⇒ h = 0` n'utilise
+que `ζ < 1`. -/
+private theorem tendsto_hv_zero_of_coercive {Y : Type*} (p : ExtParams)
     {sys : ContinuousSystem (StructState d) Unit Y} (hF : ∀ t x, sys.F t x () = fExt p x)
-    (hγ₀ : 0 < p.γ₀) (hγ₁ : 0 ≤ p.γ₁) (hα : 0 ≤ p.α) (hβ : 0 < p.β) (hζ0 : 0 ≤ p.ζ)
-    (hζ1 : p.ζ < 1) {t₀ : ℝ} {φ : ℝ → StructState d}
+    (hγ₀ : 0 < p.γ₀) (hγ₁ : 0 ≤ p.γ₁) (hα : 0 ≤ p.α) (hβ : 0 < p.β)
+    (hζ1 : p.ζ < 1) {κ : ℝ} (hκ : 0 < κ)
+    (hcoer : ∀ x : StructState d, ‖x.2.1‖ ^ 2 / 2 + κ * ‖x.1‖ ^ 2 ≤ Vext p.ζ x)
+    {t₀ : ℝ} {φ : ℝ → StructState d}
     (hφ : sys.IsTrajectoryOn (fun _ => ()) φ (Ici t₀)) :
     Tendsto (fun t => ((φ t).1, (φ t).2.1)) atTop (𝓝 0) := by
   -- la région Ω
@@ -393,12 +434,12 @@ theorem tendsto_hv_zero {Y : Type*} (p : ExtParams)
   have hstay : ∀ t ≥ t₀, φ t ∈ Ω := fun t ht =>
     hinv t₀ t φ (hφ.mono Icc_subset_Ici_self) hΩ0 t ⟨ht, le_rfl⟩
   -- une boule contenant Ω
-  set R := omegaRadius p.ζ c ρ + 1
+  set R := coerciveRadius κ c ρ + 1
   have hR0 : 0 < R := by
-    have : 0 ≤ omegaRadius p.ζ c ρ := by unfold omegaRadius; positivity
+    have : 0 ≤ coerciveRadius κ c ρ := by unfold coerciveRadius; positivity
     linarith
   have hΩR : ∀ x ∈ Ω, ‖x‖ ≤ R - 1 := fun x hx => by
-    have := norm_le_omegaRadius hζ0 hζ1 hx; linarith
+    have := norm_le_coerciveRadius hκ hcoer hx; linarith
   -- le champ tronqué
   let χ : ContDiffBump (0 : StructState d) := ⟨R, 2 * R, hR0, by linarith⟩
   let g : StructState d → StructState d := fun x => χ x • fExt p x
@@ -483,11 +524,51 @@ theorem tendsto_hv_zero {Y : Type*} (p : ExtParams)
     have hgt := hgf (φ t) (by linarith [hΩR _ (hstay t ht)])
     simpa [ContinuousSystem.vectorField, hF, s', hgt] using hφ t ht
   have hlim := ContinuousSystem.lasalle_invariance_principle (s := s') (f := g) (fun _ _ => rfl) hg
-    (contDiff_Vext p.ζ) (isCompact_OmegaSet hζ0 hζ1) hinv' hnonpos hMset hφ' hΩ0
+    (contDiff_Vext p.ζ) (isCompact_OmegaSet_of_coercive hκ hcoer) hinv' hnonpos hMset hφ' hΩ0
   have hπ : Continuous (fun x : StructState d => (x.1, x.2.1)) :=
     continuous_fst.prodMk (continuous_fst.comp continuous_snd)
   exact (hπ.tendsto_nhdsSet_nhds (fun x hx => by
     obtain ⟨h1, h2⟩ := hx; simp [h1, h2])).comp hlim
+
+/-- **LaSalle : `(h, v) → (0, 0)`** (Annexe C, § « Extinction globale … »). Pour `λ = 0`,
+`γ₀ > 0`, `γ₁ ≥ 0`, `α ≥ 0`, `β > 0` et `0 ≤ ζ < 1`, toute trajectoire du sous-système
+structurel sur `[t₀, ∞)` vérifie `(h(t), v(t)) → (0, 0)`.
+
+Preuve.
+1. `Ω = {𝒱 ≤ 𝒱(φ t₀)} ∩ {‖θ‖ ≤ ρ}` est compact, positivement invariant, et contient la
+   trajectoire (étape 2).
+2. Le champ est tronqué par une fonction plateau égale à `1` sur une boule contenant `Ω`. Le
+   champ tronqué est globalement lipschitzien et coïncide avec `fExt` sur `Ω`. C'est une
+   adaptation à l'interface du théorème, **pas une approximation** : on démontre que les
+   trajectoires du champ tronqué issues de `Ω` restent dans la boule, et sont donc des
+   trajectoires du vrai champ.
+3. Le LaSalle de LeanForControl n'utilise que l'invariance **positive**. Tout ensemble `N`
+   positivement invariant contenu dans `{𝒱̇ = 0} ∩ Ω` est contenu dans `{h = 0, v = 0}`. En
+   effet, `𝒱̇ = -Γ‖v‖² = 0` force `v = 0`. Le long de la trajectoire issue d'un point de `N`,
+   `v` reste nul, donc `v̇ = -h + ζ tanh h = 0`, donc `h = 0`.
+4. La convergence vers `{h = 0, v = 0}` donne `(h, v) → 0`. La trace `θ` n'est pas encore
+   contrôlée : c'est l'étape 4. -/
+theorem tendsto_hv_zero {Y : Type*} (p : ExtParams)
+    {sys : ContinuousSystem (StructState d) Unit Y} (hF : ∀ t x, sys.F t x () = fExt p x)
+    (hγ₀ : 0 < p.γ₀) (hγ₁ : 0 ≤ p.γ₁) (hα : 0 ≤ p.α) (hβ : 0 < p.β) (hζ0 : 0 ≤ p.ζ)
+    (hζ1 : p.ζ < 1) {t₀ : ℝ} {φ : ℝ → StructState d}
+    (hφ : sys.IsTrajectoryOn (fun _ => ()) φ (Ici t₀)) :
+    Tendsto (fun t => ((φ t).1, (φ t).2.1)) atTop (𝓝 0) :=
+  tendsto_hv_zero_of_coercive p hF hγ₀ hγ₁ hα hβ hζ1 (κ := (1 - p.ζ) / 2) (by linarith)
+    (fun x => by have := Vext_lower hζ0 x; linarith) hφ
+
+/-- **LaSalle pour tout `ζ < 1`** (fidèle au manuscrit) : `(h, v) → (0, 0)` sans hypothèse de
+signe sur `ζ`. La coercivité est fournie par `Vext_lower_max`, avec
+`κ = (1 - max(ζ, 0))/2 > 0`. -/
+theorem tendsto_hv_zero_of_zeta_lt_one {Y : Type*} (p : ExtParams)
+    {sys : ContinuousSystem (StructState d) Unit Y} (hF : ∀ t x, sys.F t x () = fExt p x)
+    (hγ₀ : 0 < p.γ₀) (hγ₁ : 0 ≤ p.γ₁) (hα : 0 ≤ p.α) (hβ : 0 < p.β)
+    (hζ1 : p.ζ < 1) {t₀ : ℝ} {φ : ℝ → StructState d}
+    (hφ : sys.IsTrajectoryOn (fun _ => ()) φ (Ici t₀)) :
+    Tendsto (fun t => ((φ t).1, (φ t).2.1)) atTop (𝓝 0) := by
+  have hmax : max p.ζ 0 < 1 := max_lt hζ1 one_pos
+  exact tendsto_hv_zero_of_coercive p hF hγ₀ hγ₁ hα hβ hζ1 (κ := (1 - max p.ζ 0) / 2)
+    (by linarith) (fun x => by have := Vext_lower_max p.ζ x; linarith) hφ
 
 /-! ## Étape 4 : extinction de la trace -/
 
@@ -564,22 +645,14 @@ theorem tendsto_zero_of_stable_filter {E : Type*} [NormedAddCommGroup E] [InnerP
   have : ‖θ t‖ ^ 2 < ε ^ 2 := by nlinarith
   exact (pow_lt_pow_iff_left₀ (norm_nonneg _) hε.le two_ne_zero).mp this
 
-/-- **Extinction globale** (Annexe C, § « Extinction globale quand la trace n'agit pas sur le
-terme de rappel »). Pour `λ = 0`, `γ₀ > 0`, `γ₁ ≥ 0`, `α ≥ 0`, `β > 0` et `0 ≤ ζ < 1`, toute
-trajectoire du sous-système structurel sur `[t₀, ∞)` converge vers l'origine :
-
-  `(h(t), v(t), θ(t)) → (0, 0, 0)`.
-
-LaSalle donne `(h, v) → 0` (`tendsto_hv_zero`). Le LaSalle utilisé ne fournit que l'invariance
-positive, et ne contrôle donc pas `θ`. On conclut par `θ' = α tanh h - βθ` avec
-`α tanh h → 0`, en appliquant `tendsto_zero_of_stable_filter`. -/
-theorem tendsto_zero_of_lam_zero {Y : Type*} (p : ExtParams)
+/-- **De `(h, v) → 0` à l'extinction complète** : la trace suit, par
+`tendsto_zero_of_stable_filter`. -/
+private theorem tendsto_zero_of_tendsto_hv_zero {Y : Type*} (p : ExtParams)
     {sys : ContinuousSystem (StructState d) Unit Y} (hF : ∀ t x, sys.F t x () = fExt p x)
-    (hγ₀ : 0 < p.γ₀) (hγ₁ : 0 ≤ p.γ₁) (hα : 0 ≤ p.α) (hβ : 0 < p.β) (hζ0 : 0 ≤ p.ζ)
-    (hζ1 : p.ζ < 1) {t₀ : ℝ} {φ : ℝ → StructState d}
-    (hφ : sys.IsTrajectoryOn (fun _ => ()) φ (Ici t₀)) :
+    (hβ : 0 < p.β) {t₀ : ℝ} {φ : ℝ → StructState d}
+    (hφ : sys.IsTrajectoryOn (fun _ => ()) φ (Ici t₀))
+    (hhv : Tendsto (fun t => ((φ t).1, (φ t).2.1)) atTop (𝓝 0)) :
     Tendsto φ atTop (𝓝 0) := by
-  have hhv := tendsto_hv_zero p hF hγ₀ hγ₁ hα hβ hζ0 hζ1 hφ
   have hh : Tendsto (fun t => (φ t).1) atTop (𝓝 0) :=
     ((continuous_fst.tendsto (0 : InternalVec d × InternalVec d)).comp hhv :)
   have hv : Tendsto (fun t => (φ t).2.1) atTop (𝓝 0) :=
@@ -595,5 +668,34 @@ theorem tendsto_zero_of_lam_zero {Y : Type*} (p : ExtParams)
   have : Tendsto (fun t => ((φ t).1, (φ t).2.1, (φ t).2.2)) atTop (𝓝 ((0 : InternalVec d), (0 : InternalVec d), (0 : InternalVec d))) :=
     hh.prodMk_nhds (hv.prodMk_nhds hθ)
   exact this
+
+/-- **Extinction globale** (Annexe C, § « Extinction globale quand la trace n'agit pas sur le
+terme de rappel »). Pour `λ = 0`, `γ₀ > 0`, `γ₁ ≥ 0`, `α ≥ 0`, `β > 0` et `0 ≤ ζ < 1`, toute
+trajectoire du sous-système structurel sur `[t₀, ∞)` converge vers l'origine :
+
+  `(h(t), v(t), θ(t)) → (0, 0, 0)`.
+
+LaSalle donne `(h, v) → 0` (`tendsto_hv_zero`). Le LaSalle utilisé ne fournit que l'invariance
+positive, et ne contrôle donc pas `θ`. On conclut par `θ' = α tanh h - βθ` avec
+`α tanh h → 0`, en appliquant `tendsto_zero_of_stable_filter`. -/
+theorem tendsto_zero_of_lam_zero {Y : Type*} (p : ExtParams)
+    {sys : ContinuousSystem (StructState d) Unit Y} (hF : ∀ t x, sys.F t x () = fExt p x)
+    (hγ₀ : 0 < p.γ₀) (hγ₁ : 0 ≤ p.γ₁) (hα : 0 ≤ p.α) (hβ : 0 < p.β) (hζ0 : 0 ≤ p.ζ)
+    (hζ1 : p.ζ < 1) {t₀ : ℝ} {φ : ℝ → StructState d}
+    (hφ : sys.IsTrajectoryOn (fun _ => ()) φ (Ici t₀)) :
+    Tendsto φ atTop (𝓝 0) :=
+  tendsto_zero_of_tendsto_hv_zero p hF hβ hφ (tendsto_hv_zero p hF hγ₀ hγ₁ hα hβ hζ0 hζ1 hφ)
+
+/-- **Extinction globale pour tout `ζ < 1`** (fidèle au manuscrit, § « Extinction globale quand
+la trace n'agit pas sur le terme de rappel »). Pour `λ = 0`, `γ₀ > 0`, `γ₁ ≥ 0`, `α ≥ 0`, `β > 0`
+et `ζ < 1`, toute trajectoire converge vers l'origine. -/
+theorem tendsto_zero_of_lam_zero_of_zeta_lt_one {Y : Type*} (p : ExtParams)
+    {sys : ContinuousSystem (StructState d) Unit Y} (hF : ∀ t x, sys.F t x () = fExt p x)
+    (hγ₀ : 0 < p.γ₀) (hγ₁ : 0 ≤ p.γ₁) (hα : 0 ≤ p.α) (hβ : 0 < p.β)
+    (hζ1 : p.ζ < 1) {t₀ : ℝ} {φ : ℝ → StructState d}
+    (hφ : sys.IsTrajectoryOn (fun _ => ()) φ (Ici t₀)) :
+    Tendsto φ atTop (𝓝 0) :=
+  tendsto_zero_of_tendsto_hv_zero p hF hβ hφ
+    (tendsto_hv_zero_of_zeta_lt_one p hF hγ₀ hγ₁ hα hβ hζ1 hφ)
 
 end IWS.AnnexC

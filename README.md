@@ -167,7 +167,7 @@ approximation).
 | Extinction structurelle, `prop:C-extinction-structurelle` (`ζ(1+λ) ≤ 1`) | D⁺ (`ζ ≥ 0`) | `Equilibria.lean` | `eq_zero_of_isStructuralEquilibrium` |
 | Stabilité locale de l'origine (`ζ < 1` stable, `ζ > 1` instable) | D | `ScalarSystem.lean`, `PlanarSystem.lean` | `locallyExponentiallyStable_origin`, `unstable_origin` |
 | Seuil de trace `τ_ign` ; bloc `2 × 2` à trace gelée : Hurwitz sous le seuil, valeur propre `> 0` au-delà, aucun seuil si `ζ(1+λ) ≤ 1` (énoncés à `r` fixé, **pas** une bifurcation du système complet) | D | `Equilibria.lean`, `FrozenTrace.lean` | `mpar_tauIgn`, `tauIgn_reference`, `isHurwitz_frozenBlock_of_lt_tauIgn`, `hasEigenvalueRePos_frozenBlock_of_tauIgn_lt`, `isHurwitz_frozenBlock_of_no_threshold` |
-| Extinction globale pour `λ = 0`, `ζ < 1` (Lyapunov, LaSalle, filtre stable) ; transport au flot homogène du réseau | D⁺ (`ζ ≥ 0`, voir ci-dessous) | `GlobalExtinction.lean`, `NetworkExtinction.lean` | `tendsto_zero_of_lam_zero`, `tendsto_zero_of_network`, `Vext_lower_max` |
+| Extinction globale pour `λ = 0`, `ζ < 1` (Lyapunov, LaSalle, filtre stable) ; transport au flot homogène du réseau | D | `GlobalExtinction.lean`, `NetworkExtinction.lean` | `tendsto_zero_of_lam_zero_of_zeta_lt_one`, `tendsto_hv_zero_of_zeta_lt_one`, `tendsto_zero_of_network_of_zeta_lt_one`, `Vext_lower_max` ; versions historiques sous `ζ ≥ 0` : `tendsto_zero_of_lam_zero`, `tendsto_zero_of_network` |
 | Stabilité d'un équilibre en dimension un : coefficients, Routh–Hurwitz, `a₀ = βG'(x*)` ; `G'(x*) < 0` ⇒ instable | D (`ϑ* ≠ 0` sans forçage ; `ϑ* > 0` avec forçage) | `ScalarSystem.lean`, `BranchSlope.lean`, `ScalarSymmetry.lean` | `charCoeffs_jac_equilibrium`, `locallyExponentiallyStable_equilibrium_of_routhHurwitz` (et `…_of_neg`), `charCoeff₀_jac_eq_beta_mul_deriv`, `unstable_of_deriv_Gfun_neg_of_ne`, `unstable_of_deriv_Gfun_neg_of_x_ne` |
 | Classification en dimension deux ; points d'axe non attractifs | D | `PlanarSystem.lean`, `Symmetry.lean` | `reindex_jac6_axisPt`, `unstable_axisPt_of_transverse`, `stability_axisPt_images` |
 | Points à deux composantes actives : `J ∼ diag(J₊, J₋)`, symétries de signe | D | `PlanarSystem.lean`, `Symmetry.lean` | `reindex_conj_jac6_diagPt`, `locallyExponentiallyStable_diagPt`, `unstable_diagPt_of_disagreement`, `locallyExponentiallyStable_diagPt_signs` |
@@ -178,10 +178,8 @@ approximation).
 | Décroissance numérique des modes transverses ; stabilité hybride transverse | N | — | hors périmètre (manuscrit : « non démontré ici ») |
 
 **Écarts restant signalés.**
-* Extinction globale (§ « Extinction globale … ») : le manuscrit suppose `ζ < 1` ; la preuve Lean
-  de `tendsto_hv_zero` suppose en plus `ζ ≥ 0`, par la borne de coercivité `Vext_lower`. La borne
-  `Vext_lower_max` couvre `ζ < 0`, mais l'étendre au théorème demande de refactoriser la preuve de
-  `tendsto_hv_zero` (déjà certifiée), ce qui reste soumis à autorisation.
+* L'extinction structurelle (`eq_zero_of_isStructuralEquilibrium`) suppose `ζ ≥ 0`, en plus de
+  `ζ(1+λ) ≤ 1`.
 * Les équations d'équilibre et les signes des coefficients sont des hypothèses : les racines
   numériques (`[PROP-NUM]`) ne sont pas certifiées.
 * Dérivée de `tanh` (absente de Mathlib) : `IWS/Analysis/Tanh.lean`.
@@ -189,8 +187,8 @@ approximation).
 ## Dépendances logiques du théorème final
 
 Vérifié le 26 novembre 2026 (Lean `v4.36.0`, mathlib `v4.36.0`), avec `lake build` réussi.
-L'audit complet (`scripts/AuditAxioms.lean`, sortie dans `audits/`) couvre les 771 théorèmes
-des modules `IWS.*` (438 pour l'Annexe A, 14 pour l'interopérabilité, 35 pour l'analyse spectrale, 12 pour la linéarisation et Chetaev locaux, 2 pour l'unicité et la troncature génériques, 270 pour l'Annexe C, `tanh` compris) : axiomes `{propext, Classical.choice, Quot.sound}`, aucun `sorryAx`.
+L'audit complet (`scripts/AuditAxioms.lean`, sortie dans `audits/`) couvre les 776 théorèmes
+des modules `IWS.*` (438 pour l'Annexe A, 14 pour l'interopérabilité, 35 pour l'analyse spectrale, 12 pour la linéarisation et Chetaev locaux, 2 pour l'unicité et la troncature génériques, 275 pour l'Annexe C, `tanh` compris) : axiomes `{propext, Classical.choice, Quot.sound}`, aucun `sorryAx`.
 La version certifiée précédente (Lean `v4.33.1`) est conservée sous le tag
 `annex-a-certified-v4.33.1`, avec le même résultat d'audit (438 théorèmes).
 
@@ -206,6 +204,29 @@ empruntés (Sherman-Morrison et Carathéodory, dans `IWS/Vendor/`) sont dans la 
 transitive du théorème : ils sont donc couverts par cette vérification. Une recherche
 textuelle de `sorry`, `admit`, `axiom`, `native_decide`, `implemented_by` et `@[extern]` dans `IWS/`
 ne renvoie rien.
+
+## Refactorisation autorisée : extinction globale pour `ζ < 1` (26 novembre 2026)
+
+Branche `refactor/extinction-zeta-lt-one`. L'hypothèse `ζ ≥ 0` de `tendsto_hv_zero` ne servait
+qu'à la borne de coercivité `Vext_lower`, et non au mécanisme d'extinction. La preuve a donc été
+réorganisée en trois niveaux, dans `IWS/AnnexC/GlobalExtinction.lean` :
+
+1. **Coercivité** : `Vext_lower` (`ζ ≥ 0`) et `Vext_lower_max` (tout `ζ`, déplacée depuis
+   `NetworkExtinction.lean`), complétées par `norm_le_coerciveRadius` et
+   `isCompact_OmegaSet_of_coercive`.
+2. **Cœur analytique** : le corps de l'ancienne preuve de `tendsto_hv_zero` devient le lemme privé
+   `tendsto_hv_zero_of_coercive`. Il reçoit seulement `𝒱 ≥ ½‖v‖² + κ‖h‖²`, `κ > 0`. Seules les
+   lignes qui bornaient `Ω` changent : `coerciveRadius` remplace `omegaRadius`. L'étape sur `θ`
+   devient le lemme privé `tendsto_zero_of_tendsto_hv_zero`.
+3. **Théorèmes publics** : `tendsto_hv_zero` et `tendsto_zero_of_lam_zero` gardent leur
+   signature à l'identique et deviennent des corollaires. Les nouveaux théorèmes
+   `tendsto_hv_zero_of_zeta_lt_one`, `tendsto_zero_of_lam_zero_of_zeta_lt_one` et
+   `tendsto_zero_of_network_of_zeta_lt_one` ne supposent que `ζ < 1`.
+
+Aucune définition n'est modifiée (`fExt`, `Vext`, `OmegaSet`, `omegaRadius`, ni le champ). Aucune
+signature existante ne change. La machinerie de LaSalle n'est pas dupliquée. La compilation
+intégrale est réussie, et l'audit ciblé des six théorèmes d'extinction figure dans
+`audits/AuditAxioms-lean-4.36.0.txt`.
 
 ## Migration Lean 4.33.1 → 4.36.0 (26 novembre 2026)
 
