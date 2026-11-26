@@ -75,6 +75,9 @@ Restrictions connues, à traiter dans des modules d'interopérabilité :
 - `hurwitz_linearization_locally_exponentially_stable` et
   `unstable_of_exists_complex_eigenvalue_re_pos` exigent `ContDiff ℝ 1 f` **globalement**. Le champ
   réduit d'IWS n'est pas `C¹` en `θ = 0` (terme `γ₁‖θ‖v`), mais il y est Fréchet-différentiable.
+  Ces deux restrictions sont levées dans `IWS/Analysis/LocalLinearization.lean`. La branche
+  stable n'y demande que `HasFDerivAt` au point d'équilibre, et la branche instable seulement
+  `C¹` sur une boule.
 - `lasalle_invariance_principle` exige `f` globalement lipschitzien et ne prouve que
   l'invariance **positive** de l'ensemble ω-limite : l'ensemble `M` doit absorber tous les
   sous-ensembles positivement invariants de `{∇V·f = 0}`.
@@ -104,6 +107,20 @@ Restrictions connues, à traiter dans des modules d'interopérabilité :
 | Changement d'espace d'état par `L : E ≃L[ℝ] F` | `ContinuousSystem.mapEquiv`, `isTrajectoryOn_mapEquiv_iff` |
 | Invariance de la stabilité par ce changement | `stable_mapEquiv_iff`, `unstable_mapEquiv_iff`, `locallyExponentiallyStable_mapEquiv_iff` |
 
+### Analyse spectrale générique (`IWS/Analysis/`)
+
+| Résultat | Fichier | Théorème |
+|---|---|---|
+| Routh–Hurwitz cubique (`a₂ > 0`, `a₀ > 0`, `a₂a₁ > a₀`), au niveau polynomial | `RouthHurwitz.lean` | `cubic_re_neg_of_routhHurwitz` |
+| Racine réelle positive d'une cubique unitaire telle que `a₀ < 0` | `RouthHurwitz.lean` | `exists_pos_root_of_cubic_coeff_neg` |
+| Routh–Hurwitz pour une matrice `3 × 3`, vers `IsHurwitz` | `RouthHurwitz.lean` | `isHurwitz_fin_three_of_routhHurwitz` |
+| `-det A < 0`, vers une valeur propre réelle `> 0` (forme `hunstable`) | `RouthHurwitz.lean` | `exists_eigenpair_re_pos_fin_three_of_charCoeff₀_neg` |
+| Invariance par similitude et par réindexation | `BlockDiagonalization.lean` | `isHurwitz_conj_iff`, `isHurwitz_reindex_iff`, ainsi que les variantes `HasEigenvalueRePos` |
+| Blocs diagonaux `diag(A, D)` | `BlockDiagonalization.lean` | `isHurwitz_fromBlocks_zero_iff`, `HasEigenvalueRePos.fromBlocks_left`/`_right` |
+| Méthode indirecte, branche stable, sous **différentiabilité ponctuelle** (`HasFDerivAt f A x_eq`) | `LocalLinearization.lean` | `locallyExponentiallyStable_of_hasFDerivAt_of_isHurwitz` |
+| Localisation : des champs égaux sur une boule donnent la même stabilité | `LocalLinearization.lean` | `stable_of_eq_on_ball`, `unstable_of_eq_on_ball` |
+| Méthode indirecte, branche instable, sous régularité **`C¹` locale** (prolongement plateau) | `LocalLinearization.lean` | `unstable_of_contDiffOn_ball_of_hasEigenvalueRePos` |
+
 Note : l'unicité est énoncée pour les exécutions *de Carathéodory* (`IsCaratheodoryExecution` :
 segments continus solutions de l'équation intégrale). Le prédicat plus faible `IsFlowSegment`
 (dérivée seulement presque partout) n'assure pas l'unicité — une fonction de type escalier de
@@ -122,8 +139,8 @@ n'est pas traité ici.
 ## Dépendances logiques du théorème final
 
 Vérifié le 26 novembre 2026 (Lean `v4.36.0`, mathlib `v4.36.0`), avec `lake build` réussi.
-L'audit complet (`scripts/AuditAxioms.lean`, sortie dans `audits/`) couvre les 452 théorèmes
-des modules `IWS.*` (438 pour l'Annexe A, 14 pour l'interopérabilité) : axiomes `{propext, Classical.choice, Quot.sound}`, aucun `sorryAx`.
+L'audit complet (`scripts/AuditAxioms.lean`, sortie dans `audits/`) couvre les 481 théorèmes
+des modules `IWS.*` (438 pour l'Annexe A, 14 pour l'interopérabilité, 21 pour l'analyse spectrale, 8 pour la linéarisation locale) : axiomes `{propext, Classical.choice, Quot.sound}`, aucun `sorryAx`.
 La version certifiée précédente (Lean `v4.33.1`) est conservée sous le tag
 `annex-a-certified-v4.33.1`, avec le même résultat d'audit (438 théorèmes).
 
