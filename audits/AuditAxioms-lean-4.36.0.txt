@@ -1,4 +1,4 @@
-897 théorèmes IWS audités; axiomes utilisés: [Quot.sound, Classical.choice, propext]; avec sorryAx: []
+901 théorèmes IWS audités; axiomes utilisés: [Quot.sound, Classical.choice, propext]; avec sorryAx: []
 'IWS.exists_unique_caratheodoryExecution' depends on axioms: [propext, Classical.choice, Quot.sound]
 
 -- Audit ciblé de l'extinction globale (refactorisation ζ < 1)

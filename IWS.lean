@@ -27,6 +27,7 @@ import IWS.AnnexC.ScalarSymmetry
 import IWS.AnnexC.ScalarSystem
 import IWS.AnnexC.Symmetry
 import IWS.AnnexC.WellIteration
+import IWS.AnnexD.Appropriation
 import IWS.AnnexD.CompetitionThreshold
 import IWS.AnnexD.ExchangeStability
 import IWS.AnnexD.ForcedBranch

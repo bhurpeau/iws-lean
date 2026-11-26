@@ -212,12 +212,13 @@ de l'Annexe A n'est revendiqué pour ce forçage.
 | Condition de Hopf (algébrique) : si `a₂a₁ = a₀` et `a₁ > 0`, le spectre est exactement `{-a₂, ±i√a₁}`, `ω_H = √a₁`. Énoncé **spectral** : transversalité, coefficient de Lyapunov et orbites périodiques non traités (D7) | D | `IWS/Analysis/HopfSpectral.lean` | `boundary_roots_iff`, `hopf_spectral_condition`, `exists_eigenvector_I_omegaH` |
 | Réductions exactes sous couplage mutuel (modèle à deux copies couplées par la trace, défini ici) : sous-espaces aligné `z_B = z_A` et antipodal `z_B = -z_A` (état complet) invariants, réduits exactement au système scalaire avec `α_eff = α ± g` ; `α_eff < 0` admis (D8a) | D | `IWS/AnnexD/MutualCoupling.lean` | `coupledField`, `coupledField_aligned`, `coupledField_antipodal`, `mem_aligned_of_isTrajectoryOn`, `mem_antipodal_of_isTrajectoryOn`, `isTrajectoryOn_aligned`, `isTrajectoryOn_antipodal` |
 | Seuil de compétition : **correction du manuscrit**, le minimum `ζ_min(k)` n'existe pas toujours (pour `k = 0`, `Ψ_0 > 1` et l'infimum `1` n'est pas atteint). Avec `ζ_inf(k) = inf_{x>0} Ψ_k`, `ζ > ζ_inf` ⇒ amplitude active, `ζ < ζ_inf` ⇒ aucune, `ζ_inf < 1` ⇒ infimum atteint, donc pour `ζ < 1`, existence ⇔ `ζ ≥ ζ_inf(k)` ; `g_comp` numérique `[PROP-NUM]` (D8b) | D | `IWS/AnnexD/CompetitionThreshold.lean` | `psiComp`, `zetaInf`, `amplitude_eq_iff_psiComp`, `exists_amplitude_of_zetaInf_lt`, `not_exists_amplitude_of_lt_zetaInf`, `exists_psiComp_eq_zetaInf`, `exists_amplitude_iff`, `psiComp_zero_k_gt_one` |
+| Appropriation par les bassins, `def:D-appropriation`, et durée minimale `T*` (définitions relationnelles par les trajectoires, ω-limites de Mathlib, `T* ∈ ℝ≥0∞` avec `T* = +∞` si aucune durée ne convient) ; la notion d'attracteur reste une hypothèse (D9) | D (définitions) | `IWS/AnnexD/Appropriation.lean` | `IsExposure`, `HasAutonomousOmega`, `IsAppropriated`, `minExposure`, `minExposure_eq_top`, `minExposure_le`, `minExposure_lt_top_iff`, `not_appropriated_of_transient` |
 
 ## Dépendances logiques du théorème final
 
 Vérifié le 26 novembre 2026 (Lean `v4.36.0`, mathlib `v4.36.0`), avec `lake build` réussi.
-L'audit complet (`scripts/AuditAxioms.lean`, sortie dans `audits/`) couvre les 897 théorèmes
-des modules `IWS.*` (438 pour l'Annexe A, 14 pour l'interopérabilité, 35 pour l'analyse spectrale, 12 pour la linéarisation et Chetaev locaux, 2 pour l'unicité et la troncature génériques, 276 pour l'Annexe C, `tanh` compris, 120 pour l'Annexe D) : axiomes `{propext, Classical.choice, Quot.sound}`, aucun `sorryAx`.
+L'audit complet (`scripts/AuditAxioms.lean`, sortie dans `audits/`) couvre les 901 théorèmes
+des modules `IWS.*` (438 pour l'Annexe A, 14 pour l'interopérabilité, 35 pour l'analyse spectrale, 12 pour la linéarisation et Chetaev locaux, 2 pour l'unicité et la troncature génériques, 276 pour l'Annexe C, `tanh` compris, 124 pour l'Annexe D) : axiomes `{propext, Classical.choice, Quot.sound}`, aucun `sorryAx`.
 La version certifiée précédente (Lean `v4.33.1`) est conservée sous le tag
 `annex-a-certified-v4.33.1`, avec le même résultat d'audit (438 théorèmes).
 
