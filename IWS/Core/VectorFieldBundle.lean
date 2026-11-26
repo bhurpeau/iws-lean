@@ -79,7 +79,7 @@ theorem measurable_F_A_V_fn (G : Graph N) (lam gamma0 gamma1 zeta : ℝ)
     Measurable (fun t => F_A_V_fn G lam gamma0 gamma1 zeta u t w) := by
   change Measurable (fun t => fun i =>
     F_A_V G lam gamma0 gamma1 zeta u t (stateVecToContinuousState w) i)
-  exact measurable_pi_lambda _ fun i =>
+  exact measurable_pi_iff.mpr fun i =>
     measurable_F_A_V G lam gamma0 gamma1 zeta u (stateVecToContinuousState w) i (hu i)
 
 theorem measurable_F_A_tau_fn (G : Graph N) (alpha beta : ℝ) (w : StateVec N d) :

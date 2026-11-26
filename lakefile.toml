@@ -16,10 +16,6 @@ weak.linter.style.header = false
 weak.linter.style.emptyLine = false
 weak.linter.unnecessarySimpa = false
 
-[[require]]
-name = "mathlib"
-scope = "leanprover-community"
-rev = "v4.33.1"
 
 [[require]]
 name = "checkdecls"
@@ -28,7 +24,20 @@ git = "https://github.com/PatrickMassot/checkdecls.git"
 [[require]]
 name = "«doc-gen4»"
 git = "https://github.com/leanprover/doc-gen4"
-rev = "v4.33.1"
+rev = "v4.36.0"
+
+# LeanForControl (Apache-2.0), épinglé — méthode indirecte de Lyapunov, Chetaev, LaSalle.
+[[require]]
+name = "LeanForControl"
+git = "https://github.com/AnandGokhale/LeanForControl.git"
+rev = "21cb162342b7b93780136e7950fda6853886d39e"
+
+# mathlib DOIT être requise en dernier (cf. lakefile de LeanForControl : la dernière
+# `require` l'emporte pour les dépendances partagées avec LeanArchitect).
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
 
 [[lean_lib]]
 name = "IWS"

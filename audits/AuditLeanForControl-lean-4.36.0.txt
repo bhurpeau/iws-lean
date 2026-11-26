@@ -1,0 +1,16 @@
+515 théorèmes LeanForControl (fermeture importée) ; axiomes : [Quot.sound, Classical.choice, propext] ; sorryAx : []
+@hurwitz_linearization_locally_exponentially_stable : ∀ {n : ℕ} {Y : Type u_1}
+  {sys : ContinuousSystem (EuclideanSpace ℝ (Fin n)) Unit Y} {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)},
+  (∀ (t : ℝ) (x : EuclideanSpace ℝ (Fin n)), sys.F t x () = f x) →
+    ∀ {x_eq : EuclideanSpace ℝ (Fin n)} (A : Matrix (Fin n) (Fin n) ℝ),
+      ContDiff ℝ 1 f →
+        f x_eq = 0 →
+          fderiv ℝ f x_eq = Matrix.toEuclideanCLM A → LinearSystems.IsHurwitz A → sys.LocallyExponentiallyStable x_eq
+@unstable_of_exists_complex_eigenvalue_re_pos : ∀ {n : ℕ} {Y : Type u_1}
+  {s : ContinuousSystem (EuclideanSpace ℝ (Fin n)) Unit Y} {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)},
+  (∀ (t : ℝ) (x : EuclideanSpace ℝ (Fin n)), s.F t x () = f x) →
+    ∀ {x_eq : EuclideanSpace ℝ (Fin n)} (A : Matrix (Fin n) (Fin n) ℝ),
+      ContDiff ℝ 1 f →
+        f x_eq = 0 →
+          fderiv ℝ f x_eq = Matrix.toEuclideanCLM A →
+            (∃ μ v, v ≠ 0 ∧ A.complexify.mulVec v = μ • v ∧ 0 < μ.re) → s.Unstable x_eq

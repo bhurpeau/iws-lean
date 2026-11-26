@@ -39,7 +39,7 @@ ball-restreinte (en cours) combinant ce matériel avec le motif de restriction e
   AdoHaha — **non mergée** au moment du vendoring (22 septembre 2026)
 - Auteurs : Moritz Doll, Igor Zubrycki
 - Licence : Apache 2.0 (en-têtes de copyright d'origine conservés dans chaque fichier)
-- Mathlib d'origine (pin du fork) : `v4.35.0-rc2` (ce dépôt pin `v4.33.1`, voir
+- Mathlib d'origine (pin du fork) : `v4.35.0-rc2` (ce dépôt pin `v4.36.0`, voir
   `lakefile.toml` / `lean-toolchain`)
 - Article associé : Moritz Doll, Iman Shames, *Foundations of Machine-Checked Control Theory
   in Lean*, arXiv:2607.19727 (2026)
@@ -53,6 +53,31 @@ Références mathématiques citées dans les fichiers eux-mêmes :
   *A general version of Carathéodory's existence and uniqueness theorem*,
   arXiv:2505.24516 [math.CA].
 - Filip Rindler (2018), *Calculus of Variations*, Universitext, Springer (Lemme 2.4).
+
+### LeanForControl (dépendance externe épinglée, non vendorée)
+
+Théorie de la stabilité des systèmes continus : méthode indirecte de Lyapunov (linéarisation),
+Chetaev, LaSalle, équations de Lyapunov matricielles. Destinée aux Annexes C et D (stabilité
+des équilibres des systèmes réduits). Elle est requise dans `lakefile.toml`, épinglée, et
+n'est pas copiée dans ce dépôt.
+
+- Dépôt : [`AnandGokhale/LeanForControl`](https://github.com/AnandGokhale/LeanForControl)
+- Commit épinglé : `21cb162342b7b93780136e7950fda6853886d39e` (25 novembre 2026)
+- Licence : Apache 2.0
+- Toolchain amont : `leanprover/lean4:v4.36.0`, mathlib `v4.36.0` (`fc4f59e`), la même que ce dépôt
+- Contrainte de `lakefile.toml` : `mathlib` doit être requise **en dernier**, pour que les
+  dépendances partagées avec LeanArchitect restent aux versions du cache mathlib.
+- Audit (`scripts/AuditLeanForControl.lean`) : 515 théorèmes dans la fermeture de
+  `Stability.Continuous.Linearization` et `Stability.Continuous.LaSalle`, axiomes
+  `{propext, Classical.choice, Quot.sound}`, aucun `sorryAx`.
+
+Restrictions connues, à traiter dans des modules d'interopérabilité :
+- `hurwitz_linearization_locally_exponentially_stable` et
+  `unstable_of_exists_complex_eigenvalue_re_pos` exigent `ContDiff ℝ 1 f` **globalement**. Le champ
+  réduit d'IWS n'est pas `C¹` en `θ = 0` (terme `γ₁‖θ‖v`), mais il y est Fréchet-différentiable.
+- `lasalle_invariance_principle` exige `f` globalement lipschitzien et ne prouve que
+  l'invariance **positive** de l'ensemble ω-limite : l'ensemble `M` doit absorber tous les
+  sous-ensembles positivement invariants de `{∇V·f = 0}`.
 
 ## Correspondance Annexe A ↔ Lean
 
@@ -87,7 +112,11 @@ n'est pas traité ici.
 
 ## Dépendances logiques du théorème final
 
-Vérifié le 25 novembre 2026 (Lean `v4.33.1`, mathlib `v4.33.1`), avec `lake build` réussi :
+Vérifié le 26 novembre 2026 (Lean `v4.36.0`, mathlib `v4.36.0`), avec `lake build` réussi.
+L'audit complet (`scripts/AuditAxioms.lean`, sortie dans `audits/`) couvre les 438 théorèmes
+des modules `IWS.*` : axiomes `{propext, Classical.choice, Quot.sound}`, aucun `sorryAx`.
+La version certifiée précédente (Lean `v4.33.1`) est conservée sous le tag
+`annex-a-certified-v4.33.1`, avec le même résultat d'audit (438 théorèmes).
 
 ```lean
 import IWS
@@ -101,3 +130,21 @@ empruntés (Sherman-Morrison et Carathéodory, dans `IWS/Vendor/`) sont dans la 
 transitive du théorème : ils sont donc couverts par cette vérification. Une recherche
 textuelle de `sorry`, `admit`, `axiom`, `native_decide`, `implemented_by` et `@[extern]` dans `IWS/`
 ne renvoie rien.
+
+## Migration Lean 4.33.1 → 4.36.0 (26 novembre 2026)
+
+La migration a été faite sur la branche `experiment/leanforcontrol`. Aucun énoncé, aucune
+définition et aucune hypothèse n'ont été modifiés. Seules quatre preuves ont été adaptées :
+
+| Fichier | Cause | Adaptation |
+|---|---|---|
+| `IWS/Vendor/Caratheodory/Picard.lean` (×2) | `Set.Subset.eventuallyLE` n'existe plus | `Filter.EventuallySubset.of_subset` |
+| `IWS/Core/VectorFieldBundle.lean` | signature de `measurable_pi_lambda` modifiée | `measurable_pi_iff.mpr` |
+| `IWS/Core/NonExplosion/DiniBounds.lean` | dépassement de `whnf` (`tau_eq_variationOfConstants`) | `set_option maxHeartbeats 800000 in` |
+| `IWS/Core/NonExplosion/FiniteHorizonExistence.lean` | dépassement de `whnf` (`tau_eq_variationOfConstants_on`) | `set_option maxHeartbeats 800000 in` |
+
+**Dette de performance (non mathématique).** Les deux dépassements portent sur le même
+raisonnement de variation de la constante, dans sa version globale puis locale. Cela suggère
+une cause commune d'élaboration ou de réduction, plutôt qu'une difficulté de preuve. La
+validité logique n'est pas en cause, l'audit axiomatique étant inchangé. La cause n'a pas
+encore été identifiée.

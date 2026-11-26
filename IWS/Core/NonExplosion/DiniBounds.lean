@@ -73,6 +73,9 @@ theorem hasDerivAt_tau_of_volterra (G : Graph N) (alpha beta : ℝ)
 
 /-! ### Variation de la constante pour `τ_i` -/
 
+-- PERF (migration Lean 4.36.0, 26/11/2026) : dépassement de `whnf` à 200000 heartbeats
+-- sous mathlib v4.36.0 ; cause commune non encore identifiée (cf. README, dette de performance).
+set_option maxHeartbeats 800000 in
 /-- **Variation de la constante pour `τ̇_i=α\tanh((ÃH)_i)-βτ_i`** : le long d'une trajectoire de
 Carathéodory dont `τ_i` satisfait l'équation intégrale associée à `F_A_tau`, `τ_i` satisfait la
 représentation explicite

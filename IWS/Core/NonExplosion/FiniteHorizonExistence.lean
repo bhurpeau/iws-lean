@@ -517,6 +517,9 @@ tout rayon `R` de continuation : c'est elle qui remplace le faux contrôle
 `Γ(τ)≲γ₀+γ₁R` (utilisé dans `boundL`, source du terme `gamma1·(R+1)²`) par le vrai contrôle
 `Γ(τ_i(t))≤γ₀+γ₁·max(‖τ_i(t0)‖,α√d/β)`, une constante fixée dès `t0,x0,α,β`. -/
 
+-- PERF (migration Lean 4.36.0, 26/11/2026) : dépassement de `whnf` à 200000 heartbeats
+-- sous mathlib v4.36.0 ; cause commune non encore identifiée (cf. README, dette de performance).
+set_option maxHeartbeats 800000 in
 /-- Variante LOCALE de `tau_eq_variationOfConstants` (`DiniBounds.lean`) : `hzH`/`hztau` en
 `ContinuousOn (Icc t0 t)`, `hvolterra` restreinte à `Icc t0 t` (avec `t0 ≤ t`) ; conclusion
 identique, PONCTUELLE au point `t` seul (aucune restriction n'apparaît dans l'énoncé de sortie).

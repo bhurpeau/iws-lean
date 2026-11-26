@@ -228,7 +228,7 @@ theorem dist_caratheodoryPicardCM_le
       exact mul_nonneg hs dist_nonneg
     have h_int_ab : IntegrableOn (fun s ↦ ℓ s * dist γ₁ γ₂) (Ι a b) volume :=
       intervalIntegrable_iff.mp (hℓ.mul_const (dist γ₁ γ₂))
-    exact setIntegral_mono_set h_int_ab hℓD_nonneg hsub_uIoc.eventuallyLE
+    exact setIntegral_mono_set h_int_ab hℓD_nonneg (Filter.EventuallySubset.of_subset hsub_uIoc)
   have h_step4 : ∫ s in Ι a b, ℓ s * dist γ₁ γ₂ = (∫ s in a..b, ℓ s) * dist γ₁ γ₂ := by
     have h_uIoc_ab : Ι a b = Ioc a b := by rw [uIoc, min_eq_left hab, max_eq_right hab]
     rw [h_uIoc_ab, ← intervalIntegral.integral_of_le hab,
@@ -384,7 +384,7 @@ theorem isCaratheodorySolutionOn_unique_of_small_integral
       exact mul_nonneg hs hM_nonneg
     have h_int_ab : IntegrableOn (fun s ↦ ℓ s * M) (Ι a b) volume :=
       intervalIntegrable_iff.mp (hℓ.mul_const M)
-    exact setIntegral_mono_set h_int_ab hℓM_nonneg hsub_uIoc.eventuallyLE
+    exact setIntegral_mono_set h_int_ab hℓM_nonneg (Filter.EventuallySubset.of_subset hsub_uIoc)
   have h_step4 : ∫ s in Ι a b, ℓ s * M = (∫ s in a..b, ℓ s) * M := by
     have h_uIoc_ab : Ι a b = Ioc a b := by rw [uIoc, min_eq_left hab, max_eq_right hab]
     rw [h_uIoc_ab, ← intervalIntegral.integral_of_le hab,
