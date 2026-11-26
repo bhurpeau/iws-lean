@@ -140,6 +140,11 @@ n'est pas traité ici.
 | Méthode indirecte, branche instable, sous régularité **`C¹` locale** (prolongement plateau) | `LocalLinearization.lean` | `unstable_of_contDiffOn_ball_of_hasEigenvalueRePos` |
 | Chetaev (géométrique et exponentiel) pour un champ **continu et lipschitzien sur une boule** | `LocalChetaev.lean` | `unstable_of_geometric_chetaev_of_lipschitzOnWith`, `unstable_of_exponential_chetaev_of_lipschitzOnWith` |
 | Méthode indirecte, branche instable, sous **différentiabilité ponctuelle** et lipschitzianité locale | `LocalChetaev.lean` | `unstable_of_hasFDerivAt_of_hasEigenvalueRePos` |
+| Unicité sur `[a, b]` des courbes intégrales d'un champ autonome **localement** lipschitzien (espace propre) | `ODEUniqueness.lean` | `eqOn_Icc_of_isIntegralCurveOn_of_locallyLipschitz` |
+
+### Troncature d'une solution de Carathéodory (`IWS/Core/Hybrid/ClampSolution.lean`)
+
+Une solution sur `[a, b]`, seulement continue sur `[a, b]`, coïncide sur `[a, b]` avec une solution continue sur `ℝ` de même donnée initiale (`exists_continuous_eqOn_of_caratheodorySolutionOn_Icc`). Le lemme vaut pour tout champ et regroupe `clampIcc`, `continuous_clampIcc` et `solOn_congr`.
 
 ## Correspondance Annexe C ↔ Lean (en cours)
 
@@ -147,8 +152,11 @@ n'est pas traité ici.
 |---|---|---|
 | Invariance de `Δ` le long du flot (tout graphe, entrée uniforme) : le système sur `Δ` est le réseau de l'Annexe A à un nœud | `IWS/AnnexC/Homogeneous.lean` | `F_A_bundle_liftΔ`, `isCaratheodorySolutionOn_liftΔ`, `eqOn_liftΔ_of_caratheodorySolutionOn`, `inDelta_of_caratheodorySolutionOn` |
 | Rétablissement de `Δ` après une cascade complète : `N` sauts élémentaires instantanés, puis `v⁺ = r_V v` et `p⁺ = r_P Θ` | `IWS/AnnexC/Cascade.lean` | `fullJumpStep_cascadePartial`, `cascade_of_homogeneous_threshold`, `inDelta_after_cascade` |
+| Invariance de `Δ` sur un segment **seulement continu sur l'intervalle** (forme utilisée le long d'une exécution) | `IWS/AnnexC/HomogeneousSegment.lean` | `eqOn_liftΔ_of_caratheodorySolutionOn_continuousOn`, `inDelta_of_caratheodorySolutionOn_continuousOn` |
+| **Invariance de `Δ` le long d'une exécution** (entrée uniforme, `x₀ ∈ Δ`) : pour tout `t` avec `(t, mN)` dans le domaine hybride, `state (mN) t ∈ Δ` ; la cascade qui suit chaque segment `mN` est instantanée. Les états intermédiaires de cascade (`mN + r`, `0 < r < N`) sont exclus | `IWS/AnnexC/DeltaExecution.lean` | `inDelta_of_segment`, `inDelta_period`, `inDelta_segStart_mul`, `segStart_succ_mul_eq`, `inDelta_of_mem_hybridDomain` |
 | Raccord réseau → `field6` entre deux sauts (sans entrée) : la partie structurelle d'une solution du réseau issue de `Δ` est une trajectoire de `field6` | `IWS/AnnexC/Reduction.lean` | `structProj_F_A_bundle`, `isCaratheodorySolutionOn_structProj`, `isTrajectoryOn_field6_of_network` |
 | Réduction exacte sur la diagonale `𝒟` : `field6 ∘ ιD = ιD ∘ field(c = √2)` | `Reduction.lean` | `field6_ιD`, `isTrajectoryOn_field6_ιD` |
+| `field6` localement lipschitzien (origine comprise), unicité de ses trajectoires ; **`𝒟` invariant** (par l'échange et l'unicité, sans existence) et réciproque de C1d : une trajectoire issue de `𝒟` est `ιD ∘ ψ`, `ψ` trajectoire scalaire | `IWS/AnnexC/DiagonalInvariance.lean` | `locallyLipschitz_field6`, `eqOn_of_isTrajectoryOn_field6`, `swapFun_eq_self_iff`, `mem_range_ιD_of_isTrajectoryOn_field6`, `exists_scalar_of_isTrajectoryOn_field6` |
 | Équilibres structurels (`d` quelconque) : `équilibre ⇔ v = 0 ∧ θ = k tanh h ∧ h = ζΛ(h) tanh h` | `IWS/AnnexC/Equilibria.lean` | `structural_F_A_bundle_eq_zero_iff`, `isStructuralEquilibrium_iff` |
 | Amplitude commune des composantes actives, et son équation `x = ζΛ tanh x` | `Equilibria.lean` | `abs_eq_abs_of_isStructuralEquilibrium`, `amplitude_eq_of_isStructuralEquilibrium`, `Real.strictMonoOn_xOverTanh` |
 | Extinction structurelle : `ζ(1+λ) ≤ 1` ⇒ l'origine est le seul équilibre | `Equilibria.lean` | `eq_zero_of_isStructuralEquilibrium` |
@@ -173,8 +181,8 @@ signes des coefficients figurent en hypothèses des théorèmes.
 ## Dépendances logiques du théorème final
 
 Vérifié le 26 novembre 2026 (Lean `v4.36.0`, mathlib `v4.36.0`), avec `lake build` réussi.
-L'audit complet (`scripts/AuditAxioms.lean`, sortie dans `audits/`) couvre les 686 théorèmes
-des modules `IWS.*` (438 pour l'Annexe A, 14 pour l'interopérabilité, 21 pour l'analyse spectrale, 12 pour la linéarisation et Chetaev locaux, 201 pour l'Annexe C, `tanh` compris) : axiomes `{propext, Classical.choice, Quot.sound}`, aucun `sorryAx`.
+L'audit complet (`scripts/AuditAxioms.lean`, sortie dans `audits/`) couvre les 706 théorèmes
+des modules `IWS.*` (438 pour l'Annexe A, 14 pour l'interopérabilité, 21 pour l'analyse spectrale, 12 pour la linéarisation et Chetaev locaux, 2 pour l'unicité et la troncature génériques, 219 pour l'Annexe C, `tanh` compris) : axiomes `{propext, Classical.choice, Quot.sound}`, aucun `sorryAx`.
 La version certifiée précédente (Lean `v4.33.1`) est conservée sous le tag
 `annex-a-certified-v4.33.1`, avec le même résultat d'audit (438 théorèmes).
 
