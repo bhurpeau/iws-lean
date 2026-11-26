@@ -4,6 +4,7 @@ import IWS.AnnexC.Equilibria
 import IWS.AnnexC.GlobalExtinction
 import IWS.AnnexC.Homogeneous
 import IWS.AnnexC.PlanarSystem
+import IWS.AnnexC.PressureWell
 import IWS.AnnexC.Reduction
 import IWS.AnnexC.ScalarSystem
 import IWS.AnnexC.Symmetry

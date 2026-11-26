@@ -154,6 +154,7 @@ n'est pas traité ici.
 | Extinction structurelle : `ζ(1+λ) ≤ 1` ⇒ l'origine est le seul équilibre | `Equilibria.lean` | `eq_zero_of_isStructuralEquilibrium` |
 | **Extinction dynamique globale** pour `λ = 0`, `ζ < 1` : toute trajectoire `(h, v, θ) → 0` (Lyapunov, compact invariant, troncature, LaSalle, filtre stable) | `IWS/AnnexC/GlobalExtinction.lean` | `lie_Vext`, `isForwardInvariant_OmegaSet`, `tendsto_hv_zero`, `tendsto_zero_of_stable_filter`, `tendsto_zero_of_lam_zero` |
 | Seuil `τ_ign` de la raideur effective `m(r) - ζ` ; `τ_ign = 1/√7` aux paramètres de référence | `Equilibria.lean` | `mpar_eq_zeta_iff`, `mpar_tauIgn`, `zeta_lt_mpar_of_lt_tauIgn`, `mpar_lt_zeta_of_tauIgn_lt`, `tauIgn_reference` |
+| Pression et « puits » : l'origine est un vrai équilibre hybride ; un équilibre structurel actif est un **régime hybride périodique** (flot de durée `Δ_p`, puis cascade, puis retour exact) | `IWS/AnnexC/PressureWell.lean` | `F_A_bundle_liftΔ_zero`, `eqOn_network_wellTraj`, `wellReturn`, `wellStep`, `well_periodic` |
 | Système scalaire `(x, v, ϑ)` (`d = 1` si `c = 1`, réduction sur `𝒟` si `c = √2`, forçage `u`) | `IWS/AnnexC/ScalarSystem.lean` | `field`, `fieldPlus`, `jac`, `hasFDerivAt_fieldPlus` |
 | Stabilité locale de l'origine (`ζ < 1`) | `ScalarSystem.lean` | `locallyExponentiallyStable_origin` |
 | Instabilité de l'origine (`ζ > 1`) | `ScalarSystem.lean` | `unstable_origin` |
@@ -172,8 +173,8 @@ signes des coefficients figurent en hypothèses des théorèmes.
 ## Dépendances logiques du théorème final
 
 Vérifié le 26 novembre 2026 (Lean `v4.36.0`, mathlib `v4.36.0`), avec `lake build` réussi.
-L'audit complet (`scripts/AuditAxioms.lean`, sortie dans `audits/`) couvre les 673 théorèmes
-des modules `IWS.*` (438 pour l'Annexe A, 14 pour l'interopérabilité, 21 pour l'analyse spectrale, 12 pour la linéarisation et Chetaev locaux, 188 pour l'Annexe C, `tanh` compris) : axiomes `{propext, Classical.choice, Quot.sound}`, aucun `sorryAx`.
+L'audit complet (`scripts/AuditAxioms.lean`, sortie dans `audits/`) couvre les 686 théorèmes
+des modules `IWS.*` (438 pour l'Annexe A, 14 pour l'interopérabilité, 21 pour l'analyse spectrale, 12 pour la linéarisation et Chetaev locaux, 201 pour l'Annexe C, `tanh` compris) : axiomes `{propext, Classical.choice, Quot.sound}`, aucun `sorryAx`.
 La version certifiée précédente (Lean `v4.33.1`) est conservée sous le tag
 `annex-a-certified-v4.33.1`, avec le même résultat d'audit (438 théorèmes).
 
