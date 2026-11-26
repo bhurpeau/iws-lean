@@ -84,7 +84,7 @@ theorem contDiff_Gres (hlam : 0 ≤ lam) {n : WithTop ℕ∞} : ContDiff ℝ n (
     (contDiff_fst.mul contDiff_const)))).sub (contDiff_const.mul (contDiff_tanhc.comp contDiff_snd))
 
 /-- La dérivée partielle en `x`, le long de la droite `t ↦ (g, t)`. -/
-private lemma fderiv_Gres_inr (hlam : 0 ≤ lam) (g : ℝ) :
+lemma fderiv_Gres_inr (hlam : 0 ≤ lam) (g : ℝ) :
     fderiv ℝ (Gres lam α β ζ w) (g, 0) (0, 1) =
       mparDeriv lam (√2 / β * (α * tanh 0 + g * w)) * (√2 / β * α) := by
   have hL := ((contDiff_Gres (α := α) (β := β) (ζ := ζ) (w := w) hlam (n := 1)).differentiable
@@ -101,7 +101,7 @@ private lemma fderiv_Gres_inr (hlam : 0 ≤ lam) (g : ℝ) :
   rw [this]; simp only [Real.tanh_zero]; ring
 
 /-- La dérivée partielle en `g`, le long de la droite `t ↦ (t, 0)`. -/
-private lemma fderiv_Gres_inl (hlam : 0 ≤ lam) (g : ℝ) :
+lemma fderiv_Gres_inl (hlam : 0 ≤ lam) (g : ℝ) :
     fderiv ℝ (Gres lam α β ζ w) (g, 0) (1, 0) =
       mparDeriv lam (√2 / β * (α * tanh 0 + g * w)) * (√2 / β * w) := by
   have hL := ((contDiff_Gres (α := α) (β := β) (ζ := ζ) (w := w) hlam (n := 1)).differentiable
@@ -143,13 +143,13 @@ lemma GxCrit_neg (hlam : 0 ≤ lam) (hlow : 1 < ζ * (1 + lam)) (hhigh : ζ < 1)
   have := sqrt2_pos
   exact mul_neg_of_neg_of_pos (m1_neg hlam hlow hhigh) (by positivity)
 
-private lemma fderiv_inr (hlam : 0 ≤ lam) (hβ : 0 < β) (hw : 0 < w) :
+lemma fderiv_inr (hlam : 0 ≤ lam) (hβ : 0 < β) (hw : 0 < w) :
     (fderiv ℝ (Gres lam α β ζ w) (critPt lam β ζ w) ∘L .inr ℝ ℝ ℝ) 1 = GxCrit lam α β ζ := by
   have := fderiv_Gres_inr (α := α) (β := β) (ζ := ζ) (w := w) hlam (gCrit lam β ζ w)
   rw [r_crit hβ hw] at this
   exact this
 
-private lemma fderiv_inl (hlam : 0 ≤ lam) (hβ : 0 < β) (hw : 0 < w) :
+lemma fderiv_inl (hlam : 0 ≤ lam) (hβ : 0 < β) (hw : 0 < w) :
     (fderiv ℝ (Gres lam α β ζ w) (critPt lam β ζ w) ∘L .inl ℝ ℝ ℝ) 1 = GgCrit lam β ζ w := by
   have := fderiv_Gres_inl (α := α) (β := β) (ζ := ζ) (w := w) hlam (gCrit lam β ζ w)
   rw [r_crit hβ hw] at this
