@@ -25,6 +25,7 @@ import IWS.AnnexC.ScalarSymmetry
 import IWS.AnnexC.ScalarSystem
 import IWS.AnnexC.Symmetry
 import IWS.AnnexC.WellIteration
+import IWS.AnnexD.ForcedBranch
 import IWS.AnnexD.ForcedSystem
 import IWS.AnnexD.RestInvariance
 import IWS.AnnexD.RestStability

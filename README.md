@@ -203,12 +203,14 @@ de l'Annexe A n'est revendiqué pour ce forçage.
 | Système réduit forcé (D0) | D | `IWS/AnnexD/ForcedSystem.lean` | `forcedParams`, `locallyLipschitz_field`, `eqOn_of_isTrajectoryOn_field` |
 | Le repos exact reste invariant, `prop:D-repos-invariant`, pour toute intensité `g` ; la trace converge vers `gw/β` (D1) | D | `IWS/AnnexD/RestInvariance.lean` | `eq_restState_of_isTrajectoryOn`, `isForwardInvariant_rest`, `tendsto_rest` |
 | Perte de stabilité du repos : `g_c = βτ_ign/(√2 w)`, `r₀(g) < τ_ign ⇔ g < g_c` ; repos **localement exponentiellement stable** pour `0 ≤ g < g_c`, **instable** pour `g > g_c` (dynamique non linéaire ; `1/(1+λ) < ζ < 1`, `β, w > 0`, `γ₀ > 0`) (D2) | D | `IWS/AnnexD/RestStability.lean` | `gCrit`, `r0_lt_tauIgn_iff`, `locallyExponentiallyStable_rest_of_lt_gc`, `unstable_rest_of_gc_lt` |
+| La trace n'est pas épinglée au seuil : `m(r*) = ζ tanh x*/x*`, donc `m(r*) < ζ` (D4 ; le développement `ζ - ζx²/3 + O(x⁴)` n'est pas formalisé) | D | `IWS/AnnexD/ForcedBranch.lean` | `mpar_eq_zeta_tanh_div`, `mpar_lt_zeta_of_equilibrium` |
+| Jacobien sur une branche forcée et signe des coefficients : `sech² x < tanh x/x` (`x ≠ 0`), `κ* > 0`, `b* < 0`, `a₂, a₁, a₀ > 0` sur la branche antiparallèle, `a₂a₁ - a₀ = Γ²β + Γβ² + Γκ + αb*s*` (D3) | D | `IWS/AnnexD/ForcedBranch.lean` | `sech_sq_lt_tanh_div`, `kappa_pos_of_equilibrium`, `charCoeffs_pos_of_resistant`, `routhHurwitz_gap_eq`, `locallyExponentiallyStable_of_resistant` |
 
 ## Dépendances logiques du théorème final
 
 Vérifié le 26 novembre 2026 (Lean `v4.36.0`, mathlib `v4.36.0`), avec `lake build` réussi.
-L'audit complet (`scripts/AuditAxioms.lean`, sortie dans `audits/`) couvre les 797 théorèmes
-des modules `IWS.*` (438 pour l'Annexe A, 14 pour l'interopérabilité, 35 pour l'analyse spectrale, 12 pour la linéarisation et Chetaev locaux, 2 pour l'unicité et la troncature génériques, 276 pour l'Annexe C, `tanh` compris, 20 pour l'Annexe D) : axiomes `{propext, Classical.choice, Quot.sound}`, aucun `sorryAx`.
+L'audit complet (`scripts/AuditAxioms.lean`, sortie dans `audits/`) couvre les 808 théorèmes
+des modules `IWS.*` (438 pour l'Annexe A, 14 pour l'interopérabilité, 35 pour l'analyse spectrale, 12 pour la linéarisation et Chetaev locaux, 2 pour l'unicité et la troncature génériques, 276 pour l'Annexe C, `tanh` compris, 31 pour l'Annexe D) : axiomes `{propext, Classical.choice, Quot.sound}`, aucun `sorryAx`.
 La version certifiée précédente (Lean `v4.33.1`) est conservée sous le tag
 `annex-a-certified-v4.33.1`, avec le même résultat d'audit (438 théorèmes).
 
