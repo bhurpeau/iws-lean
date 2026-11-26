@@ -10,16 +10,21 @@ Carathéodory (`IWS/Vendor/Caratheodory.lean`, seulement mesurable en `t`) : c'e
 l'écart qu'exige le .tex — « toute entrée mesurable essentiellement bornée », pas nécessairement
 continue (`IWS_ANNEXE_A.tex`, prop:A-existence-unicite-locale).
 
-Ce premier incrément pose l'hypothèse `IsCaratheodoryPicardLindelof` (analogue Carathéodory de
-`IsPicardLindelof`) et établit l'intégrabilité de l'intégrande du futur opérateur de Picard
-restreint en boule. `FunSpace` (l'espace des courbes `L`-lipschitziennes proches de `x₀`) et
-toute son API de base (`compProj`, `mem_closedBall`, l'espace métrique complet induit) sont
-réutilisés TELS QUELS depuis mathlib : rien là-dedans ne suppose la continuité en `t` de `f`,
-donc rien n'a besoin d'être porté. Seule la partie qui repose sur `ContinuousOn`-en-`t`
-(`continuousOn_comp_compProj`, `intervalIntegrable_comp_compProj`, `next`, et tout ce qui en
-découle par récurrence/contraction) a besoin d'un remplacement Carathéodory — cet incrément
-couvre le premier maillon de cette chaîne ; `next` et la contraction suivront dans un incrément
-séparé, plus lourd. -/
+Le fichier pose l'hypothèse `IsCaratheodoryPicardLindelof` (analogue Carathéodory de
+`IsPicardLindelof`) et en déduit l'existence-unicité locale. `FunSpace` (l'espace des courbes
+`L`-lipschitziennes proches de `x₀`) et toute son API de base (`compProj`, `mem_closedBall`,
+l'espace métrique complet induit) sont réutilisés TELS QUELS depuis mathlib : rien là-dedans ne
+suppose la continuité en `t` de `f`, donc rien n'a besoin d'être porté. Seule la partie qui
+repose sur `ContinuousOn`-en-`t` a reçu un remplacement Carathéodory :
+
+* `intervalIntegrable_comp_compProj` : intégrabilité de l'intégrande ;
+* `next` : l'opérateur de Picard restreint en boule, et `isFixedPt_next_iff` ;
+* `dist_iterate_next_apply_le`, `exists_contractingWith_iterate_next` : un itéré de `next` est
+  contractant ;
+* `exists_isFixedPt_next`, `next_fixedPt_unique` : point fixe, unique ;
+* `exists_eq_forall_mem_Icc_eq_caratheodoryPicard`, `eqOn_of_isCaratheodorySolutionOn` :
+  existence et unicité locales de la solution de Carathéodory, puis les formes dérivées
+  `exists_ae_hasDerivWithinAt` et `exists_continuous_ae_hasDerivWithinAt`. -/
 
 namespace IWS
 
