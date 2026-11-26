@@ -95,6 +95,15 @@ Restrictions connues, à traiter dans des modules d'interopérabilité :
 | `prop:A-absence-zenon` | `NonExplosion/NonZenoAndBounds.lean`, `Hybrid/WellPosedness.lean` | `isNonZeno_of_caratheodory_steps` (cas `K_T>0` et `K_T=0`) |
 | `prop:A-execution-hybride-unique` | `Hybrid/WellPosedness.lean`, `Hybrid/Existence.lean` | `exists_unique_caratheodoryExecution`, `hybridDomain_eq`, `eq_on_hybridDomain` |
 
+### Interopérabilité avec LeanForControl (`IWS/Interop/LeanForControl.lean`)
+
+| Pont | Résultat principal |
+|---|---|
+| Solution de Carathéodory ⇒ courbe intégrale (intégrande continue) | `isIntegralCurveOn_Icc_of_isCaratheodorySolutionOn`, variante `…_Ici_…` |
+| Solution de Carathéodory ⇒ trajectoire d'un système autonome `ẋ = g(x)`, `g` continue | `isTrajectoryOn_Icc_of_isCaratheodorySolutionOn`, variante `…_Ici_…` |
+| Changement d'espace d'état par `L : E ≃L[ℝ] F` | `ContinuousSystem.mapEquiv`, `isTrajectoryOn_mapEquiv_iff` |
+| Invariance de la stabilité par ce changement | `stable_mapEquiv_iff`, `unstable_mapEquiv_iff`, `locallyExponentiallyStable_mapEquiv_iff` |
+
 Note : l'unicité est énoncée pour les exécutions *de Carathéodory* (`IsCaratheodoryExecution` :
 segments continus solutions de l'équation intégrale). Le prédicat plus faible `IsFlowSegment`
 (dérivée seulement presque partout) n'assure pas l'unicité — une fonction de type escalier de
@@ -113,8 +122,8 @@ n'est pas traité ici.
 ## Dépendances logiques du théorème final
 
 Vérifié le 26 novembre 2026 (Lean `v4.36.0`, mathlib `v4.36.0`), avec `lake build` réussi.
-L'audit complet (`scripts/AuditAxioms.lean`, sortie dans `audits/`) couvre les 438 théorèmes
-des modules `IWS.*` : axiomes `{propext, Classical.choice, Quot.sound}`, aucun `sorryAx`.
+L'audit complet (`scripts/AuditAxioms.lean`, sortie dans `audits/`) couvre les 452 théorèmes
+des modules `IWS.*` (438 pour l'Annexe A, 14 pour l'interopérabilité) : axiomes `{propext, Classical.choice, Quot.sound}`, aucun `sorryAx`.
 La version certifiée précédente (Lean `v4.33.1`) est conservée sous le tag
 `annex-a-certified-v4.33.1`, avec le même résultat d'audit (438 théorèmes).
 
