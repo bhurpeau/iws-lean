@@ -1,7 +1,21 @@
 # IWS
 
-Traduction en Lean 4 / mathlib de la preuve formelle de l'Annexe A d'IWS (*Inner World
-System*), en suivant pas à pas la dérivation mathématique du `.tex` source, sans raccourci.
+Formalisation en Lean 4 / mathlib des annexes mathématiques d'IWS (*Inner World System*),
+en suivant pas à pas la dérivation des sources `.tex` (`tex/`), sans raccourci. Trois annexes
+sont certifiées :
+
+- **Annexe A** : bien-posé du système hybride (existence et unicité des exécutions de
+  Carathéodory, absence d'explosion et de Zénon). Tag `annex-a-certified-v4.33.1`.
+- **Annexe C** : réductions exactes (invariance de `Δ` et de `𝒟`, cascades), équilibres
+  structurels, stabilité locale, extinction globale, puits, réduction modale à graphe figé.
+  Tag `annex-c-certified-v4.36.0`.
+- **Annexe D** : système réduit forcé, seuil `g_c`, naissance transcritique de la branche
+  résistante, condition spectrale de Hopf, couplage mutuel, seuil de compétition,
+  appropriation.
+
+Les tables de correspondance ci-dessous relient chaque section du manuscrit aux fichiers et
+théorèmes Lean. Elles distinguent les résultats démontrés des résultats numériques
+(`[PROP-NUM]`), qui ne sont pas certifiés.
 
 ## Sources externes
 
@@ -10,7 +24,7 @@ qui ne sont pas — ou pas encore — dans mathlib, plutôt que de les redémont
 Les fichiers concernés portent chacun leur propre en-tête de provenance ; ce qui suit en est
 le résumé.
 
-### Sherman-Morrison (`IWS/Core/ShermanMorrison.lean`)
+### Sherman-Morrison (`IWS/Vendor/ShermanMorrison.lean`)
 
 Preuve formelle du théorème de Sherman-Morrison (inversion d'une matrice sous perturbation de
 rang 1), utilisée pour les résultats de régularité du préconditionneur `M(τ)` (Annexe A,
@@ -29,9 +43,11 @@ rang 1), utilisée pour les résultats de régularité du préconditionneur `M(�
 Théorie de l'existence-unicité pour les EDO de Carathéodory (mesurables en `t`, pas
 nécessairement continues), absente de mathlib (qui ne fournit que Picard-Lindelöf classique,
 continu en `t`). Sert de brique de base pour formaliser l'existence-unicité *locale* de la
-trajectoire hybride (Annexe A, « Existence et unicité locale »), via une adaptation
-ball-restreinte (en cours) combinant ce matériel avec le motif de restriction en boule de
-`IsPicardLindelof` de mathlib.
+trajectoire hybride (Annexe A, « Existence et unicité locale »). L'adaptation restreinte en
+boule, qui combine ce matériel avec le motif de restriction en boule de `IsPicardLindelof` de
+mathlib, est achevée dans `IWS/Core/CaratheodoryPicardLindelof.lean` : opérateur de Picard
+`next`, contraction d'un itéré, point fixe unique et existence-unicité locale
+(`exists_eq_forall_mem_Icc_eq_caratheodoryPicard`, `eqOn_of_isCaratheodorySolutionOn`).
 
 - Dépôt source : [`mcdoll/DynamicalSystems`](https://github.com/mcdoll/DynamicalSystems)
 - Branche : `AdoHaha/DynamicalSystems:feat/caratheodory`
@@ -57,8 +73,8 @@ Références mathématiques citées dans les fichiers eux-mêmes :
 ### LeanForControl (dépendance externe épinglée, non vendorée)
 
 Théorie de la stabilité des systèmes continus : méthode indirecte de Lyapunov (linéarisation),
-Chetaev, LaSalle, équations de Lyapunov matricielles. Destinée aux Annexes C et D (stabilité
-des équilibres des systèmes réduits). Elle est requise dans `lakefile.toml`, épinglée, et
+Chetaev, LaSalle, équations de Lyapunov matricielles. Utilisée pour les Annexes C et D
+(stabilité des équilibres des systèmes réduits). Elle est requise dans `lakefile.toml`, épinglée, et
 n'est pas copiée dans ce dépôt.
 
 - Dépôt : [`AnandGokhale/LeanForControl`](https://github.com/AnandGokhale/LeanForControl)
