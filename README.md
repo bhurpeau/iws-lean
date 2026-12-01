@@ -39,6 +39,13 @@ n'étend pas le périmètre certifié.
   `23acd16` contre le commit `e9fb1a6` ; une colonne `resolution` y signale les écarts résolus
   depuis dans le manuscrit. Pour retrouver un site du manuscrit harmonisé, se reporter à ce
   tableau plutôt qu'aux numéros de ligne des copies `tex/`.
+- **Actualisation du raccord (G0.9, 1er décembre 2026).** Le tableau historique est conservé.
+  Les sites qu'il cite sont recalculés dans le manuscrit harmonisé courant par
+  `audits/G0/G0_09_controls/lean_sites_check.py` (dépôt IWS ; sortie `lean_sites_final.csv`) :
+  les labels cités y sont tous présents, et les plages de lignes y sont reportées. Les
+  actualisations documentaires de ce dépôt sont faites sur des branches dédiées
+  (`g0.8-d/documentation`, puis `g0.9/documentation`), sans modifier `main` ni le tag de
+  certification.
 
 ## Sources externes
 
@@ -281,7 +288,11 @@ Statuts : **D** démontré ; **P** démontré pour une partie de l'énoncé ; **
 
 Vérifié le 26 novembre 2026 (Lean `v4.36.0`, mathlib `v4.36.0`), avec `lake build` réussi.
 L'audit complet (`scripts/AuditAxioms.lean`, sortie dans `audits/`) couvre les 905 théorèmes
-des modules `IWS.*` (438 pour l'Annexe A, 14 pour l'interopérabilité, 35 pour l'analyse spectrale, 12 pour la linéarisation et Chetaev locaux, 2 pour l'unicité et la troncature génériques, 276 pour l'Annexe C, `tanh` compris, 124 pour l'Annexe D, `tanhc`, condition spectrale de Hopf et restes de Taylor en grand O compris) : axiomes `{propext, Classical.choice, Quot.sound}`, aucun `sorryAx`.
+des modules `IWS.*` (438 pour l'Annexe A, 14 pour l'interopérabilité, 35 pour l'analyse spectrale, 12 pour la linéarisation et Chetaev locaux, 2 pour l'unicité et la troncature génériques, 276 pour l'Annexe C, `tanh` compris, 128 pour l'Annexe D, `tanhc`, condition spectrale de Hopf et restes de Taylor en grand O compris) : axiomes `{propext, Classical.choice, Quot.sound}`, aucun `sorryAx`.
+*Correction documentaire (1er décembre 2026)* : le sous-total de l'Annexe D indiquait 124 ; les
+quatre théorèmes ajoutés au commit `e9fb1a6` (`isBigO_tanhc`, `isBigO_pow_succ_of_hasDerivAt`,
+`marginality_expansion`, `isBigO_xRes`) n'y avaient pas été comptés. Le total de 905 est
+inchangé et la ventilation somme désormais à 905 (438 + 14 + 35 + 12 + 2 + 276 + 128).
 La version certifiée précédente (Lean `v4.33.1`) est conservée sous le tag
 `annex-a-certified-v4.33.1`, avec le même résultat d'audit (438 théorèmes).
 
