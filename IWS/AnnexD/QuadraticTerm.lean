@@ -10,11 +10,19 @@ Annexe D, § « Développement à l'ordre deux ». Le manuscrit écrit
   `c₂ = -(a_xx c₁² + a_xg c₁ + a_gg)/a₂`,
   `a₂ = m₁ A`, `a_xx = m₂A²/2 + ζ/3`, `a_xg = m₂ A B`, `a_gg = m₂ B²/2`.
 
+Notation (précision du 1er décembre 2026, sans effet sur les énoncés) : `a₂ = m₁ A` est le
+coefficient en `x` du développement de `G`, c'est-à-dire `GxCrit` (`ResistantBranch.lean`) ;
+il est noté `a_x` dans le manuscrit harmonisé. Il est distinct du coefficient `a₂` du
+polynôme caractéristique de Routh–Hurwitz (`ForcedBranch.lean`). Aucun identifiant n'est
+renommé.
+
 ## Résultats
 
-* `quad_cancel` : comme `A c₁ + B = 0`, les termes en `m₂ = m''(r_c)` s'annulent,
-  `a_xx c₁² + a_xg c₁ + a_gg = ζ c₁²/3`, d'où la forme close `c₂ = -ζ c₁²/(3 m₁ A)`
-  (`c2_eq_closed`). Elle est strictement positive (`c2_pos`) ;
+* `quad_cancel` : identité algébrique sur `ℝ`, sous la seule hypothèse `A c₁ + B = 0` : les
+  termes en `m₂ = m''(r_c)` s'annulent, `a_xx c₁² + a_xg c₁ + a_gg = ζ c₁²/3` ;
+* `c2_eq_closed` : sous `α > 0`, `β > 0` et `GxCrit ≠ 0`, la formule du manuscrit égale la forme
+  close `c₂ = -ζ c₁²/(3 m₁ A)` ;
+* `c2_pos` : `c₂ > 0` sous `ζ > 0`, `w ≠ 0`, `α > 0` et `GxCrit < 0` ;
 * `hasDerivAt_deriv_xRes` : `xRes''(g_c) = 2 c₂`. La preuve dérive deux fois `G(g, xRes g) = 0`.
   Le long de la branche, la norme de trace a une dérivée **nulle** en `g_c`
   (`r'(g_c) = √2/β · (α c₁ + w) = 0`), ce qui élimine `m''` ;
@@ -84,7 +92,7 @@ theorem c2_eq_closed (hα : 0 < α) (hβ : 0 < β) (hGx : GxCrit lam α β ζ �
   simp only [c₁]
   field_simp
 
-/-- `c₂ > 0` (pour `ζ > 0`, `w ≠ 0` et `∂ₓG < 0`). -/
+/-- `c₂ > 0` sous `ζ > 0`, `w ≠ 0`, `α > 0` et `GxCrit < 0` (`∂ₓG < 0` au point critique). -/
 theorem c2_pos (hζ : 0 < ζ) (hw : w ≠ 0) (hα : 0 < α) (hGx : GxCrit lam α β ζ < 0) :
     0 < c2 lam α β ζ w := by
   unfold c2

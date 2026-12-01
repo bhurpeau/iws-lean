@@ -17,6 +17,29 @@ Les tables de correspondance ci-dessous relient chaque section du manuscrit aux 
 théorèmes Lean. Elles distinguent les résultats démontrés des résultats numériques
 (`[PROP-NUM]`), qui ne sont pas certifiés.
 
+## Sources `tex/` et manuscrit harmonisé (note du 1er décembre 2026)
+
+Note documentaire. Elle ne modifie aucun énoncé, aucune définition ni aucune preuve, et
+n'étend pas le périmètre certifié.
+
+- **Rôle historique des copies `tex/`.** Les annexes A à L de `tex/` (ajoutées le
+  23 septembre 2026, commit `4bebae9`) sont l'instantané du manuscrit sur lequel la
+  formalisation a été conduite et certifiée. Les tables de correspondance ci-dessous renvoient
+  à leurs sections. Elles sont conservées telles quelles et ne sont pas synchronisées avec le
+  manuscrit actuel : les remplacer romprait la traçabilité de la certification. Elles n'ont pas
+  d'équivalent versionné dans le dépôt IWS, dont l'historique commence le 27 novembre 2026, et
+  diffèrent de son état de référence `g0-baseline` (`c74fa04`).
+- **Référence de certification.** Les résultats certifiés sont ceux du commit `e9fb1a6`
+  (tag `annex-d-certified-v4.36.0`), qui reste la référence de la certification historique.
+- **Raccord avec le manuscrit harmonisé.** L'harmonisation notationnelle G0 du dépôt IWS
+  (branche `harmonisation/g0`) a établi le tableau `notations/lean_crosswalk.csv`, qui relie
+  chaque objet du manuscrit harmonisé (notation, site) aux déclarations Lean de ce dépôt, avec
+  un statut (établie, conditionnelle, non formalisée, indéterminée) et un écart (aucun, notation
+  seule, différence de portée, divergence scientifique potentielle). Il a été établi à l'état IWS
+  `23acd16` contre le commit `e9fb1a6` ; une colonne `resolution` y signale les écarts résolus
+  depuis dans le manuscrit. Pour retrouver un site du manuscrit harmonisé, se reporter à ce
+  tableau plutôt qu'aux numéros de ligne des copies `tex/`.
+
 ## Sources externes
 
 Ce dépôt vendore (copie dans son propre arbre) deux morceaux de mathématiques formalisées
@@ -227,7 +250,7 @@ Statuts : **D** démontré ; **P** démontré pour une partie de l'énoncé ; **
 | Fonction `tanhc = tanh x/x` prolongée par 1 : analytique, `C^∞`, paire, `tanhc'(0) = 0`, `tanhc''(0) = -2/3` (D5a) | D | `IWS/Analysis/Tanhc.lean` | `Real.tanhc`, `Real.contDiff_tanhc`, `Real.mul_tanhc`, `Real.hasDerivAt_tanhc_zero`, `Real.hasDerivAt_deriv_tanhc_zero` |
 | Branche résistante (théorème des fonctions implicites de Mathlib) : `G(g_c, 0) = 0`, `∂ₓG = m₁A ≠ 0`, branche `xRes` unique localement et `C^∞`, `xRes'(g_c) = -w/α`, `xRes < 0` pour `g > g_c`, `xRes > 0` pour `g < g_c` (D5b) ; près de `(g_c, 0)`, équilibre forcé ⇔ `x = 0` ou `x = xRes(g)` (D5c) | D | `IWS/AnnexD/ResistantBranch.lean` | `Gres`, `Gfun_forced_eq`, `Gres_crit`, `xRes`, `eventually_Gres_eq_zero_iff`, `contDiffAt_xRes`, `hasDerivAt_xRes`, `xRes_neg_of_gt`, `xRes_pos_of_lt`, `eventually_equilibrium_iff` |
 | **Naissance transcritique**, `prop:D-bifurcation-transcritique` : près de `(g_c, 0)`, équilibres = `{x = 0} ∪ {x = xRes(g)}`, croisement en `g_c` de pente `-w/α` ; pour `g < g_c` repos stable et branche (`xRes > 0`) instable, pour `g > g_c` repos instable et branche antiparallèle stable (`a₀ = β·xRes·∂ₓG`, écart RH `Γ_c²β + Γ_cβ² > 0` en `g_c`). Au sens de la structure locale des équilibres et de leur stabilité, sans variété centrale (D6) | D | `IWS/AnnexD/ExchangeStability.lean` | `unstable_branch_of_lt`, `locallyExponentiallyStable_branch_of_gt`, `transcritical_bifurcation` |
-| Terme quadratique : annulation des termes en `m''` (`A c₁ + B = 0`), forme close `c₂ = -ζc₁²/(3m₁A) > 0` ; `xRes''(g_c) = 2c₂` (la norme de trace a une dérivée nulle en `g_c` le long de la branche) ; `xRes(g) = c₁δ + c₂δ² + O(δ³)` (D10). La valeur `0.3220` relève de `[PROP-NUM]` | D | `IWS/AnnexD/QuadraticTerm.lean`, `IWS/Analysis/TaylorBigO.lean` | `quad_cancel`, `c2_eq_closed`, `c2_pos`, `hasDerivAt_deriv_xRes`, `isLittleO_xRes`, `isBigO_xRes`, `isBigO_pow_succ_of_hasDerivAt` |
+| Terme quadratique : annulation des termes en `m''` (`quad_cancel`, identité algébrique sous la seule hypothèse `A c₁ + B = 0`), forme close `c₂ = -ζc₁²/(3m₁A)` (`c2_eq_closed`, sous `α > 0`, `β > 0`, `GxCrit ≠ 0`) ; `c₂ > 0` sous `ζ > 0`, `w ≠ 0`, `α > 0`, `GxCrit < 0` (`c2_pos`) ; `xRes''(g_c) = 2c₂` (la norme de trace a une dérivée nulle en `g_c` le long de la branche) ; `xRes(g) = c₁δ + c₂δ² + O(δ³)` (D10). La valeur `0.3220` relève de `[PROP-NUM]` | D | `IWS/AnnexD/QuadraticTerm.lean`, `IWS/Analysis/TaylorBigO.lean` | `quad_cancel`, `c2_eq_closed`, `c2_pos`, `hasDerivAt_deriv_xRes`, `isLittleO_xRes`, `isBigO_xRes`, `isBigO_pow_succ_of_hasDerivAt` |
 | La trace n'est pas épinglée au seuil : `m(r*) = ζ tanh x*/x*`, donc `m(r*) < ζ`, et `m(r*) = ζ - (ζ/3)x*² + O(x*⁴)` uniformément (`tanhc x = 1 - x²/3 + O(x⁴)`) (D4) | D | `IWS/AnnexD/ForcedBranch.lean`, `IWS/AnnexD/MarginalityExpansion.lean`, `IWS/Analysis/Tanhc.lean` | `mpar_eq_zeta_tanh_div`, `mpar_lt_zeta_of_equilibrium`, `Real.isBigO_tanhc`, `marginality_expansion` |
 | Jacobien sur une branche forcée et signe des coefficients : `sech² x < tanh x/x` (`x ≠ 0`), `κ* > 0`, `b* < 0`, `a₂, a₁, a₀ > 0` sur la branche antiparallèle, `a₂a₁ - a₀ = Γ²β + Γβ² + Γκ + αb*s*` (D3) | D | `IWS/AnnexD/ForcedBranch.lean` | `sech_sq_lt_tanh_div`, `kappa_pos_of_equilibrium`, `charCoeffs_pos_of_resistant`, `routhHurwitz_gap_eq`, `locallyExponentiallyStable_of_resistant` |
 | Condition de Hopf (algébrique) : si `a₂a₁ = a₀` et `a₁ > 0`, le spectre est exactement `{-a₂, ±i√a₁}`, `ω_H = √a₁`. Énoncé **spectral** : transversalité, coefficient de Lyapunov et orbites périodiques non traités (D7) | D | `IWS/Analysis/HopfSpectral.lean` | `boundary_roots_iff`, `hopf_spectral_condition`, `exists_eigenvector_I_omegaH` |
@@ -241,7 +264,15 @@ Statuts : **D** démontré ; **P** démontré pour une partie de l'énoncé ; **
 **Écarts et corrections signalés.**
 * Seuil de compétition : le manuscrit écrit `min_{x>0}` alors que ce minimum n'existe pas
   toujours. La formalisation utilise l'infimum `ζ_inf(k)` et démontre l'équivalence attendue
-  dans le régime `ζ < 1`.
+  dans le régime `ζ < 1`. *Actualisation (1er décembre 2026)* : constat historique, relatif à la
+  copie `tex/` ; le manuscrit harmonisé emploie désormais `ζ_inf(k)` et l'énoncé d'existence
+  de la formalisation (IWS, harmonisation G0.7, lot L5, commit `02edfd9`).
+* Terme quadratique (D10) : la copie `tex/` présente l'annulation des contributions au
+  numérateur de `c₂` comme approchée (« They almost cancel ») ; `quad_cancel` établit que les
+  termes en `m''` s'annulent exactement, d'où la forme close `c₂ = -ζc₁²/(3m₁A)`
+  (`c2_eq_closed`). *Actualisation (1er décembre 2026)* : le manuscrit harmonisé intègre cette
+  annulation exacte et la forme close (IWS, G0.8, lot A15, commit `3bb8103`) ; la valeur
+  `0.3220` reste `[PROP-NUM]`.
 * « Transcritique » s'entend au sens de la structure locale des équilibres et de l'échange de
   stabilité linéarisée, sans variété centrale ni forme normale.
 * Condition de Hopf : énoncé spectral uniquement (`hopf_spectral_condition`).
