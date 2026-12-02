@@ -39,6 +39,7 @@ import IWS.AnnexD.QuadraticTerm
 import IWS.AnnexD.ResistantBranch
 import IWS.AnnexD.RestInvariance
 import IWS.AnnexD.RestStability
+import IWS.AnnexG.Equivalence
 import IWS.AnnexG.Executions
 import IWS.AnnexG.Histories
 import IWS.AnnexG.Readouts
