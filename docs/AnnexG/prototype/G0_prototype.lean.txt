@@ -1,0 +1,383 @@
+import Mathlib
+/-! Prototype jetable (hors dépôt), sans `sorry` : relations ancrées, transport, Nerode,
+contre-exemples CE1 et CE2. -/
+open Set
+
+namespace Proto
+variable {E 𝔛 Ex 𝒴 : Type*}
+
+def histMap (Φ : E → 𝔛 → 𝔛) (H : FreeMonoid E) (X : 𝔛) : 𝔛 :=
+  H.toList.foldl (fun x e => Φ e x) X
+
+@[simp] theorem histMap_one (Φ : E → 𝔛 → 𝔛) (X : 𝔛) : histMap Φ 1 X = X := rfl
+
+theorem histMap_mul (Φ : E → 𝔛 → 𝔛) (H₁ H₂ : FreeMonoid E) (X : 𝔛) :
+    histMap Φ (H₁ * H₂) X = histMap Φ H₂ (histMap Φ H₁ X) := by
+  simp [histMap, FreeMonoid.toList_mul, List.foldl_append]
+
+def contClass (H₀ : FreeMonoid E) (𝔅 : Set (FreeMonoid E)) : Set (FreeMonoid E) :=
+  {H | H₀ * H ∈ 𝔅}
+
+theorem contClass_mul (H₀ H₁ : FreeMonoid E) (𝔅 : Set (FreeMonoid E)) :
+    contClass (H₀ * H₁) 𝔅 = contClass H₁ (contClass H₀ 𝔅) := by
+  ext H; simp [contClass, mul_assoc]
+
+@[simp] theorem contClass_univ (H₀ : FreeMonoid E) :
+    contClass H₀ (univ : Set (FreeMonoid E)) = univ := rfl
+
+def IsContinuationClosed (𝔅 : Set (FreeMonoid E)) : Prop := ∀ H₀ ∈ 𝔅, ∀ H ∈ 𝔅, H₀ * H ∈ 𝔅
+
+def ObsEquiv (R : 𝔛 → FreeMonoid E → 𝒴) (𝔅 : Set (FreeMonoid E)) (X Y : 𝔛) : Prop :=
+  ∀ H ∈ 𝔅, R X H = R Y H
+
+/-! ### Couche dynamique -/
+
+structure ExecModel (Φ : E → 𝔛 → 𝔛) (Ex : Type*) where
+  Exec : FreeMonoid E → 𝔛 → Ex
+  Compat : Ex → Ex → Prop
+  concat : (E₀ E₁ : Ex) → Compat E₀ E₁ → Ex
+  exec_compat : ∀ H₁ H₂ X, Compat (Exec H₁ X) (Exec H₂ (histMap Φ H₁ X))
+  exec_mul : ∀ H₁ H₂ X,
+    Exec (H₁ * H₂) X = concat (Exec H₁ X) (Exec H₂ (histMap Φ H₁ X)) (exec_compat H₁ H₂ X)
+
+variable {Φ : E → 𝔛 → 𝔛}
+
+structure SplitExec (M : ExecModel Φ Ex) where
+  init : Ex
+  term : Ex
+  compat : M.Compat init term
+
+def ExecModel.split (M : ExecModel Φ Ex) (X : 𝔛) (H₀ H : FreeMonoid E) : SplitExec M :=
+  ⟨M.Exec H₀ X, M.Exec H (histMap Φ H₀ X), M.exec_compat H₀ H X⟩
+
+theorem ExecModel.concat_split (M : ExecModel Φ Ex) (X : 𝔛) (H₀ H : FreeMonoid E) :
+    M.concat (M.split X H₀ H).init (M.split X H₀ H).term (M.split X H₀ H).compat
+      = M.Exec (H₀ * H) X := (M.exec_mul H₀ H X).symm
+
+def terminalResponse (Φ : E → 𝔛 → 𝔛) (τ : 𝔛 → 𝒴) (X : 𝔛) (H : FreeMonoid E) : 𝒴 :=
+  τ (histMap Φ H X)
+
+def pathResponse (M : ExecModel Φ Ex) (ω : Ex → 𝒴) (X : 𝔛) (H : FreeMonoid E) : 𝒴 :=
+  ω (M.Exec H X)
+
+def anchoredResponse (M : ExecModel Φ Ex) (ωfin : SplitExec M → 𝒴) (X : 𝔛)
+    (H₀ H : FreeMonoid E) : 𝒴 :=
+  ωfin (M.split X H₀ H)
+
+def IsSuffixCompatible (M : ExecModel Φ Ex) (ω : Ex → 𝒴) (ωfin : SplitExec M → 𝒴) : Prop :=
+  ∀ s, ωfin s = ω s.term
+
+def IsIntegralAnchoring (M : ExecModel Φ Ex) (ω : Ex → 𝒴) (ωfin : SplitExec M → 𝒴) : Prop :=
+  ∀ s, ωfin s = ω (M.concat s.init s.term s.compat)
+
+/-- Équivalence ancrée au préfixe `H₀` : coupes `(H₀, H)`, `H ∈ H₀⁻¹𝔅`. -/
+def AnchoredEquiv (M : ExecModel Φ Ex) (ωfin : SplitExec M → 𝒴) (𝔅 : Set (FreeMonoid E))
+    (H₀ : FreeMonoid E) (X Y : 𝔛) : Prop :=
+  ∀ H ∈ contClass H₀ 𝔅, anchoredResponse M ωfin X H₀ H = anchoredResponse M ωfin Y H₀ H
+
+/-- Équivalence ancrée complète sur `𝔅` : toutes les coupes admissibles `(H₀, H)`, `H₀ * H ∈ 𝔅`. -/
+def AnchoredEquivAll (M : ExecModel Φ Ex) (ωfin : SplitExec M → 𝒴) (𝔅 : Set (FreeMonoid E))
+    (X Y : 𝔛) : Prop :=
+  ∀ H₀, AnchoredEquiv M ωfin 𝔅 H₀ X Y
+
+variable {M : ExecModel Φ Ex} {ω : Ex → 𝒴} {ωfin : SplitExec M → 𝒴}
+
+/-- Identité de transport (compatibilité au suffixe). -/
+theorem anchoredResponse_eq_of_suffixCompatible (hsc : IsSuffixCompatible M ω ωfin)
+    (X : 𝔛) (H₀ H : FreeMonoid E) :
+    anchoredResponse M ωfin X H₀ H = pathResponse M ω (histMap Φ H₀ X) H :=
+  hsc _
+
+theorem anchoredResponse_one (hsc : IsSuffixCompatible M ω ωfin) (X : 𝔛) (H : FreeMonoid E) :
+    anchoredResponse M ωfin X 1 H = pathResponse M ω X H :=
+  hsc _
+
+/-- Stabilité sous préfixages successifs. -/
+theorem anchoredResponse_mul (hsc : IsSuffixCompatible M ω ωfin) (X : 𝔛)
+    (H₁ H₀ H : FreeMonoid E) :
+    anchoredResponse M ωfin X (H₁ * H₀) H = anchoredResponse M ωfin (histMap Φ H₁ X) H₀ H := by
+  rw [anchoredResponse_eq_of_suffixCompatible hsc, anchoredResponse_eq_of_suffixCompatible hsc,
+    histMap_mul]
+
+theorem anchoredResponse_eq_of_integral (hint : IsIntegralAnchoring M ω ωfin) (X : 𝔛)
+    (H₀ H : FreeMonoid E) :
+    anchoredResponse M ωfin X H₀ H = pathResponse M ω X (H₀ * H) := by
+  rw [anchoredResponse, hint, M.concat_split]; rfl
+
+/-- Transport (lecture de chemin) : caractérisation exacte. -/
+theorem anchoredEquiv_iff (hsc : IsSuffixCompatible M ω ωfin) (𝔅 : Set (FreeMonoid E))
+    (H₀ : FreeMonoid E) (X Y : 𝔛) :
+    AnchoredEquiv M ωfin 𝔅 H₀ X Y ↔
+      ObsEquiv (pathResponse M ω) (contClass H₀ 𝔅) (histMap Φ H₀ X) (histMap Φ H₀ Y) := by
+  simp only [AnchoredEquiv, ObsEquiv, anchoredResponse_eq_of_suffixCompatible hsc]
+
+theorem obsEquiv_transport_path (hsc : IsSuffixCompatible M ω ωfin) {𝔅 : Set (FreeMonoid E)}
+    {H₀ : FreeMonoid E} {X Y : 𝔛} (h : AnchoredEquiv M ωfin 𝔅 H₀ X Y) :
+    ObsEquiv (pathResponse M ω) (contClass H₀ 𝔅) (histMap Φ H₀ X) (histMap Φ H₀ Y) :=
+  (anchoredEquiv_iff hsc 𝔅 H₀ X Y).1 h
+
+/-- L'équivalence ancrée complète entraîne l'équivalence ordinaire (coupe en `ε`). -/
+theorem obsEquiv_of_anchoredEquivAll (hsc : IsSuffixCompatible M ω ωfin)
+    {𝔅 : Set (FreeMonoid E)} {X Y : 𝔛} (h : AnchoredEquivAll M ωfin 𝔅 X Y) :
+    ObsEquiv (pathResponse M ω) 𝔅 X Y := by
+  intro H hH
+  have := h 1 H (by simpa [contClass] using hH)
+  rwa [anchoredResponse_one hsc, anchoredResponse_one hsc] at this
+
+/-- Stabilité du domaine des coupes sous préfixage : `𝔅 ↦ H₁⁻¹𝔅`. -/
+theorem anchoredEquivAll_prefix (hsc : IsSuffixCompatible M ω ωfin)
+    {𝔅 : Set (FreeMonoid E)} {X Y : 𝔛} (h : AnchoredEquivAll M ωfin 𝔅 X Y) (H₁ : FreeMonoid E) :
+    AnchoredEquivAll M ωfin (contClass H₁ 𝔅) (histMap Φ H₁ X) (histMap Φ H₁ Y) := by
+  intro H₀ H hH
+  rw [← contClass_mul] at hH
+  have := h (H₁ * H₀) H hH
+  rwa [anchoredResponse_mul hsc, anchoredResponse_mul hsc] at this
+
+/-- Nerode, lecture de chemin : congruence de l'équivalence ancrée complète sur `𝔐`. -/
+theorem nerode_congruence_anchored (hsc : IsSuffixCompatible M ω ωfin) {X Y : 𝔛}
+    (h : AnchoredEquivAll M ωfin univ X Y) (H₁ : FreeMonoid E) :
+    AnchoredEquivAll M ωfin univ (histMap Φ H₁ X) (histMap Φ H₁ Y) := by
+  simpa using anchoredEquivAll_prefix hsc h H₁
+
+/-- Rapport avec l'équivalence ordinaire : plus grande congruence contenue dans `∼_{𝔐}`. -/
+theorem le_anchoredEquivAll_of_congruence (hsc : IsSuffixCompatible M ω ωfin)
+    (r : 𝔛 → 𝔛 → Prop) (hcong : ∀ X Y, r X Y → ∀ H₁, r (histMap Φ H₁ X) (histMap Φ H₁ Y))
+    (hle : ∀ X Y, r X Y → ObsEquiv (pathResponse M ω) univ X Y) {X Y : 𝔛} (h : r X Y) :
+    AnchoredEquivAll M ωfin univ X Y := by
+  intro H₀ H _
+  rw [anchoredResponse_eq_of_suffixCompatible hsc, anchoredResponse_eq_of_suffixCompatible hsc]
+  exact hle _ _ (hcong X Y h H₀) H trivial
+
+/-- Congruence relative à la classe (variante dérivée). -/
+theorem classCongruence_anchored (hsc : IsSuffixCompatible M ω ωfin) {𝔅 : Set (FreeMonoid E)}
+    (h𝔅 : IsContinuationClosed 𝔅) {H₀ : FreeMonoid E} (hH₀ : H₀ ∈ 𝔅) {X Y : 𝔛}
+    (h : AnchoredEquiv M ωfin 𝔅 H₀ X Y) :
+    ObsEquiv (pathResponse M ω) 𝔅 (histMap Φ H₀ X) (histMap Φ H₀ Y) := fun H hH =>
+  obsEquiv_transport_path hsc h H (h𝔅 H₀ hH₀ H hH)
+
+/-! ### Cas terminal -/
+
+theorem terminalResponse_transport (τ : 𝔛 → 𝒴) (X : 𝔛) (H₀ H : FreeMonoid E) :
+    terminalResponse Φ τ (histMap Φ H₀ X) H = terminalResponse Φ τ X (H₀ * H) := by
+  simp [terminalResponse, histMap_mul]
+
+theorem obsEquiv_transport_terminal {τ : 𝔛 → 𝒴} {𝔅 : Set (FreeMonoid E)} {X Y : 𝔛}
+    (h : ObsEquiv (terminalResponse Φ τ) 𝔅 X Y) (H₀ : FreeMonoid E) :
+    ObsEquiv (terminalResponse Φ τ) (contClass H₀ 𝔅) (histMap Φ H₀ X) (histMap Φ H₀ Y) := by
+  intro H hH
+  rw [terminalResponse_transport, terminalResponse_transport]
+  exact h _ hH
+
+theorem nerode_congruence_terminal {τ : 𝔛 → 𝒴} {X Y : 𝔛}
+    (h : ObsEquiv (terminalResponse Φ τ) univ X Y) (H₀ : FreeMonoid E) :
+    ObsEquiv (terminalResponse Φ τ) univ (histMap Φ H₀ X) (histMap Φ H₀ Y) := by
+  simpa using obsEquiv_transport_terminal h H₀
+
+theorem classCongruence_terminal {τ : 𝔛 → 𝒴} {𝔅 : Set (FreeMonoid E)}
+    (h𝔅 : IsContinuationClosed 𝔅) {H₀ : FreeMonoid E} (hH₀ : H₀ ∈ 𝔅) {X Y : 𝔛}
+    (h : ObsEquiv (terminalResponse Φ τ) 𝔅 X Y) :
+    ObsEquiv (terminalResponse Φ τ) 𝔅 (histMap Φ H₀ X) (histMap Φ H₀ Y) := fun H hH =>
+  obsEquiv_transport_terminal h H₀ H (h𝔅 H₀ hH₀ H hH)
+
+/-! ### Caractérisations (toutes les coupes) -/
+
+/-- Toutes les coupes admissibles : intersection des préimages par les `Φ_{H₀}`. -/
+theorem anchoredEquivAll_iff (hsc : IsSuffixCompatible M ω ωfin) (𝔅 : Set (FreeMonoid E))
+    (X Y : 𝔛) :
+    AnchoredEquivAll M ωfin 𝔅 X Y ↔ ∀ H₀,
+      ObsEquiv (pathResponse M ω) (contClass H₀ 𝔅) (histMap Φ H₀ X) (histMap Φ H₀ Y) :=
+  forall_congr' fun H₀ => anchoredEquiv_iff hsc 𝔅 H₀ X Y
+
+theorem anchoredEquivAll_univ_iff (hsc : IsSuffixCompatible M ω ωfin) (X Y : 𝔛) :
+    AnchoredEquivAll M ωfin univ X Y ↔ ∀ H₀,
+      ObsEquiv (pathResponse M ω) univ (histMap Φ H₀ X) (histMap Φ H₀ Y) := by
+  simpa using anchoredEquivAll_iff hsc univ X Y
+
+/-- Coïncidence : les deux relations sont égales ssi l'équivalence ordinaire est congruente. -/
+theorem anchoredEquivAll_eq_iff (hsc : IsSuffixCompatible M ω ωfin) :
+    (∀ X Y, AnchoredEquivAll M ωfin univ X Y ↔ ObsEquiv (pathResponse M ω) univ X Y) ↔
+      (∀ X Y, ObsEquiv (pathResponse M ω) univ X Y → ∀ H₀,
+        ObsEquiv (pathResponse M ω) univ (histMap Φ H₀ X) (histMap Φ H₀ Y)) := by
+  constructor
+  · intro h X Y hXY H₀
+    exact (h _ _).1 (nerode_congruence_anchored hsc ((h X Y).2 hXY) H₀)
+  · intro hcong X Y
+    exact ⟨obsEquiv_of_anchoredEquivAll hsc, fun hXY =>
+      le_anchoredEquivAll_of_congruence hsc _ hcong (fun _ _ h => h) hXY⟩
+
+/-- Setoïdes et projection naturelle du quotient ancré vers le quotient ordinaire. -/
+def obsSetoidPath (M : ExecModel Φ Ex) (ω : Ex → 𝒴) : Setoid 𝔛 where
+  r := ObsEquiv (pathResponse M ω) univ
+  iseqv := ⟨fun _ _ _ => rfl, fun h H hH => (h H hH).symm,
+    fun h₁ h₂ H hH => (h₁ H hH).trans (h₂ H hH)⟩
+
+def anchoredSetoid (M : ExecModel Φ Ex) (ωfin : SplitExec M → 𝒴) : Setoid 𝔛 where
+  r := AnchoredEquivAll M ωfin univ
+  iseqv := ⟨fun _ _ _ _ => rfl, fun h H₀ H hH => (h H₀ H hH).symm,
+    fun h₁ h₂ H₀ H hH => (h₁ H₀ H hH).trans (h₂ H₀ H hH)⟩
+
+def anchoredToObs (hsc : IsSuffixCompatible M ω ωfin) :
+    Quotient (anchoredSetoid M ωfin) → Quotient (obsSetoidPath M ω) :=
+  Quot.factor _ _ fun _ _ h => obsEquiv_of_anchoredEquivAll hsc h
+
+theorem anchoredToObs_mk (hsc : IsSuffixCompatible M ω ωfin) (X : 𝔛) :
+    anchoredToObs hsc (Quotient.mk _ X) = Quotient.mk _ X := rfl
+
+theorem anchoredToObs_surjective (hsc : IsSuffixCompatible M ω ωfin) :
+    Function.Surjective (anchoredToObs hsc) := by
+  intro q; induction q using Quotient.inductionOn with
+  | h X => exact ⟨Quotient.mk _ X, rfl⟩
+
+/-! ### Contre-exemple CE2 -/
+
+namespace CE2
+/-- États : `0 = x`, `1 = y`, `2 = x'`, `3 = y'`. -/
+def Φ₂ : Unit → Fin 4 → Fin 4 := fun _ s => if s = 0 then 2 else if s = 1 then 3 else s
+/-- Un épisode produit un événement depuis `x`, `y`, `x'`, pas depuis `y'`. -/
+def ev (s : Fin 4) : Bool := decide (s ≠ 3)
+
+def trace : List Unit → Fin 4 → List Bool
+  | [], _ => []
+  | e :: l, s => ev s :: trace l (Φ₂ e s)
+
+theorem trace_append (l₁ l₂ : List Unit) (s : Fin 4) :
+    trace (l₁ ++ l₂) s = trace l₁ s ++ trace l₂ (l₁.foldl (fun x e => Φ₂ e x) s) := by
+  induction l₁ generalizing s with
+  | nil => rfl
+  | cons e l ih => simp [trace, ih]
+
+def M₂ : ExecModel Φ₂ (List Bool) where
+  Exec H s := trace H.toList s
+  Compat _ _ := True
+  concat a b _ := a ++ b
+  exec_compat _ _ _ := trivial
+  exec_mul H₁ H₂ s := by simp [FreeMonoid.toList_mul, trace_append, histMap]
+
+/-- « Au moins un événement ». -/
+def ω₂ (L : List Bool) : Bool := L.any id
+def ωfin₂ (s : SplitExec M₂) : Bool := ω₂ s.term
+
+theorem suffixCompatible : IsSuffixCompatible M₂ ω₂ ωfin₂ := fun _ => rfl
+
+/-- `x ∼_𝔐 y` pour l'équivalence ordinaire. -/
+theorem obsEquiv_xy : ObsEquiv (pathResponse M₂ ω₂) univ (0 : Fin 4) 1 := by
+  intro H _
+  cases H using FreeMonoid.recOn with
+  | _ l => cases l <;> rfl
+
+/-- … mais pas après l'épisode `e` : l'équivalence ordinaire n'est pas une congruence. -/
+theorem not_obsEquiv_after :
+    ¬ ObsEquiv (pathResponse M₂ ω₂) univ (histMap Φ₂ (FreeMonoid.of ()) 0)
+      (histMap Φ₂ (FreeMonoid.of ()) 1) := by
+  intro h
+  have := h (FreeMonoid.of ()) trivial
+  revert this; decide
+
+/-- Distinction stricte : équivalence ordinaire sans équivalence ancrée complète. -/
+theorem not_anchoredEquivAll_xy : ¬ AnchoredEquivAll M₂ ωfin₂ univ (0 : Fin 4) 1 := by
+  intro h
+  exact not_obsEquiv_after ((anchoredEquiv_iff suffixCompatible univ _ 0 1).1 (h _))
+
+
+/-- La projection du quotient ancré vers le quotient ordinaire n'est pas injective. -/
+theorem not_injective_anchoredToObs : ¬ Function.Injective (anchoredToObs suffixCompatible
+    (M := M₂) (ω := ω₂) (ωfin := ωfin₂)) := by
+  intro hinj
+  have h : anchoredToObs suffixCompatible (Quotient.mk (anchoredSetoid M₂ ωfin₂) (0 : Fin 4))
+      = anchoredToObs suffixCompatible (Quotient.mk (anchoredSetoid M₂ ωfin₂) 1) :=
+    Quotient.sound obsEquiv_xy
+  exact not_anchoredEquivAll_xy (Quotient.exact (hinj h))
+
+end CE2
+
+/-! ### Contre-exemple CE1 : l'identité intégrale échoue, la congruence non. -/
+namespace CE1
+def Φ₁ : Unit → Unit → Unit := fun _ _ => ()
+def M₁ : ExecModel Φ₁ ℕ where
+  Exec H _ := H.toList.length
+  Compat _ _ := True
+  concat a b _ := a + b
+  exec_compat _ _ _ := trivial
+  exec_mul H₁ H₂ _ := by simp [FreeMonoid.toList_mul]
+
+theorem identity_fails :
+    pathResponse M₁ id (histMap Φ₁ (FreeMonoid.of ()) ()) (FreeMonoid.of ())
+      ≠ pathResponse M₁ id () (FreeMonoid.of () * FreeMonoid.of ()) := by decide
+
+theorem congruence_holds (X Y : Unit) (_h : ObsEquiv (pathResponse M₁ id) univ X Y)
+    (H₀ : FreeMonoid Unit) :
+    ObsEquiv (pathResponse M₁ id) univ (histMap Φ₁ H₀ X) (histMap Φ₁ H₀ Y) := by
+  intro H _; rfl
+end CE1
+
+
+/-! ### Note de recherche (hors périmètre) : composition injective en second argument -/
+theorem obsEquiv_transport_path_of_injective_comp {F : 𝒴 → 𝒴 → 𝒴}
+    (hF : ∀ a, Function.Injective (F a))
+    (hcomp : ∀ H₀ H X, ω (M.Exec (H₀ * H) X) = F (ω (M.Exec H₀ X)) (ω (M.Exec H (histMap Φ H₀ X))))
+    {𝔅 : Set (FreeMonoid E)} {H₀ : FreeMonoid E} (hH₀ : H₀ ∈ 𝔅) {X Y : 𝔛}
+    (h : ObsEquiv (pathResponse M ω) 𝔅 X Y) :
+    ObsEquiv (pathResponse M ω) (contClass H₀ 𝔅) (histMap Φ H₀ X) (histMap Φ H₀ Y) := by
+  intro H hH
+  have h1 := h _ hH
+  have h0 := h _ hH₀
+  simp only [pathResponse] at h0 h1 ⊢
+  rw [hcomp, hcomp, h0] at h1
+  exact hF _ h1
+
+theorem nerode_congruence_path_of_injective_comp {F : 𝒴 → 𝒴 → 𝒴}
+    (hF : ∀ a, Function.Injective (F a))
+    (hcomp : ∀ H₀ H X, ω (M.Exec (H₀ * H) X) = F (ω (M.Exec H₀ X)) (ω (M.Exec H (histMap Φ H₀ X))))
+    {X Y : 𝔛} (h : ObsEquiv (pathResponse M ω) univ X Y) (H₀ : FreeMonoid E) :
+    ObsEquiv (pathResponse M ω) univ (histMap Φ H₀ X) (histMap Φ H₀ Y) := by
+  simpa using obsEquiv_transport_path_of_injective_comp hF hcomp (Set.mem_univ H₀) h
+
+end Proto
+#print axioms Proto.nerode_congruence_path_of_injective_comp
+
+open Proto in
+#print axioms anchoredEquivAll_univ_iff
+open Proto in
+#print axioms anchoredEquivAll_eq_iff
+open Proto in
+#print axioms anchoredToObs_surjective
+open Proto in
+#print axioms CE2.not_injective_anchoredToObs
+open Proto in
+#print axioms anchoredResponse_eq_of_suffixCompatible
+open Proto in
+#print axioms anchoredResponse_mul
+open Proto in
+#print axioms anchoredResponse_eq_of_integral
+open Proto in
+#print axioms anchoredEquiv_iff
+open Proto in
+#print axioms obsEquiv_transport_path
+open Proto in
+#print axioms obsEquiv_of_anchoredEquivAll
+open Proto in
+#print axioms anchoredEquivAll_prefix
+open Proto in
+#print axioms nerode_congruence_anchored
+open Proto in
+#print axioms le_anchoredEquivAll_of_congruence
+open Proto in
+#print axioms classCongruence_anchored
+open Proto in
+#print axioms terminalResponse_transport
+open Proto in
+#print axioms obsEquiv_transport_terminal
+open Proto in
+#print axioms nerode_congruence_terminal
+open Proto in
+#print axioms classCongruence_terminal
+open Proto in
+#print axioms CE2.obsEquiv_xy
+open Proto in
+#print axioms CE2.not_obsEquiv_after
+open Proto in
+#print axioms CE2.not_anchoredEquivAll_xy
+open Proto in
+#print axioms CE1.identity_fails
+open Proto in
+#print axioms CE1.congruence_holds
