@@ -30,3 +30,12 @@
 'IWS.AnnexD.isBigO_xRes' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Real.isBigO_tanhc' depends on axioms: [propext, Classical.choice, Quot.sound]
 'IWS.AnnexD.marginality_expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+-- Annexe G (certification abstraite G11a, 2 décembre 2026 ; branche annexe-g/formalisation, commit 02db546)
+-- Rejeu de scripts/AuditAxioms.lean après build intégral reproductible (suppression de .lake/build, 6670 tâches) :
+1131 théorèmes IWS audités; axiomes utilisés: [Quot.sound, Classical.choice, propext]; avec sorryAx: []
+--   dont 905 hors IWS.AnnexG (inchangé) et 226 dans IWS.AnnexG (critère du script : théorèmes non internes, lemmes engendrés compris).
+--   Les 25 lignes d'audit ciblé ci-dessus ont été rejouées à l'identique.
+-- Audit exhaustif de l'Annexe G : scripts/AuditAnnexG.lean, sortie complète dans audits/AuditAnnexG-lean-4.36.0.txt :
+--   353 constantes = 242 déclarations source + 111 engendrées ; aucune déclaration `axiom` ; aucun axiome hors {propext, Classical.choice, Quot.sound} ; aucun sorryAx.
+--   Classical.choice : 22 déclarations source (G3 : obsQuotientEquivRange ; G8 : 18 déclarations, sepDepth et les énoncés qui en dépendent, plus sepSet_eq_empty_iff et sepSet_empty ; G9 : summaryFactor, summaryFactor_spec, isSufficientSummary_iff_exists_factor).

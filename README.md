@@ -13,6 +13,10 @@ sont certifiées :
   résistante, condition spectrale de Hopf, couplage mutuel, seuil de compétition,
   appropriation.
 
+L'**Annexe G** (histoires, observation et quotients, cadre abstrait) est formalisée sur la
+branche `annexe-g/formalisation` (étapes G1 à G9). Sa certification abstraite (G11a) est
+**soumise à validation** : voir la section « Correspondance Annexe G ↔ Lean ».
+
 Les tables de correspondance ci-dessous relient chaque section du manuscrit aux fichiers et
 théorèmes Lean. Elles distinguent les résultats démontrés des résultats numériques
 (`[PROP-NUM]`), qui ne sont pas certifiés.
@@ -284,6 +288,58 @@ Statuts : **D** démontré ; **P** démontré pour une partie de l'énoncé ; **
   stabilité linéarisée, sans variété centrale ni forme normale.
 * Condition de Hopf : énoncé spectral uniquement (`hopf_spectral_condition`).
 
+## Correspondance Annexe G ↔ Lean
+
+Référence : `Volume_I/Annexes/IWS_ANNEXE_G.tex` du dépôt IWS au tag `iws-notations-v1.0`
+(`6ec4905`). La table **exhaustive**, passage par passage, est dans
+`docs/AnnexG/G11a_correspondance.md` ; le dossier de certification dans
+`docs/AnnexG/G11a_certification.md` ; les rapports d'étape dans `docs/AnnexG/G1_rapport.md` à
+`G9_rapport.md`.
+
+Statuts : **H** certifié conformément au manuscrit ; **S1** certifié après correction S1 ;
+**E** enrichissement nouveau ; **NC** énoncé historique non certifié (réfuté).
+
+| Section du manuscrit | Statut | Fichier | Résultats principaux |
+|---|---|---|---|
+| Histoires, action chronologique, `eq:annexe-G-composition` | H | `Histories.lean` | `histMap`, `histMap_mul` |
+| Classes admissibles, fermetures, `eq:annexe-G-quotient-gauche`, budgets | H | `Histories.lean` | `IsPrefixClosed`, `IsContinuationClosed`, `contClass`, `budget`, `isPrefixClosed_budget`, `cumulative` |
+| Exécutions, `eq:annexe-G-concatenation-executions`, lectures, (O3) | H | `Executions.lean`, `Readouts.lean` | `ExecModel`, `SplitExec`, `terminalResponse`, `pathResponse`, `anchoredResponse`, `IsSuffixCompatible`, `Refines` |
+| Équivalence et quotient, `eq:annexe-G-equivalence` | H | `Equivalence.lean` | `globalResponse`, `ObsEquiv`, `obsSetoid`, `ObsQuotient`, `obsMk_eq_iff` |
+| `lem:G-transport-prefixe`, cas terminal | H | `PrefixTransport.lean` | `terminalResponse_transport`, `obsEquiv_transport_terminal` |
+| `lem:G-transport-prefixe`, cas de chemin (clause d'ancrage) | S1 | `PrefixTransport.lean` | `AnchoredEquiv`, `anchoredEquiv_iff`, `obsEquiv_transport_path` ; portée : CE1 |
+| `prop:G-congruence-nerode`, lecture terminale | H | `Nerode.lean` | `nerode_congruence_terminal` |
+| `prop:G-congruence-nerode`, lecture de chemin, équivalence **ordinaire** | **NC** | `Nerode.lean` | réfuté par `CE2.not_congruence` |
+| `prop:G-congruence-nerode`, lecture de chemin, équivalence **ancrée** | S1 | `Nerode.lean` | `nerode_congruence_anchored`, `obsEquiv_of_anchoredEquivAll` |
+| Maximalité, caractérisation, coïncidence, projection, classe, stricte (E1 à E6) | E | `Nerode.lean` | `le_anchoredEquivAll_of_congruence`, `anchoredEquivAll_univ_iff`, `anchoredEquivAll_eq_iff`, `anchoredToObs`, `classCongruence_*`, `CE2.strict` |
+| `prop:G-monotonie-observabilite` et ses deux cas particuliers | H | `Monotonicity.lean` | `obsEquiv_mono`, `obsSetoid_mono`, `obsSetoid_le_iff` |
+| Système inverse, `eq:annexe-G-ordre-produit`, `eq:annexe-G-projection-quotients`, limite | H (+ E) | `InverseSystem.lean` | `ObsLevel`, `quotProj`, `levelProj_comp`, `ObsLimit`, `toLimit_eq_iff` |
+| `prop:G-c-independance-quotient`, `eq:annexe-G-longueur-separation` | H (+ E) | `SeparationDepth.lean` | `sepDepth`, `sepDepth_eq_top_iff`, `exists_sepDepth_ne`, `exists_budget_quotient_depends` |
+| `eq:annexe-G-resume-suffisant`, sens grossier | H (+ E) | `Summaries.lean` | `IsSufficientSummary`, `IsSufficientSummary.mono`, `summaryFactor` |
+
+**Écart scientifique S1.** L'énoncé historique de `prop:G-congruence-nerode` pour une lecture de
+chemin compatible au suffixe, avec l'équivalence ordinaire `∼_{𝔐,𝔯}`, est **faux en général**
+(CE2). Il n'est pas présenté comme certifié. La correction proposée (équivalence ancrée) est dans
+`docs/AnnexG/S1_proposition_correction.md`, et l'ensemble des propositions pour le manuscrit dans
+`docs/AnnexG/G11a_propositions_manuscrit.md`. **Aucun manuscrit n'est modifié.**
+
+**Hors formalisation.** Passages interprétatifs (encadré « Lecture effective », limite idéale),
+obligations d'instanciation ((O2′), construction concrète de `Exec`, attracteur de référence),
+quatre signalements documentaires ouverts (COL-RESP-03, R-G0-23, COL-EQ-01, R-G0-17) et réserves
+de recherche : voir `G11a_correspondance.md`, § 15 à 17.
+
+**Architecture et dépendances.** Couche dynamique : `Histories`, `Executions`, `Readouts`,
+`PrefixTransport`, `Nerode`. Couche réponse : `Equivalence`, `Monotonicity`, `InverseSystem`,
+`SeparationDepth`, `Summaries`. La couche réponse importe `Readouts` (pour `Refines`), qui
+importe `Executions` : la dépendance de **modules** existe, mais l'audit G11a vérifie qu'aucune
+constante de la couche réponse ne dépend **logiquement**, même transitivement, de la couche
+dynamique.
+
+**Audit (G11a).** `scripts/AuditAnnexG.lean`, sortie dans `audits/AuditAnnexG-lean-4.36.0.txt` :
+242 déclarations source (et 111 constantes engendrées). Axiomes `{propext, Classical.choice,
+Quot.sound}` seulement, aucun `sorryAx`, aucune déclaration `axiom`. `Classical.choice` intervient
+dans 22 déclarations, pour des raisons documentées : bijection sur l'image (G3, G9) et `ℝ≥0∞` ou
+double négation (G8).
+
 ## Dépendances logiques du théorème final
 
 Vérifié le 26 novembre 2026 (Lean `v4.36.0`, mathlib `v4.36.0`), avec `lake build` réussi.
@@ -293,6 +349,11 @@ des modules `IWS.*` (438 pour l'Annexe A, 14 pour l'interopérabilité, 35 pour 
 quatre théorèmes ajoutés au commit `e9fb1a6` (`isBigO_tanhc`, `isBigO_pow_succ_of_hasDerivAt`,
 `marginality_expansion`, `isBigO_xRes`) n'y avaient pas été comptés. Le total de 905 est
 inchangé et la ventilation somme désormais à 905 (438 + 14 + 35 + 12 + 2 + 276 + 128).
+*Annexe G (2 décembre 2026, branche `annexe-g/formalisation`)* : après build intégral
+reproductible, le même script audite 1131 théorèmes : les 905 précédents, inchangés, et 226 dans
+`IWS.AnnexG` (critère du script : théorèmes non internes, lemmes engendrés compris). Axiomes
+inchangés, aucun `sorryAx`. Le décompte par déclaration source (242) est donné par
+`scripts/AuditAnnexG.lean`.
 La version certifiée précédente (Lean `v4.33.1`) est conservée sous le tag
 `annex-a-certified-v4.33.1`, avec le même résultat d'audit (438 théorèmes).
 
