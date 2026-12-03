@@ -1,6 +1,6 @@
-Audit de l'instanciation scalaire de l'Annexe G (G10a, jalon P1a)
+Audit de l'instanciation scalaire de l'Annexe G (G10a, palier 1 : jalons P1a et P1b)
 Script : scripts/AuditScalarInstance.lean ; commande : lake env lean scripts/AuditScalarInstance.lean
-Lean v4.36.0, mathlib v4.36.0 ; branche annexe-g/g10a-palier1 (non commité au moment de l'audit)
+Lean v4.36.0, mathlib v4.36.0 ; branche annexe-g/g10a-palier1 (P1a commité en 715a0ba ; P1b non commité au moment de l'audit)
 Axiomes autorisés : propext, Classical.choice, Quot.sound
 
 Sortie brute :
@@ -29,6 +29,279 @@ IWS.Analysis.ODEExistence | theorem | IWS.Analysis.norm_le_of_hasDerivWithinAt_I
  Classical.choice,
  Quot.sound]
 IWS.Analysis.ODEExistence | theorem | IWS.Analysis.norm_le_sum_abs | [propext, Classical.choice, Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | def | IWS.AnnexG.ScalarInstance.IsChain | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | def | IWS.AnnexG.ScalarInstance.IsChain._f | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | def | IWS.AnnexG.ScalarInstance.IsChain._sunfold | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | def | IWS.AnnexG.ScalarInstance.IsChain._unsafe_rec | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.IsChain.append | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.IsChain.congr_simp | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.IsChain.continuous_path | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.IsChain.eq_1 | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.IsChain.eq_2 | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.IsChain.junction | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | def | IWS.AnnexG.ScalarInstance.IsChain.match_1 | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.IsChain.path_dur | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.IsChain.path_zero | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.Phi.congr_simp | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | inductive | IWS.AnnexG.ScalarInstance.Run | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | def | IWS.AnnexG.ScalarInstance.Run._sizeOf_1 | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | def | IWS.AnnexG.ScalarInstance.Run._sizeOf_inst | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | def | IWS.AnnexG.ScalarInstance.Run.casesOn | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | def | IWS.AnnexG.ScalarInstance.Run.ctorIdx | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.Run.ext | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | def | IWS.AnnexG.ScalarInstance.Run.ext.match_1 | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.Run.ext_iff | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | ctor | IWS.AnnexG.ScalarInstance.Run.mk | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | def | IWS.AnnexG.ScalarInstance.Run.mk._flat_ctor | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.Run.mk.inj | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.Run.mk.injEq | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | def | IWS.AnnexG.ScalarInstance.Run.mk.noConfusion | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.Run.mk.sizeOf_spec | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | def | IWS.AnnexG.ScalarInstance.Run.noConfusion | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | def | IWS.AnnexG.ScalarInstance.Run.noConfusionType | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | rec | IWS.AnnexG.ScalarInstance.Run.rec | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | def | IWS.AnnexG.ScalarInstance.Run.recOn | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | def | IWS.AnnexG.ScalarInstance.Run.segs | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | def | IWS.AnnexG.ScalarInstance.Run.start | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | def | IWS.AnnexG.ScalarInstance.Run.stop | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | def | IWS.AnnexG.ScalarInstance.RunValid | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.RunValid.concat | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.RunValid.eq_1 | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | inductive | IWS.AnnexG.ScalarInstance.Segment | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | def | IWS.AnnexG.ScalarInstance.Segment._sizeOf_1 | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | def | IWS.AnnexG.ScalarInstance.Segment._sizeOf_inst | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | def | IWS.AnnexG.ScalarInstance.Segment.casesOn | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | def | IWS.AnnexG.ScalarInstance.Segment.ctorIdx | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | def | IWS.AnnexG.ScalarInstance.Segment.ep | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.Segment.ext | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | def | IWS.AnnexG.ScalarInstance.Segment.ext.match_1 | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.Segment.ext_iff | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | ctor | IWS.AnnexG.ScalarInstance.Segment.mk | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | def | IWS.AnnexG.ScalarInstance.Segment.mk._flat_ctor | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.Segment.mk.inj | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.Segment.mk.injEq | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | def | IWS.AnnexG.ScalarInstance.Segment.mk.noConfusion | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.Segment.mk.sizeOf_spec | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | def | IWS.AnnexG.ScalarInstance.Segment.noConfusion | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | def | IWS.AnnexG.ScalarInstance.Segment.noConfusionType | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | def | IWS.AnnexG.ScalarInstance.Segment.path | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | rec | IWS.AnnexG.ScalarInstance.Segment.rec | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | def | IWS.AnnexG.ScalarInstance.Segment.recOn | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | def | IWS.AnnexG.ScalarInstance.Segment.start | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.canonicalPath.congr_simp | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | def | IWS.AnnexG.ScalarInstance.canonicalSegment | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.canonicalSegment.congr_simp | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.canonicalSegment.eq_1 | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.canonicalSegment_eq_iff | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | def | IWS.AnnexG.ScalarInstance.execModel | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.execModel._proof_1 | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.execModel._proof_2 | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.execModel_compat_iff | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.execModel_exec_segs | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.execModel_exec_start | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.execModel_exec_stop | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.exec_act_zero_ne_exec_delay | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.exec_of_ne_exec_one | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.exists_compat_not_runValid | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.isChain_iff | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.isChain_iff._simp_1_5 | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.isChain_segments | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.runValid_exec | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.runValid_iff | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.runValid_iff_exists | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.runValid_nil_iff | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | def | IWS.AnnexG.ScalarInstance.segments | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | def | IWS.AnnexG.ScalarInstance.segments._f | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | def | IWS.AnnexG.ScalarInstance.segments._sunfold | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.segments.congr_simp | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.segments.eq_1 | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.segments.eq_2 | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | def | IWS.AnnexG.ScalarInstance.segments.match_1 | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.segments_append | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | theorem | IWS.AnnexG.ScalarInstance.zero_dur_same_transition_distinct_exec | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.ExecutionModel | def | _aux_IWS_AnnexG_ScalarInstance_ExecutionModel___unexpand_EuclideanSpace_1 [private] | []
+IWS.AnnexG.ScalarInstance.ExecutionModel | def | «_aux_IWS_AnnexG_ScalarInstance_ExecutionModel___macroRules__private_IWS_AnnexG_ScalarInstance_ExecutionModel_0_termℝ³_1» [private] | []
+IWS.AnnexG.ScalarInstance.ExecutionModel | def | «termℝ³» [private] | []
 IWS.AnnexG.ScalarInstance.Existence | theorem | IWS.AnnexG.ScalarInstance.abs_field_two_le | [propext,
  Classical.choice,
  Quot.sound]
@@ -81,5 +354,218 @@ IWS.AnnexG.ScalarInstance.Existence | theorem | IWS.AnnexG.ScalarInstance.abs_mu
 IWS.AnnexG.ScalarInstance.Existence | def | _aux_IWS_AnnexG_ScalarInstance_Existence___unexpand_EuclideanSpace_1 [private] | []
 IWS.AnnexG.ScalarInstance.Existence | def | «_aux_IWS_AnnexG_ScalarInstance_Existence___macroRules__private_IWS_AnnexG_ScalarInstance_Existence_0_termℝ³_1» [private] | []
 IWS.AnnexG.ScalarInstance.Existence | def | «termℝ³» [private] | []
-TOTAL constantes : 39 ; théorèmes : 32
+IWS.AnnexG.ScalarInstance.Exposure | theorem | IWS.AnnexG.ScalarInstance.exists_isExposure | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Exposure | theorem | IWS.AnnexG.ScalarInstance.isExposure_Phi | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Exposure | theorem | IWS.AnnexG.ScalarInstance.isExposure_Phi_delay | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Exposure | theorem | IWS.AnnexG.ScalarInstance.isExposure_iff_eq_Phi | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Exposure | theorem | IWS.AnnexG.ScalarInstance.isExposure_iff_exists_solves | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Exposure | theorem | IWS.AnnexG.ScalarInstance.protocolField_abrupt | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Exposure | def | _aux_IWS_AnnexG_ScalarInstance_Exposure___unexpand_EuclideanSpace_1 [private] | []
+IWS.AnnexG.ScalarInstance.Exposure | def | «_aux_IWS_AnnexG_ScalarInstance_Exposure___macroRules__private_IWS_AnnexG_ScalarInstance_Exposure_0_termℝ³_1» [private] | []
+IWS.AnnexG.ScalarInstance.Exposure | def | «termℝ³» [private] | []
+IWS.AnnexG.ScalarInstance.Transitions | inductive | IWS.AnnexG.ScalarInstance.Episode | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | def | IWS.AnnexG.ScalarInstance.Episode._sizeOf_1 | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | def | IWS.AnnexG.ScalarInstance.Episode._sizeOf_inst | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | ctor | IWS.AnnexG.ScalarInstance.Episode.act | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | def | IWS.AnnexG.ScalarInstance.Episode.act.elim | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | theorem | IWS.AnnexG.ScalarInstance.Episode.act.inj | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | theorem | IWS.AnnexG.ScalarInstance.Episode.act.injEq | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | def | IWS.AnnexG.ScalarInstance.Episode.act.noConfusion | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | theorem | IWS.AnnexG.ScalarInstance.Episode.act.sizeOf_spec | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | theorem | IWS.AnnexG.ScalarInstance.Episode.act_ne_delay | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | def | IWS.AnnexG.ScalarInstance.Episode.casesOn | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | def | IWS.AnnexG.ScalarInstance.Episode.ctorElim | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | def | IWS.AnnexG.ScalarInstance.Episode.ctorElimType | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | def | IWS.AnnexG.ScalarInstance.Episode.ctorIdx | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | def | IWS.AnnexG.ScalarInstance.Episode.ctorIdx._impl | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | ctor | IWS.AnnexG.ScalarInstance.Episode.delay | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | def | IWS.AnnexG.ScalarInstance.Episode.delay.elim | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | theorem | IWS.AnnexG.ScalarInstance.Episode.delay.inj | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | theorem | IWS.AnnexG.ScalarInstance.Episode.delay.injEq | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | def | IWS.AnnexG.ScalarInstance.Episode.delay.noConfusion | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | theorem | IWS.AnnexG.ScalarInstance.Episode.delay.sizeOf_spec | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | def | IWS.AnnexG.ScalarInstance.Episode.dur | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | def | IWS.AnnexG.ScalarInstance.Episode.dur.match_1 | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | theorem | IWS.AnnexG.ScalarInstance.Episode.dur_act | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | theorem | IWS.AnnexG.ScalarInstance.Episode.dur_delay | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | def | IWS.AnnexG.ScalarInstance.Episode.noConfusion | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | def | IWS.AnnexG.ScalarInstance.Episode.noConfusionType | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | theorem | IWS.AnnexG.ScalarInstance.Episode.of_ne_one | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | rec | IWS.AnnexG.ScalarInstance.Episode.rec | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | def | IWS.AnnexG.ScalarInstance.Episode.recOn | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | def | IWS.AnnexG.ScalarInstance.Phi | [propext, Classical.choice, Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | theorem | IWS.AnnexG.ScalarInstance.Phi.eq_1 | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | theorem | IWS.AnnexG.ScalarInstance.Phi_act_zero | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | theorem | IWS.AnnexG.ScalarInstance.Phi_act_zero_dur | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | theorem | IWS.AnnexG.ScalarInstance.Phi_delay_zero | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | theorem | IWS.AnnexG.ScalarInstance.Phi_eq | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | theorem | IWS.AnnexG.ScalarInstance.Phi_of_dur_eq_zero | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | def | IWS.AnnexG.ScalarInstance.Solves | [propext, Classical.choice, Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | theorem | IWS.AnnexG.ScalarInstance.Solves.eqOn | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | theorem | IWS.AnnexG.ScalarInstance.Solves.eq_1 | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | def | IWS.AnnexG.ScalarInstance.canonicalPath | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | theorem | IWS.AnnexG.ScalarInstance.canonicalPath._proof_1 | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | theorem | IWS.AnnexG.ScalarInstance.canonicalPath.eq_1 | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | theorem | IWS.AnnexG.ScalarInstance.canonicalPath_act_zero | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | theorem | IWS.AnnexG.ScalarInstance.canonicalPath_dur | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | theorem | IWS.AnnexG.ScalarInstance.canonicalPath_eq_of_solves | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | theorem | IWS.AnnexG.ScalarInstance.canonicalPath_of_dur_eq_zero | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | theorem | IWS.AnnexG.ScalarInstance.canonicalPath_of_dur_le | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | theorem | IWS.AnnexG.ScalarInstance.canonicalPath_of_mem | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | theorem | IWS.AnnexG.ScalarInstance.canonicalPath_of_nonpos | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | theorem | IWS.AnnexG.ScalarInstance.canonicalPath_solves | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | theorem | IWS.AnnexG.ScalarInstance.canonicalPath_zero | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | theorem | IWS.AnnexG.ScalarInstance.continuous_canonicalPath | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | def | IWS.AnnexG.ScalarInstance.epParams | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | theorem | IWS.AnnexG.ScalarInstance.epParams.eq_1 | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | theorem | IWS.AnnexG.ScalarInstance.epParams.eq_2 | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | theorem | IWS.AnnexG.ScalarInstance.epParams_act_zero | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | theorem | IWS.AnnexG.ScalarInstance.epParams_lam | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | theorem | IWS.AnnexG.ScalarInstance.eqOn_canonicalPath | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | theorem | IWS.AnnexG.ScalarInstance.exists_solves | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | theorem | IWS.AnnexG.ScalarInstance.histMap_of_dur_eq_zero | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | def | IWS.AnnexG.ScalarInstance.sol | [propext, Classical.choice, Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | theorem | IWS.AnnexG.ScalarInstance.sol.congr_simp | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | theorem | IWS.AnnexG.ScalarInstance.sol_solves | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | theorem | IWS.AnnexG.ScalarInstance.solves_act_zero_iff | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Transitions | def | _aux_IWS_AnnexG_ScalarInstance_Transitions___unexpand_EuclideanSpace_1 [private] | []
+IWS.AnnexG.ScalarInstance.Transitions | def | «_aux_IWS_AnnexG_ScalarInstance_Transitions___macroRules__private_IWS_AnnexG_ScalarInstance_Transitions_0_termℝ³_1» [private] | []
+IWS.AnnexG.ScalarInstance.Transitions | def | «termℝ³» [private] | []
+TOTAL constantes : 209 ; théorèmes : 124
 Déclarations `axiom` : [] ; axiomes non autorisés : [] ; sorryAx : []

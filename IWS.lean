@@ -49,6 +49,9 @@ import IWS.AnnexG.Nerode
 import IWS.AnnexG.PrefixTransport
 import IWS.AnnexG.Readouts
 import IWS.AnnexG.ScalarInstance.Existence
+import IWS.AnnexG.ScalarInstance.Transitions
+import IWS.AnnexG.ScalarInstance.ExecutionModel
+import IWS.AnnexG.ScalarInstance.Exposure
 import IWS.AnnexG.SeparationDepth
 import IWS.AnnexG.Summaries
 import IWS.Core.CaratheodoryContinuation

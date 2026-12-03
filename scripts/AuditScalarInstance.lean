@@ -12,7 +12,9 @@ jalon (P1a, P1b, palier 2). -/
 open Lean Elab Command Meta
 
 def scalarModules : List Name :=
-  [`IWS.Analysis.ODEExistence, `IWS.AnnexG.ScalarInstance.Existence]
+  [`IWS.Analysis.ODEExistence, `IWS.AnnexG.ScalarInstance.Existence,
+   `IWS.AnnexG.ScalarInstance.Transitions, `IWS.AnnexG.ScalarInstance.ExecutionModel,
+   `IWS.AnnexG.ScalarInstance.Exposure]
 
 def allowedAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
 
