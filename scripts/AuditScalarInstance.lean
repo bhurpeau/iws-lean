@@ -14,7 +14,8 @@ open Lean Elab Command Meta
 def scalarModules : List Name :=
   [`IWS.Analysis.ODEExistence, `IWS.AnnexG.ScalarInstance.Existence,
    `IWS.AnnexG.ScalarInstance.Transitions, `IWS.AnnexG.ScalarInstance.ExecutionModel,
-   `IWS.AnnexG.ScalarInstance.Exposure]
+   `IWS.AnnexG.ScalarInstance.Exposure, `IWS.Analysis.ODEGlobal,
+   `IWS.AnnexG.ScalarInstance.GlobalFlow, `IWS.AnnexG.ScalarInstance.Cocycle]
 
 def allowedAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
 

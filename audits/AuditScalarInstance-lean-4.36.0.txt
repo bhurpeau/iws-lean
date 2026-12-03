@@ -1,6 +1,6 @@
-Audit de l'instanciation scalaire de l'Annexe G (G10a, palier 1 : jalons P1a et P1b)
+Audit de l'instanciation scalaire de l'Annexe G (G10a : palier 1 clos ; jalon P2a)
 Script : scripts/AuditScalarInstance.lean ; commande : lake env lean scripts/AuditScalarInstance.lean
-Lean v4.36.0, mathlib v4.36.0 ; branche annexe-g/g10a-palier1 (P1a commité en 715a0ba ; P1b non commité au moment de l'audit)
+Lean v4.36.0, mathlib v4.36.0 ; branche annexe-g/g10a-palier2a (palier 1 commité en b83b627 ; P2a commité au moment de l'audit)
 Axiomes autorisés : propext, Classical.choice, Quot.sound
 
 Sortie brute :
@@ -29,6 +29,54 @@ IWS.Analysis.ODEExistence | theorem | IWS.Analysis.norm_le_of_hasDerivWithinAt_I
  Classical.choice,
  Quot.sound]
 IWS.Analysis.ODEExistence | theorem | IWS.Analysis.norm_le_sum_abs | [propext, Classical.choice, Quot.sound]
+IWS.Analysis.ODEGlobal | theorem | IWS.Analysis.IsIntegralCurveOn.comp_add_const_of_mapsTo | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.Analysis.ODEGlobal | theorem | IWS.Analysis.eqOn_Icc_min_of_isIntegralCurveOn | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.Analysis.ODEGlobal | theorem | IWS.Analysis.eqOn_Ici_of_isIntegralCurveOn_of_locallyLipschitz | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.Analysis.ODEGlobal | theorem | IWS.Analysis.exists_isIntegralCurveOn_Ici_of_forall_Icc | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Cocycle | theorem | IWS.AnnexG.ScalarInstance.Phi_act_add | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Cocycle | theorem | IWS.AnnexG.ScalarInstance.Phi_delay_add | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Cocycle | theorem | IWS.AnnexG.ScalarInstance.Phi_eq_flow | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Cocycle | theorem | IWS.AnnexG.ScalarInstance.canonicalPath_eq_flow | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Cocycle | theorem | IWS.AnnexG.ScalarInstance.epParams_lam_nonneg | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Cocycle | theorem | IWS.AnnexG.ScalarInstance.exec_act_split_ne | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Cocycle | theorem | IWS.AnnexG.ScalarInstance.exec_delay_split_ne | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Cocycle | theorem | IWS.AnnexG.ScalarInstance.flow.congr_simp | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Cocycle | theorem | IWS.AnnexG.ScalarInstance.histMap_act_add | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Cocycle | theorem | IWS.AnnexG.ScalarInstance.histMap_delay_add | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Cocycle | theorem | IWS.AnnexG.ScalarInstance.of_mul_of_ne_of | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Cocycle | def | _aux_IWS_AnnexG_ScalarInstance_Cocycle___unexpand_EuclideanSpace_1 [private] | []
+IWS.AnnexG.ScalarInstance.Cocycle | def | «_aux_IWS_AnnexG_ScalarInstance_Cocycle___macroRules__private_IWS_AnnexG_ScalarInstance_Cocycle_0_termℝ³_1» [private] | []
+IWS.AnnexG.ScalarInstance.Cocycle | def | «termℝ³» [private] | []
 IWS.AnnexG.ScalarInstance.ExecutionModel | def | IWS.AnnexG.ScalarInstance.IsChain | [propext,
  Classical.choice,
  Quot.sound]
@@ -375,6 +423,58 @@ IWS.AnnexG.ScalarInstance.Exposure | theorem | IWS.AnnexG.ScalarInstance.protoco
 IWS.AnnexG.ScalarInstance.Exposure | def | _aux_IWS_AnnexG_ScalarInstance_Exposure___unexpand_EuclideanSpace_1 [private] | []
 IWS.AnnexG.ScalarInstance.Exposure | def | «_aux_IWS_AnnexG_ScalarInstance_Exposure___macroRules__private_IWS_AnnexG_ScalarInstance_Exposure_0_termℝ³_1» [private] | []
 IWS.AnnexG.ScalarInstance.Exposure | def | «termℝ³» [private] | []
+IWS.AnnexG.ScalarInstance.GlobalFlow | theorem | IWS.AnnexG.ScalarInstance.eqOn_Ici_field | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.GlobalFlow | theorem | IWS.AnnexG.ScalarInstance.existsUnique_isIntegralCurveOn_field_Ici | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.GlobalFlow | theorem | IWS.AnnexG.ScalarInstance.exists_isIntegralCurveOn_field_Ici | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.GlobalFlow | def | IWS.AnnexG.ScalarInstance.flow | [propext, Classical.choice, Quot.sound]
+IWS.AnnexG.ScalarInstance.GlobalFlow | theorem | IWS.AnnexG.ScalarInstance.flow.eq_1 | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.GlobalFlow | theorem | IWS.AnnexG.ScalarInstance.flow_add | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.GlobalFlow | theorem | IWS.AnnexG.ScalarInstance.flow_add_apply | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.GlobalFlow | theorem | IWS.AnnexG.ScalarInstance.flow_eq_of_Icc | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.GlobalFlow | theorem | IWS.AnnexG.ScalarInstance.flow_eq_of_Ici | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.GlobalFlow | theorem | IWS.AnnexG.ScalarInstance.flow_zero | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.GlobalFlow | def | IWS.AnnexG.ScalarInstance.globalSol | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.GlobalFlow | theorem | IWS.AnnexG.ScalarInstance.globalSol._proof_1 | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.GlobalFlow | theorem | IWS.AnnexG.ScalarInstance.globalSol.congr_simp | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.GlobalFlow | theorem | IWS.AnnexG.ScalarInstance.globalSol_zero | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.GlobalFlow | theorem | IWS.AnnexG.ScalarInstance.isIntegralCurveOn_comp_add_Icc | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.GlobalFlow | theorem | IWS.AnnexG.ScalarInstance.isIntegralCurveOn_comp_add_Ici | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.GlobalFlow | theorem | IWS.AnnexG.ScalarInstance.isIntegralCurveOn_globalSol | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.GlobalFlow | def | _aux_IWS_AnnexG_ScalarInstance_GlobalFlow___unexpand_EuclideanSpace_1 [private] | []
+IWS.AnnexG.ScalarInstance.GlobalFlow | def | «_aux_IWS_AnnexG_ScalarInstance_GlobalFlow___macroRules__private_IWS_AnnexG_ScalarInstance_GlobalFlow_0_termℝ³_1» [private] | []
+IWS.AnnexG.ScalarInstance.GlobalFlow | def | «termℝ³» [private] | []
 IWS.AnnexG.ScalarInstance.Transitions | inductive | IWS.AnnexG.ScalarInstance.Episode | [propext,
  Classical.choice,
  Quot.sound]
@@ -567,5 +667,5 @@ IWS.AnnexG.ScalarInstance.Transitions | theorem | IWS.AnnexG.ScalarInstance.solv
 IWS.AnnexG.ScalarInstance.Transitions | def | _aux_IWS_AnnexG_ScalarInstance_Transitions___unexpand_EuclideanSpace_1 [private] | []
 IWS.AnnexG.ScalarInstance.Transitions | def | «_aux_IWS_AnnexG_ScalarInstance_Transitions___macroRules__private_IWS_AnnexG_ScalarInstance_Transitions_0_termℝ³_1» [private] | []
 IWS.AnnexG.ScalarInstance.Transitions | def | «termℝ³» [private] | []
-TOTAL constantes : 209 ; théorèmes : 124
+TOTAL constantes : 247 ; théorèmes : 154
 Déclarations `axiom` : [] ; axiomes non autorisés : [] ; sorryAx : []
