@@ -438,3 +438,16 @@ G11b reste conditionnelle à l'achèvement du palier 1 au moins.
 10. **Périmètre.** Ni manuscrit modifié, ni G10b, ni réserves de recherche. Aucun tag définitif ni
     fusion dans `main` avant validation de G11b. Toute difficulté mathématique non anticipée est
     documentée et soumise à arbitrage, sans restriction silencieuse du domaine.
+11. **Validation de P1a** (message « Validation de P1a et ouverture de P1b »).
+    - L'argument de première sortie est **remplacé** par la borne a priori uniforme pour les
+      champs composés `field p ∘ ρ`, sous contraction coordonnée par coordonnée en valeur absolue
+      (`|ρ z i| ≤ |z i|`). La borne est indépendante du rayon de troncature.
+    - C'est un **choix de démonstration validé**, couvert par la mention « ou tout argument
+      équivalent sans circularité » du point 1, qui est conservée. Ce n'est pas une extension du
+      périmètre scientifique.
+    - L'unicité est énoncée sur l'intervalle déclaré (`EqOn … (Icc a b)`) ; aucune égalité des
+      prolongements hors de cet intervalle n'est inférée. L'existence sur tout horizon fini reste
+      distincte de la construction d'une trajectoire globale unique (palier 2). Aucune hypothèse de
+      convergence ni de stabilité asymptotique n'est faite.
+    - Pour G11b : comparer les **inventaires normalisés** de l'audit abstrait, et pas seulement
+      leurs totaux.

@@ -1,0 +1,85 @@
+Audit de l'instanciation scalaire de l'Annexe G (G10a, jalon P1a)
+Script : scripts/AuditScalarInstance.lean ; commande : lake env lean scripts/AuditScalarInstance.lean
+Lean v4.36.0, mathlib v4.36.0 ; branche annexe-g/g10a-palier1 (non commité au moment de l'audit)
+Axiomes autorisés : propext, Classical.choice, Quot.sound
+
+Sortie brute :
+IWS.Analysis.ODEExistence | theorem | IWS.Analysis.abs_clampR_le | [propext, Classical.choice, Quot.sound]
+IWS.Analysis.ODEExistence | theorem | IWS.Analysis.abs_clampR_le_abs | [propext, Classical.choice, Quot.sound]
+IWS.Analysis.ODEExistence | theorem | IWS.Analysis.abs_clampR_sub_le | [propext, Classical.choice, Quot.sound]
+IWS.Analysis.ODEExistence | theorem | IWS.Analysis.abs_coordClamp_apply_le | [propext, Classical.choice, Quot.sound]
+IWS.Analysis.ODEExistence | def | IWS.Analysis.clampR | [propext, Classical.choice, Quot.sound]
+IWS.Analysis.ODEExistence | theorem | IWS.Analysis.clampR_eq_self | [propext, Classical.choice, Quot.sound]
+IWS.Analysis.ODEExistence | def | IWS.Analysis.coordClamp | [propext, Classical.choice, Quot.sound]
+IWS.Analysis.ODEExistence | theorem | IWS.Analysis.coordClamp._proof_1 | [propext]
+IWS.Analysis.ODEExistence | theorem | IWS.Analysis.coordClamp_apply | [propext, Classical.choice, Quot.sound]
+IWS.Analysis.ODEExistence | theorem | IWS.Analysis.coordClamp_eq_self | [propext, Classical.choice, Quot.sound]
+IWS.Analysis.ODEExistence | theorem | IWS.Analysis.exists_isIntegralCurveOn_Icc_of_lipschitzWith | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.Analysis.ODEExistence | theorem | IWS.Analysis.exists_lipschitzWith_comp_of_locallyLipschitz | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.Analysis.ODEExistence | theorem | IWS.Analysis.gronwallBound_mono | [propext, Classical.choice, Quot.sound]
+IWS.Analysis.ODEExistence | theorem | IWS.Analysis.gronwallBound_nonneg | [propext, Classical.choice, Quot.sound]
+IWS.Analysis.ODEExistence | theorem | IWS.Analysis.isIntegralCurveOn_Icc_self | [propext, Classical.choice, Quot.sound]
+IWS.Analysis.ODEExistence | theorem | IWS.Analysis.lipschitzWith_coordClamp | [propext, Classical.choice, Quot.sound]
+IWS.Analysis.ODEExistence | theorem | IWS.Analysis.norm_coordClamp_le | [propext, Classical.choice, Quot.sound]
+IWS.Analysis.ODEExistence | theorem | IWS.Analysis.norm_le_of_hasDerivWithinAt_Icc | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.Analysis.ODEExistence | theorem | IWS.Analysis.norm_le_sum_abs | [propext, Classical.choice, Quot.sound]
+IWS.AnnexG.ScalarInstance.Existence | theorem | IWS.AnnexG.ScalarInstance.abs_field_two_le | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Existence | def | IWS.AnnexG.ScalarInstance.aprioriBound | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Existence | theorem | IWS.AnnexG.ScalarInstance.aprioriBound._proof_1 | [propext]
+IWS.AnnexG.ScalarInstance.Existence | theorem | IWS.AnnexG.ScalarInstance.aprioriBound_nonneg | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Existence | theorem | IWS.AnnexG.ScalarInstance.existsUnique_isIntegralCurveOn_field | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Existence | theorem | IWS.AnnexG.ScalarInstance.exists_isIntegralCurveOn_field | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Existence | theorem | IWS.AnnexG.ScalarInstance.exists_isIntegralCurveOn_field_Icc_zero | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Existence | theorem | IWS.AnnexG.ScalarInstance.isIntegralCurveOn_field_Icc_self | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Existence | theorem | IWS.AnnexG.ScalarInstance.mpar_le_one | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Existence | theorem | IWS.AnnexG.ScalarInstance.mpar_nonneg | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Existence | theorem | IWS.AnnexG.ScalarInstance.norm_field_le | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Existence | theorem | IWS.AnnexG.ScalarInstance.norm_le_aprioriBound | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Existence | theorem | IWS.AnnexG.ScalarInstance.norm_le_aprioriBound_field | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Existence | def | IWS.AnnexG.ScalarInstance.thetaBound | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Existence | theorem | IWS.AnnexG.ScalarInstance.thetaBound_nonneg | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Existence | theorem | IWS.AnnexG.ScalarInstance.abs_apply_le_norm [private] | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Existence | theorem | IWS.AnnexG.ScalarInstance.abs_mul_tanh_le [private] | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Existence | def | _aux_IWS_AnnexG_ScalarInstance_Existence___unexpand_EuclideanSpace_1 [private] | []
+IWS.AnnexG.ScalarInstance.Existence | def | «_aux_IWS_AnnexG_ScalarInstance_Existence___macroRules__private_IWS_AnnexG_ScalarInstance_Existence_0_termℝ³_1» [private] | []
+IWS.AnnexG.ScalarInstance.Existence | def | «termℝ³» [private] | []
+TOTAL constantes : 39 ; théorèmes : 32
+Déclarations `axiom` : [] ; axiomes non autorisés : [] ; sorryAx : []

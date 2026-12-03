@@ -3,6 +3,7 @@ import IWS.Analysis.Companion2
 import IWS.Analysis.HopfSpectral
 import IWS.Analysis.LocalChetaev
 import IWS.Analysis.LocalLinearization
+import IWS.Analysis.ODEExistence
 import IWS.Analysis.ODEUniqueness
 import IWS.Analysis.RouthHurwitz
 import IWS.Analysis.RouthHurwitzConverse
@@ -47,6 +48,7 @@ import IWS.AnnexG.Monotonicity
 import IWS.AnnexG.Nerode
 import IWS.AnnexG.PrefixTransport
 import IWS.AnnexG.Readouts
+import IWS.AnnexG.ScalarInstance.Existence
 import IWS.AnnexG.SeparationDepth
 import IWS.AnnexG.Summaries
 import IWS.Core.CaratheodoryContinuation
