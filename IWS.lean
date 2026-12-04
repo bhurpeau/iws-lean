@@ -68,6 +68,11 @@ import IWS.AnnexH.Framework
 import IWS.AnnexH.SurvivingContent
 import IWS.AnnexH.Threshold
 import IWS.AnnexH.Toy
+import IWS.AnnexI.Activity
+import IWS.AnnexI.Framework
+import IWS.AnnexI.Nesting
+import IWS.AnnexI.Switches
+import IWS.AnnexI.Toy
 import IWS.Core.CaratheodoryContinuation
 import IWS.Core.CaratheodoryPicardLindelof
 import IWS.Core.Hybrid.ClampSolution
