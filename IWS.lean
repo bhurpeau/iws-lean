@@ -74,8 +74,11 @@ import IWS.AnnexI.Nesting
 import IWS.AnnexI.Switches
 import IWS.AnnexI.Toy
 import IWS.AnnexJ.Cells
+import IWS.AnnexJ.Examples
+import IWS.AnnexJ.Fold
 import IWS.AnnexJ.Relative
 import IWS.AnnexJ.Toy
+import IWS.AnnexJ.Transitions
 import IWS.Core.CaratheodoryContinuation
 import IWS.Core.CaratheodoryPicardLindelof
 import IWS.Core.Hybrid.ClampSolution

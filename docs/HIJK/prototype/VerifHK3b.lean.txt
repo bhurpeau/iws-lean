@@ -1,0 +1,43 @@
+import IWS
+open Set Filter Topology IWS.Analysis
+
+#check @IWS.AnnexJ.sigOpen.eq_1
+#check @IWS.AnnexJ.respFront.eq_1
+#print axioms IWS.AnnexJ.sigOpen.eq_1
+#print axioms IWS.AnnexJ.respFront.eq_1
+#eval show Lean.MetaM Unit from do
+  let env ← Lean.getEnv
+  for n in [``IWS.AnnexJ.sigOpen.eq_1, ``IWS.AnnexJ.respFront.eq_1] do
+    let some idx := env.getModuleIdxFor? n | IO.println s!"{n}: no module"
+    IO.println s!"{n} ↦ {env.header.moduleNames[idx.toNat]!}"
+
+/-- Bascule effective (lecture « de part et d'autre ») : des valeurs différentes sont prises
+arbitrairement près à gauche et à droite. -/
+def IsEffectiveSwitch {β : Type*} (f : ℝ → β) (t : ℝ) : Prop :=
+  ∀ ε > 0, ∃ u ∈ Ioo (t - ε) t, ∃ v ∈ Ioo t (t + ε), f u ≠ f v
+
+theorem isSwitch_of_effective {β : Type*} {f : ℝ → β} {t : ℝ} (h : IsEffectiveSwitch f t) :
+    IsSwitch univ f t := by
+  refine ⟨mem_univ _, fun hev => ?_⟩
+  rw [nhdsWithin_univ, Metric.eventually_nhds_iff] at hev
+  obtain ⟨ε, hε, hball⟩ := hev
+  obtain ⟨u, hu, v, hv, hne⟩ := h ε hε
+  apply hne
+  rw [hball (by rw [Real.dist_eq, abs_lt]; constructor <;> linarith [hu.1, hu.2]),
+    hball (y := v) (by rw [Real.dist_eq, abs_lt]; constructor <;> linarith [hv.1, hv.2])]
+
+/-- La réciproque est fausse : `𝟏_{{0}}` bascule en `0` au sens `IsSwitch`, sans bascule
+effective (même valeur de part et d'autre). -/
+theorem isSwitch_not_effective :
+    IsSwitch univ (fun x : ℝ => decide (x = 0)) 0 ∧
+      ¬ IsEffectiveSwitch (fun x : ℝ => decide (x = 0)) 0 := by
+  refine ⟨⟨mem_univ _, fun hev => ?_⟩, fun h => ?_⟩
+  · rw [nhdsWithin_univ, Metric.eventually_nhds_iff] at hev
+    obtain ⟨ε, hε, hball⟩ := hev
+    have := hball (y := ε / 2) (by rw [Real.dist_eq, abs_lt]; constructor <;> linarith)
+    have hne : ε / 2 ≠ 0 := by positivity
+    simp [hne] at this
+  · obtain ⟨u, hu, v, hv, hne⟩ := h 1 one_pos
+    have hu0 : u ≠ 0 := by linarith [hu.2]
+    have hv0 : v ≠ 0 := by linarith [hv.1]
+    simp [hu0, hv0] at hne
