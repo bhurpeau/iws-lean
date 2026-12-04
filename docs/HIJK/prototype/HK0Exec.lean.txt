@@ -1,0 +1,411 @@
+import IWS.AnnexG.PrefixTransport
+import IWS.AnnexG.Summaries
+import Mathlib
+
+/-! HK0 — prototype « couche réponse » (hors build). Vérifie, sur l'interface abstraite de G
+inchangée, les signatures cibles de H2, H3, I2, I3, I7, K2 (R-G0-17), K4, K6, K7, ainsi que
+les modèles jouets et les exemples de non-implication du dossier de conception. -/
+
+open IWS.AnnexG
+
+namespace HK0
+
+/-! ## Lemme générique de factorisation par une projection (I7, K6) -/
+
+section Factor
+
+variable {α β γ : Type*}
+
+/-- `f` se factorise par `π` sur `D` si et seulement si aucune paire de `D` de même projection
+n'est séparée par `f`. Le sens réciproque demande un codomaine habité (PD). -/
+theorem exists_factor_iff [Nonempty β] (D : Set α) (f : α → β) (π : α → γ) :
+    (∃ F : γ → β, ∀ x ∈ D, f x = F (π x)) ↔
+      ∀ x ∈ D, ∀ y ∈ D, π x = π y → f x = f y := by
+  classical
+  constructor
+  · rintro ⟨F, hF⟩ x hx y hy hxy
+    rw [hF x hx, hF y hy, hxy]
+  · intro h
+    refine ⟨fun c => if hc : ∃ x ∈ D, π x = c then f hc.choose else Classical.arbitrary β,
+      fun x hx => ?_⟩
+    have hc : ∃ y ∈ D, π y = π x := ⟨x, hx, rfl⟩
+    dsimp only
+    simp only [hc, ↓reduceDIte]
+    exact h x hx _ hc.choose_spec.1 hc.choose_spec.2.symm
+
+/-- **K6 (`prop:K-cinquieme-coordonnee`).** Une paire témoin de même projection et d'issues
+distinctes interdit toute factorisation par la projection. Aucune hypothèse sur `β`. -/
+theorem not_exists_factor_of_witness (D : Set α) (f : α → β) (π : α → γ) {x y : α}
+    (hx : x ∈ D) (hy : y ∈ D) (hπ : π x = π y) (hf : f x ≠ f y) :
+    ¬ ∃ F : γ → β, ∀ z ∈ D, f z = F (π z) := by
+  rintro ⟨F, hF⟩
+  exact hf (by rw [hF x hx, hF y hy, hπ])
+
+end Factor
+
+/-! ## Modèle d'exécution par trace (outil des modèles jouets) -/
+
+section Trace
+
+variable {E 𝔛 : Type*}
+
+/-- Suite des états visités après chaque épisode. -/
+def traceList (Φ : E → 𝔛 → 𝔛) : List E → 𝔛 → List 𝔛
+  | [], _ => []
+  | e :: l, x => Φ e x :: traceList Φ l (Φ e x)
+
+theorem traceList_append (Φ : E → 𝔛 → 𝔛) (l₁ l₂ : List E) (x : 𝔛) :
+    traceList Φ (l₁ ++ l₂) x =
+      traceList Φ l₁ x ++ traceList Φ l₂ (l₁.foldl (fun x e => Φ e x) x) := by
+  induction l₁ generalizing x with
+  | nil => rfl
+  | cons e l ih => simp [traceList, ih]
+
+/-- Modèle d'exécution par trace : `Exec_𝓗(X)` est la liste des états visités. -/
+def traceModel (Φ : E → 𝔛 → 𝔛) : ExecModel Φ (List 𝔛) where
+  Exec H X := traceList Φ H.toList X
+  Compat _ _ := True
+  concat a b _ := a ++ b
+  exec_compat _ _ _ := trivial
+  exec_mul H₁ H₂ X := by simp [FreeMonoid.toList_mul, traceList_append, histMap]
+
+end Trace
+
+/-! ## Annexe H — Réduction au contenu survivant -/
+
+section H
+
+variable {E Y P S O 𝒴 : Type*} [Zero P]
+
+/-- Résumé `(y, p, s)` de l'état `(y, p, s, o)` ; `p` regroupe les variables non survivantes
+`(p, χ, θ)` et `o` les variables internes omises (`ssc`). -/
+def hproj (X : Y × P × S × O) : Y × P × S := (X.1, X.2.1, X.2.2.1)
+
+/-- **(E1)** au niveau des transitions : l'épisode `g` impose `y₀` et préserve `(p, s)`.
+Aucune contrainte sur les variables omises. -/
+def IsRegraine (Φ : E → Y × P × S × O → Y × P × S × O) (g : E) (y₀ : Y) : Prop :=
+  ∀ X, hproj (Φ g X) = (y₀, X.2.1, X.2.2.1)
+
+/-- **(E2)** Régime d'extinction exacte. -/
+def Extinct : Set (Y × P × S × O) := {X | X.2.1 = 0}
+
+/-- **(E3)** sous sa forme littérale (suffisance comportementale) : sur les états éteints et
+regrainés, la réponse à toute sonde de la classe déclarée `𝔓` ne dépend pas des variables
+omises. -/
+def E3Resp (R : Y × P × S × O → FreeMonoid E → 𝒴) (𝔓 : Set (FreeMonoid E)) (y₀ : Y) : Prop :=
+  ∀ Pr ∈ 𝔓, ∀ (s : S) (o o' : O), R (y₀, 0, s, o) Pr = R (y₀, 0, s, o') Pr
+
+/-- **(E3) dynamique** : la partie `(y, p, s)` des transitions ne lit pas `o`. -/
+def E3Dyn (Φ : E → Y × P × S × O → Y × P × S × O) (Ψ : E → Y × P × S → Y × P × S) : Prop :=
+  ∀ e X, hproj (Φ e X) = Ψ e (hproj X)
+
+/-- **`eq:annexe-H-definition-omega`**, avec la valeur de référence `o₀` des variables omises
+rendue explicite (V-H1). -/
+def omegaH (R : Y × P × S × O → FreeMonoid E → 𝒴) (y₀ : Y) (o₀ : O) (Pr : FreeMonoid E)
+    (s : S) : 𝒴 :=
+  R (y₀, 0, s, o₀) Pr
+
+/-- V-H1 : sous (E3), `Ω` ne dépend pas de la référence `o₀`. -/
+theorem omegaH_indep {R : Y × P × S × O → FreeMonoid E → 𝒴} {𝔓 : Set (FreeMonoid E)} {y₀ : Y}
+    (hE3 : E3Resp R 𝔓 y₀) (o₀ o₁ : O) {Pr : FreeMonoid E} (hPr : Pr ∈ 𝔓) :
+    omegaH R y₀ o₀ Pr = omegaH R y₀ o₁ Pr := by
+  funext s; exact hE3 Pr hPr s o₀ o₁
+
+theorem eq_of_hproj {y₀ : Y} {X : Y × P × S × O} (h : hproj X = (y₀, 0, X.2.2.1)) :
+    X = (y₀, 0, X.2.2.1, X.2.2.2) := by
+  obtain ⟨y, p, s, o⟩ := X
+  simp only [hproj, Prod.mk.injEq] at h
+  obtain ⟨rfl, rfl, -⟩ := h
+  rfl
+
+/-- **H2 (`thm:H-contenu-survivant`).** Sous (E1), (E2) et (E3), la réponse à la sonde après la
+regraine ne dépend que du contenu survivant. -/
+theorem response_regraine_eq_omega {Φ : E → Y × P × S × O → Y × P × S × O} {g : E} {y₀ : Y}
+    {R : Y × P × S × O → FreeMonoid E → 𝒴} {𝔓 : Set (FreeMonoid E)} (hE1 : IsRegraine Φ g y₀)
+    (hE3 : E3Resp R 𝔓 y₀) (o₀ : O) {X : Y × P × S × O} (hX : X ∈ Extinct) {Pr : FreeMonoid E}
+    (hPr : Pr ∈ 𝔓) :
+    R (Φ g X) Pr = omegaH R y₀ o₀ Pr X.2.2.1 := by
+  have h := hE1 X
+  rw [show X.2.1 = 0 from hX] at h
+  have hs : (Φ g X).2.2.1 = X.2.2.1 := congrArg (fun t => t.2.2) h
+  rw [eq_of_hproj (by rw [h, hs] : hproj (Φ g X) = (y₀, 0, (Φ g X).2.2.1)), hs]
+  exact hE3 Pr hPr _ _ _
+
+omit [Zero P] in
+/-- La projection d'une histoire est l'histoire projetée, sous (E3) dynamique. -/
+theorem hproj_histMap {Φ : E → Y × P × S × O → Y × P × S × O} {Ψ : E → Y × P × S → Y × P × S}
+    (h : E3Dyn Φ Ψ) (H : FreeMonoid E) (X : Y × P × S × O) :
+    hproj (histMap Φ H X) = histMap Ψ H (hproj X) := by
+  simp only [histMap]
+  induction H.toList generalizing X with
+  | nil => rfl
+  | cons e l ih => simp only [List.foldl_cons]; rw [ih, h]
+
+/-- (E3) dynamique ⇒ (E3) littérale, pour toute lecture terminale **qui se factorise par le
+résumé** (`τ ∘ hproj`) ; cette condition de factorisation est nécessaire au pont. N1 est
+suffisante, non équivalente à N3. -/
+theorem e3Resp_of_e3Dyn {Φ : E → Y × P × S × O → Y × P × S × O} {Ψ : E → Y × P × S → Y × P × S}
+    (h : E3Dyn Φ Ψ) (τ : Y × P × S → 𝒴) (𝔓 : Set (FreeMonoid E)) (y₀ : Y) :
+    E3Resp (terminalResponse Φ (τ ∘ hproj)) 𝔓 y₀ := by
+  intro Pr _ s o o'
+  simp only [terminalResponse, Function.comp_apply, hproj_histMap h]
+  rfl
+
+/-- L'égalité **intégrale** des exécutions sur la classe `𝔓` est une condition **suffisante**,
+potentiellement forte, de (E3) pour toute lecture de chemin ; elle n'est pas exigée en général. -/
+theorem e3Resp_of_exec {Φ : E → Y × P × S × O → Y × P × S × O} {Ex : Type*}
+    (M : ExecModel Φ Ex) (ω : Ex → 𝒴) (𝔓 : Set (FreeMonoid E)) (y₀ : Y)
+    (h : ∀ Pr ∈ 𝔓, ∀ (s : S) (o o' : O), M.Exec Pr (y₀, 0, s, o) = M.Exec Pr (y₀, 0, s, o')) :
+    E3Resp (pathResponse M ω) 𝔓 y₀ := by
+  intro Pr hPr s o o'
+  simp only [pathResponse, h Pr hPr s o o']
+
+/-- **H3 (`cor:H-prediction-prefixe`), lecture terminale.** -/
+theorem terminal_prefix_eq_omega {Φ : E → Y × P × S × O → Y × P × S × O} {g : E} {y₀ : Y}
+    {τ : Y × P × S × O → 𝒴} {𝔓 : Set (FreeMonoid E)} (hE1 : IsRegraine Φ g y₀)
+    (hE3 : E3Resp (terminalResponse Φ τ) 𝔓 y₀) (o₀ : O) (X₀ : Y × P × S × O) (A : FreeMonoid E)
+    {Pr : FreeMonoid E} (hPr : Pr ∈ 𝔓) (hA : histMap Φ A X₀ ∈ Extinct) :
+    terminalResponse Φ τ X₀ (A * FreeMonoid.of g * Pr) =
+      omegaH (terminalResponse Φ τ) y₀ o₀ Pr (histMap Φ A X₀).2.2.1 := by
+  rw [← terminalResponse_transport, histMap_mul_apply, histMap_of]
+  exact response_regraine_eq_omega hE1 hE3 o₀ hA hPr
+
+/-- **H3, lecture de chemin ancrée compatible au suffixe** (S1 préservée : aucun transport
+d'équivalence, seulement l'identité de transport de G4). -/
+theorem anchored_prefix_eq_omega {Φ : E → Y × P × S × O → Y × P × S × O} {Ex : Type*}
+    {M : ExecModel Φ Ex} {ω : Ex → 𝒴} {ωfin : SplitExec M → 𝒴} {g : E} {y₀ : Y}
+    (hsc : IsSuffixCompatible M ω ωfin) (hE1 : IsRegraine Φ g y₀)
+    {𝔓 : Set (FreeMonoid E)} (hE3 : E3Resp (pathResponse M ω) 𝔓 y₀) (o₀ : O)
+    (X₀ : Y × P × S × O) (A : FreeMonoid E) {Pr : FreeMonoid E} (hPr : Pr ∈ 𝔓)
+    (hA : histMap Φ A X₀ ∈ Extinct) :
+    anchoredResponse M ωfin X₀ (A * FreeMonoid.of g) Pr =
+      omegaH (pathResponse M ω) y₀ o₀ Pr (histMap Φ A X₀).2.2.1 := by
+  rw [anchoredResponse_eq_of_suffixCompatible hsc, histMap_mul_apply, histMap_of]
+  exact response_regraine_eq_omega hE1 hE3 o₀ hA hPr
+
+/-! ### Modèle jouet H -/
+
+/-- Épisodes : activité d'intensité `a`, délai d'extinction, regraine. -/
+inductive Ep
+  | act (a : ℚ)
+  | delay
+  | regraine
+
+/-- Transitions : `y` mécanique, `p` résidu, `s` contenu, `o` compteur caché d'épisodes. -/
+def phiToy : Ep → ℚ × ℚ × ℚ × ℕ → ℚ × ℚ × ℚ × ℕ
+  | .act a, (y, p, s, o) => (y + a, p + a, s + a, o + 1)
+  | .delay, (y, _, s, o) => (y, 0, s, o + 1)
+  | .regraine, (_, p, s, o) => (0, p, s, o + 1)
+
+def psiToy : Ep → ℚ × ℚ × ℚ → ℚ × ℚ × ℚ
+  | .act a, (y, p, s) => (y + a, p + a, s + a)
+  | .delay, (y, _, s) => (y, 0, s)
+  | .regraine, (_, p, s) => (0, p, s)
+
+/-- Lecture binaire : la somme contenu + résidu atteint `1`. -/
+def tauToy (X : ℚ × ℚ × ℚ) : Bool := decide (1 ≤ X.2.2 + X.2.1)
+
+theorem toy_E3Dyn : E3Dyn phiToy psiToy := by
+  rintro (a | _ | _) ⟨y, p, s, o⟩ <;> rfl
+
+theorem toy_E1 : IsRegraine phiToy Ep.regraine 0 := by
+  rintro ⟨y, p, s, o⟩; rfl
+
+abbrev RToy := terminalResponse phiToy (tauToy ∘ hproj)
+
+theorem toy_E3 : E3Resp RToy Set.univ 0 := e3Resp_of_e3Dyn toy_E3Dyn tauToy _ 0
+
+/-- Le compteur caché diffère, mais n'intervient pas : le jouet ne vérifie pas (E3) par
+égalité littérale des états. -/
+theorem toy_hidden_differs :
+    histMap phiToy (FreeMonoid.of (.act 1) * FreeMonoid.of .delay) (0, 0, 0, 0) ≠
+      histMap phiToy (FreeMonoid.of (.act 2) * FreeMonoid.of (.act (-1)) * FreeMonoid.of .delay)
+        (0, 0, 0, 0) := by
+  simp [histMap, phiToy]
+
+/-- `Ω` prend plusieurs valeurs : la réponse sépare les contenus. -/
+theorem toy_omega_separates : omegaH RToy 0 0 1 0 = false ∧ omegaH RToy 0 0 1 1 = true := by
+  refine ⟨?_, ?_⟩ <;> simp [omegaH, terminalResponse, tauToy, hproj]
+
+/-- Témoin de **non-suppression générale** de (E2) : dans ce jouet, à contenu égal, un résidu
+non éteint change la réponse. Ce n'est pas une preuve de nécessité de (E2) dans chaque modèle. -/
+theorem toy_extinction_needed :
+    RToy (phiToy .regraine (0, 0, 0, 0)) 1 ≠ RToy (phiToy .regraine (0, 1, 0, 0)) 1 := by
+  simp [terminalResponse, tauToy, hproj, phiToy]
+
+/-- Réduction effective : deux histoires distinctes, d'états terminaux distincts, mais de même
+contenu, ont la même réponse à toute sonde après la regraine. -/
+theorem toy_reduction (Pr : FreeMonoid Ep) :
+    RToy (0, 0, 0, 0) (FreeMonoid.of (.act 1) * FreeMonoid.of .delay * FreeMonoid.of .regraine * Pr) =
+      RToy (5, 0, 0, 7) (FreeMonoid.of (.act 2) * FreeMonoid.of (.act (-1)) * FreeMonoid.of .delay *
+        FreeMonoid.of .regraine * Pr) := by
+  have h1 := terminal_prefix_eq_omega toy_E1 toy_E3 0 (0, 0, 0, 0)
+    (FreeMonoid.of (.act 1) * FreeMonoid.of .delay) (Set.mem_univ Pr) (by simp [Extinct, histMap, phiToy])
+  have h2 := terminal_prefix_eq_omega toy_E1 toy_E3 0 (5, 0, 0, 7)
+    (FreeMonoid.of (.act 2) * FreeMonoid.of (.act (-1)) * FreeMonoid.of .delay) (Set.mem_univ Pr)
+    (by simp [Extinct, histMap, phiToy])
+  refine h1.trans (Eq.trans ?_ h2.symm)
+  congr 1
+  simp [histMap, phiToy]; norm_num
+
+end H
+
+/-! ## Annexe I — Suffisance de l'état lent aligné -/
+
+section I
+
+variable {E 𝔛 Z C 𝒴 : Type*}
+
+/-- **I2 (`lem:I-invariance-alignee`), forme abstraite.** Si chaque transition préserve `M`,
+toute histoire finie le préserve. -/
+theorem histMap_mapsTo {Φ : E → 𝔛 → 𝔛} {M : Set 𝔛} (h : ∀ e, Set.MapsTo (Φ e) M M)
+    (H : FreeMonoid E) : Set.MapsTo (histMap Φ H) M M := by
+  intro X hX
+  simp only [histMap]
+  induction H.toList generalizing X with
+  | nil => exact hX
+  | cons e l ih => exact ih (h e hX)
+
+/-- Équivariance ⇒ préservation des points fixes. -/
+theorem mapsTo_fixedPoints {f σ : 𝔛 → 𝔛} (h : ∀ x, σ (f x) = f (σ x)) :
+    Set.MapsTo f (Function.fixedPoints σ) (Function.fixedPoints σ) := by
+  intro x hx
+  show σ (f x) = f x
+  rw [h, hx.eq]
+
+/-- **I3 (`prop:I-etat-lent-aligne`).** Avec `ι` l'injection après regraine (A4) et (A3) sous
+sa forme littérale, `Ω̂ z := R (ι z ssc₀) P` reproduit la réponse. Ni (A2) ni I2 ne sont
+utilisés (V-I1). -/
+theorem response_eq_omegaHat {R : 𝔛 → FreeMonoid E → 𝒴} {ι : Z → C → 𝔛}
+    {𝔓 : Set (FreeMonoid E)} (hA3 : ∀ Pr ∈ 𝔓, ∀ z c c', R (ι z c) Pr = R (ι z c') Pr) (c₀ : C)
+    (z : Z) (c : C) {Pr : FreeMonoid E} (hPr : Pr ∈ 𝔓) : R (ι z c) Pr = R (ι z c₀) Pr :=
+  hA3 Pr hPr z c c₀
+
+/-- **V-I2.** Une factorisation n'est déterminée que sur l'image du résumé (domaine atteint). -/
+theorem factor_unique_on_range {D : Set 𝔛} {f : 𝔛 → 𝒴} {ζ : 𝔛 → Z} {F G : Z → 𝒴}
+    (hF : ∀ x ∈ D, f x = F (ζ x)) (hG : ∀ x ∈ D, f x = G (ζ x)) :
+    Set.EqOn F G (ζ '' D) := by
+  rintro _ ⟨x, hx, rfl⟩
+  rw [← hF x hx, hG x hx]
+
+/-- Hors de l'image, deux factorisations peuvent différer. -/
+theorem factor_not_unique_off_range :
+    ∃ (F G : ℕ → Bool), (∀ x : Unit, (fun _ => true) x = F ((fun _ => 0) x)) ∧
+      (∀ x : Unit, (fun _ => true) x = G ((fun _ => 0) x)) ∧ F ≠ G :=
+  ⟨fun _ => true, fun n => n == 0, fun _ => rfl, fun _ => rfl, fun h => by
+    simpa using congrFun h 1⟩
+
+/-- **Invariance alignée ≠ suffisance observationnelle.** Transitions équivariantes pour
+l'échange `σ(a, b, c) = (b, a, c)`, préservant donc le sous-espace aligné `{a = b}` (A2), mais
+la variable omise `c` agit : (A3) échoue pour le résumé `z = a`. -/
+def phiSwap (_ : Unit) (X : ℚ × ℚ × ℚ) : ℚ × ℚ × ℚ := (X.1 + X.2.2, X.2.1 + X.2.2, X.2.2)
+
+def swap3 (X : ℚ × ℚ × ℚ) : ℚ × ℚ × ℚ := (X.2.1, X.1, X.2.2)
+
+theorem swap_equivariant (X : ℚ × ℚ × ℚ) : swap3 (phiSwap () X) = phiSwap () (swap3 X) := rfl
+
+theorem swap_A3_fails :
+    terminalResponse phiSwap (fun X => X.1) ((0 : ℚ), (0 : ℚ), (0 : ℚ)) (FreeMonoid.of ()) ≠
+      terminalResponse phiSwap (fun X => X.1) ((0 : ℚ), (0 : ℚ), (1 : ℚ)) (FreeMonoid.of ()) := by
+  simp [terminalResponse, phiSwap]
+
+end I
+
+/-! ## Annexe K — Présentations état–loi -/
+
+section K
+
+variable {E 𝔛p 𝔛f Exp Exf Cm 𝒴 : Type*} {Φp : E → 𝔛p → 𝔛p} {Φf : E → 𝔛f → 𝔛f}
+
+/-- **K2 (lemme d'interface de R-G0-17).** Pour une lecture de chemin, l'égalité des exécutions
+sur `𝔅` implique l'équivalence observationnelle. Ne dit rien de l'origine de cette égalité. -/
+theorem obsEquiv_of_exec_eq {Ex : Type*} {Φ : E → 𝔛p → 𝔛p} (M : ExecModel Φ Ex) (ω : Ex → 𝒴)
+    {𝔅 : Set (FreeMonoid E)} {X Y : 𝔛p} (h : ∀ H ∈ 𝔅, M.Exec H X = M.Exec H Y) :
+    ObsEquiv (pathResponse M ω) 𝔅 X Y := fun H hH => by
+  simp only [pathResponse, h H hH]
+
+/-- Correspondance des exécutions (énoncé de `lem:K-identite-executions`), à travers
+l'identification `ι` des états et les **applications de comparaison** `jp`, `jf` (non supposées
+injectives). L'égalité dans `Cm` n'est pas l'identité complète des exécutions. -/
+def ExecCorrespond (Mp : ExecModel Φp Exp) (Mf : ExecModel Φf Exf) (ι : 𝔛p → 𝔛f)
+    (jp : Exp → Cm) (jf : Exf → Cm) (D : Set 𝔛p) (𝔅 : Set (FreeMonoid E)) : Prop :=
+  ∀ X ∈ D, ∀ H ∈ 𝔅, jp (Mp.Exec H X) = jf (Mf.Exec H (ι X))
+
+/-- **(P5)** : les deux lectures sont une même lecture des exécutions comparées. -/
+def ObsByExec (jp : Exp → Cm) (jf : Exf → Cm) (ωp : Exp → 𝒴) (ωf : Exf → 𝒴) : Prop :=
+  ∃ ω' : Cm → 𝒴, ωp = ω' ∘ jp ∧ ωf = ω' ∘ jf
+
+/-- **K4 (`thm:K-equivalence-plasticite`).** Correspondance + (P5) ⇒ égalité des réponses. -/
+theorem response_eq_of_correspond {Mp : ExecModel Φp Exp} {Mf : ExecModel Φf Exf}
+    {ι : 𝔛p → 𝔛f} {jp : Exp → Cm} {jf : Exf → Cm} {D : Set 𝔛p} {𝔅 : Set (FreeMonoid E)}
+    {ωp : Exp → 𝒴} {ωf : Exf → 𝒴} (hK3 : ExecCorrespond Mp Mf ι jp jf D 𝔅)
+    (hP5 : ObsByExec jp jf ωp ωf) {X : 𝔛p} (hX : X ∈ D) {H : FreeMonoid E} (hH : H ∈ 𝔅) :
+    pathResponse Mp ωp X H = pathResponse Mf ωf (ι X) H := by
+  obtain ⟨ω', rfl, rfl⟩ := hP5
+  simp only [pathResponse, Function.comp_apply, hK3 X hX H hH]
+
+/-- K4, forme quotient : mêmes classes d'équivalence observationnelle sur `D`. -/
+theorem obsEquiv_iff_of_correspond {Mp : ExecModel Φp Exp} {Mf : ExecModel Φf Exf}
+    {ι : 𝔛p → 𝔛f} {jp : Exp → Cm} {jf : Exf → Cm} {D : Set 𝔛p} {𝔅 : Set (FreeMonoid E)}
+    {ωp : Exp → 𝒴} {ωf : Exf → 𝒴} (hK3 : ExecCorrespond Mp Mf ι jp jf D 𝔅)
+    (hP5 : ObsByExec jp jf ωp ωf) {X Y : 𝔛p} (hX : X ∈ D) (hY : Y ∈ D) :
+    ObsEquiv (pathResponse Mp ωp) 𝔅 X Y ↔ ObsEquiv (pathResponse Mf ωf) 𝔅 (ι X) (ι Y) := by
+  constructor <;> intro h H hH
+  · rw [← response_eq_of_correspond hK3 hP5 hX hH, ← response_eq_of_correspond hK3 hP5 hY hH]
+    exact h H hH
+  · rw [response_eq_of_correspond hK3 hP5 hX hH, response_eq_of_correspond hK3 hP5 hY hH]
+    exact h H hH
+
+/-- **K7 (`cor:K-invariance-frontiere`).** Pour une lecture binaire et `ι` un homéomorphisme,
+même ensemble d'appropriation (au transport près) et même frontière. -/
+theorem frontier_eq_of_correspond [TopologicalSpace 𝔛p] [TopologicalSpace 𝔛f]
+    {Mp : ExecModel Φp Exp} {Mf : ExecModel Φf Exf} (ι : 𝔛p ≃ₜ 𝔛f) {jp : Exp → Cm}
+    {jf : Exf → Cm} {𝔅 : Set (FreeMonoid E)} {ωp : Exp → Bool} {ωf : Exf → Bool}
+    (hK3 : ExecCorrespond Mp Mf ι jp jf Set.univ 𝔅) (hP5 : ObsByExec jp jf ωp ωf)
+    {Pr : FreeMonoid E} (hPr : Pr ∈ 𝔅) :
+    ι ⁻¹' frontier {Z | pathResponse Mf ωf Z Pr = true} =
+      frontier {X | pathResponse Mp ωp X Pr = true} := by
+  rw [ι.preimage_frontier]
+  congr 1
+  ext X
+  simp only [Set.mem_preimage, Set.mem_ofPred_eq]
+  rw [response_eq_of_correspond hK3 hP5 (Set.mem_univ X) hPr]
+
+/-! ### Modèles jouets K : deux structures d'exécution distinctes -/
+
+/-- Loi plastique : `x ← x + γ u`, `γ ← γ + x`. -/
+def phiPl (u : ℚ) (X : ℚ × ℚ) : ℚ × ℚ := (X.1 + X.2 * u, X.2 + X.1)
+
+/-- Présentation plastique : l'exécution sépare la trace de l'état `x` et celle de la loi `γ`. -/
+def modelPl : ExecModel phiPl (List ℚ × List ℚ) where
+  Exec H X := ((traceList phiPl H.toList X).map Prod.fst, (traceList phiPl H.toList X).map Prod.snd)
+  Compat _ _ := True
+  concat a b _ := (a.1 ++ b.1, a.2 ++ b.2)
+  exec_compat _ _ _ := trivial
+  exec_mul H₁ H₂ X := by simp [FreeMonoid.toList_mul, traceList_append, histMap]
+
+theorem zip_map_fst_snd {α β : Type*} (L : List (α × β)) :
+    List.zip (L.map Prod.fst) (L.map Prod.snd) = L := by
+  induction L with
+  | nil => rfl
+  | cons p L ih => simp [ih]
+
+/-- Correspondance, pour la présentation figée `traceModel phiPl` sur l'état augmenté. Ce
+résultat porte sur ce **jouet** ; il n'établit pas le lemme dynamique K3. -/
+theorem toy_correspond :
+    ExecCorrespond modelPl (traceModel phiPl) id (fun p => List.zip p.1 p.2) id Set.univ Set.univ :=
+  fun _ _ _ _ => zip_map_fst_snd _
+
+/-- Présentation figée **non correspondante** : `γ` gelée. -/
+def phiFrozen (u : ℚ) (X : ℚ × ℚ) : ℚ × ℚ := (X.1 + X.2 * u, X.2)
+
+/-- La correspondance n'est pas automatique, et sa violation se voit dans les réponses. -/
+theorem toy_not_correspond :
+    pathResponse modelPl (fun p => List.zip p.1 p.2) ((1 : ℚ), (1 : ℚ))
+        (FreeMonoid.of 1 * FreeMonoid.of 1) ≠
+      pathResponse (traceModel phiFrozen) id ((1 : ℚ), (1 : ℚ)) (FreeMonoid.of 1 * FreeMonoid.of 1) := by
+  simp [pathResponse, modelPl, traceModel, traceList, phiPl, phiFrozen]
+
+end K
+
+end HK0

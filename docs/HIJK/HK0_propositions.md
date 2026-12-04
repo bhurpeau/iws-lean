@@ -1,0 +1,114 @@
+# Programme H–K — Propositions scientifiques issues de HK0
+
+Statut : **propositions validées dans leur principe** (message « Programme H–K — Validation de HK0
+et ouverture de HK1 »). **Aucun manuscrit n'est modifié**, ni aucune copie `tex/`. Le tag
+`iws-notations-v1.0` (dépôt IWS, `6ec4905`) est préservé.
+
+Ce dossier est distinct des dossiers G11a et G11b, qui restent inchangés. Sont préservés : la
+correction S1, les propositions de G11a et G11b, et les quatre signalements documentaires ouverts
+(COL-RESP-03, R-G0-23, COL-EQ-01, R-G0-17). R-G0-17 n'est pas clos (§ D).
+
+Source : `Volume_I/Annexes/IWS_ANNEXE_{H,I,J,K}.tex` au tag `iws-notations-v1.0`.
+
+## Catégories
+
+| Catégorie | Sens |
+|---|---|
+| **A. Correction nécessaire** | Sans elle, le manuscrit contient un énoncé faux |
+| **CD. Correction de démonstration** | Un passage de démonstration est faux ; l'énoncé ne l'est pas |
+| **PD. Précision définitionnelle** | Une définition doit être fixée pour que l'énoncé soit exact |
+| **PR. Précision rédactionnelle** | Clarifie la portée d'un énoncé juste |
+
+Les appuis Lean cités sont, au stade HK0, des **prototypes** hors build
+(`docs/HIJK/prototype/*.lean.txt`). Leur certification relève de HK1a et des étapes suivantes.
+
+## A. Corrections nécessaires
+
+### CN-H2 — `cor:H-equation-seuil` (annexe H)
+
+**Énoncé du manuscrit.** Sous l'hypothèse de commutation unique `Ω = 𝟏_{[s*,+∞)}` sur `J`
+(`eq:annexe-H-omega-seuil`), « les points de bascule `b` de la famille préfixée sont les solutions
+de `S_𝒜(b) = s*` ».
+
+**Constat.** L'égalité est fausse dans les deux sens :
+- **solution sans bascule** : `S(b) = s* + b²`, `b = 0` (tangence ; `S` lisse). Même phénomène
+  avec la convention ouverte, `S(b) = s* − b²` ;
+- **bascule sans solution** : sans continuité, `S(b) = s* − 1` pour `b < 0`, `s* + 1` sinon.
+
+**Correction proposée.** La bascule est celle de `cor:H-localisation-bascules` (`f` non constante
+sur tout voisinage de `b` relatif à `I`). Pour la convention fermée et `S_𝒜` continue en `b`
+relativement à `I` :
+
+> `b` est un point de bascule ⟺ `b ∈ I`, `S_𝒜(b) = s*` et `b` est adhérent à
+> `{u ∈ I ∣ S_𝒜(u) < s*}`.
+
+La condition est l'**accessibilité locale de la région de réponse opposée** ; aucune traversée
+stricte des deux côtés du seuil n'est exigée. La direction « ⇐ » ne demande pas la continuité.
+
+**Cas de translation** (`S_𝒜(b) = b + δ`), sur un **domaine intervalle** `I` : `b` est une bascule
+⟺ `b ∈ I`, `b + δ = s*` et `b` n'est pas l'extrémité gauche de `I` (il existe `u ∈ I`, `u < b`).
+La forme historique `b + δ = s*` est donc exacte à cette exclusion près.
+
+**Appui.** `switch_solves`, `switch_of_crossing`, `tangent_solution_not_switch(_open)`,
+`switch_without_solution` (prototype) ; caractérisation exacte et cas de translation : HK1a.
+
+### CN-J4 — `prop:J-pli-couture`, point (1), seconde égalité (annexe J)
+
+**Énoncé du manuscrit.** « Si `g_C` est de classe `C¹` et zéro une valeur régulière,
+`Σ ∩ C = {g_C = 0}` ».
+
+**Constat.** Sur un domaine relatif, la régularité ambiante ne suffit pas : `D_r = {y ≤ 0}`,
+`κ` constante, `C = D_r`, `g = y`. `dg ≠ 0` partout, mais `{g > 0} ∩ C = ∅`, donc `Σ ∩ C = ∅`,
+alors que `{g = 0} ∩ C` est la droite `y = 0`.
+
+**Correction proposée.**
+1. **Résultat fondamental**, pour `g_C` continue, sans aucune régularité :
+   `∂_C{g_C > 0} = {g_C = 0} ∩ adh_C{g_C > 0}`.
+2. **Condition nécessaire et suffisante** d'égalité avec le niveau zéro : tout zéro de `g_C` est
+   adhérent, dans `C`, à `{g_C > 0}`.
+3. L'**accessibilité des deux signes stricts** (tout zéro adhérent à `{g_C > 0}` et à `{g_C < 0}`)
+   est suffisante mais **strictement plus forte** : `g = x²` vérifie la condition 2, non la
+   condition 3.
+4. **Condition différentielle suffisante** : `C` contient un voisinage ambiant du zéro, `g_C` est
+   `C¹` en ce point et `dg_C ≠ 0`. Formalisation en HK3.
+
+**Appui.** `frontier_pos_eq`, `halfplane_counterexample` (prototype) ; points 1 à 3 : HK1a ;
+point 4 : HK3.
+
+## CD. Correction de démonstration
+
+| # | Passage | Constat | Correction |
+|---|---|---|---|
+| CD-J2 | Démonstration de `prop:J-pli-couture` : « en l'absence de plateau de signe, elle lui est égale localement » | Faux si « plateau » signifie « ouvert d'annulation » : `g = −x²` | Remplacer par la condition 2 de CN-J4 |
+
+## PD. Précisions définitionnelles
+
+| # | Lieu | Précision |
+|---|---|---|
+| PD-H1 | `eq:annexe-H-definition-omega` | Fixer une valeur de référence des variables omises ; `Ω` n'en dépend pas sous (E3) |
+| PD-I2 | `prop:I-etat-lent-aligne` | Unicité de `Ω̂` sur l'image du domaine atteint seulement |
+| PD-J1 | `prop:J-pli-couture` (1) | « Intérieur d'une cellule » = intérieur relatif à `D_r` ; les cellules (composantes connexes) ne sont pas supposées ouvertes |
+| PD-J2 | Hypothèse 4 de `prop:J-pli-couture` | « Sans plateau de signe » : tout zéro de `g_C` est adhérent à `{g_C > 0}` |
+| PD-K7 | `cor:K-invariance-frontiere` | `ι` homéomorphisme ; correspondance sur tout l'espace pour les frontières ambiantes, frontières relatives à `D` et à son image sinon |
+
+## PR. Précisions rédactionnelles
+
+| # | Lieu | Précision |
+|---|---|---|
+| PR-I1 | Encadré de (A3) | La factorisation n'utilise ni (A2) ni le lemme d'invariance alignée |
+| PR-I3 | I, frontière de la section éteinte | Définir « transverse », par exemple par l'accessibilité bilatérale dans `Z_ext` ; l'inclusion de la frontière relative dans la trace vaut sans hypothèse |
+| PR-K1 | `thm:K-equivalence-plasticite` | K4 n'utilise que la conclusion du lemme d'identité des exécutions et (P5) |
+| PR-J3 | Démonstration de `prop:J-pli-couture` | L'hypersurface locale n'est pas nécessaire aux égalités d'ensembles |
+
+## D. Signalement R-G0-17
+
+Statut proposé : **interface observationnelle établie, preuve dynamique ouverte**. Le signalement
+**n'est pas clos**. L'identité dynamique des exécutions entre présentations (P4, P6) reste une
+obligation d'instanciation hors périmètre.
+
+## Ce qui n'est pas proposé
+
+- Aucune modification au titre des résultats numériques, de l'extinction approchée ou du spectre
+  minimal des horloges.
+- Rien au titre de G10b, de l'annexe L ou des réserves de recherche.
+- Aucune structure différentielle imposée aux résultats purement topologiques.

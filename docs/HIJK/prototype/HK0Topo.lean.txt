@@ -1,0 +1,231 @@
+import Mathlib
+
+/-! HK0 — prototype topologique (hors build). Vérifie les lemmes génériques et les contre-exemples
+V-H2, V-I3, V-J2, V-J4 du dossier de conception. -/
+
+open Set Filter Topology
+
+namespace HK0
+
+/-! ## Bascule : définition commune à H et I -/
+
+/-- `a` est un point de bascule de `f` relativement à `I` : `f` n'est constante sur aucun
+voisinage de `a` relatif à `I` (définition de `cor:H-localisation-bascules`). -/
+def IsSwitch {α Y : Type*} [TopologicalSpace α] (I : Set α) (f : α → Y) (a : α) : Prop :=
+  a ∈ I ∧ ¬ ∀ᶠ u in 𝓝[I] a, f u = f a
+
+/-- **Localisation (H6, I6a).** Si `S` est continue en `a` relativement à `I`, une bascule de
+`Ω ∘ S` est envoyée sur la frontière de `Ω⁻¹{1}`, pour `Ω` à deux valeurs. -/
+theorem switch_mem_frontier {α Λ : Type*} [TopologicalSpace α] [TopologicalSpace Λ]
+    {I : Set α} {S : α → Λ} {Ω : Λ → Bool} {a : α}
+    (hS : ContinuousWithinAt S I a) (h : IsSwitch I (Ω ∘ S) a) :
+    S a ∈ frontier (Ω ⁻¹' {true}) := by
+  by_contra hfr
+  apply h.2
+  have hloc : ∀ᶠ y in 𝓝 (S a), Ω y = Ω (S a) := by
+    rw [frontier, Set.mem_sdiff, not_and_or, not_not] at hfr
+    rcases hfr with hc | hi
+    · have hm : S a ∈ interior (Ω ⁻¹' {true})ᶜ := by
+        rw [interior_compl]; exact hc
+      filter_upwards [mem_interior_iff_mem_nhds.1 hm] with y hy
+      have h1 : Ω y ≠ true := hy
+      have h2 : Ω (S a) ≠ true := interior_subset hm
+      simp only [ne_eq, Bool.not_eq_true] at h1 h2; rw [h1, h2]
+    · filter_upwards [mem_interior_iff_mem_nhds.1 hi] with y hy
+      have h1 : Ω y = true := hy
+      have h2 : Ω (S a) = true := interior_subset hi
+      rw [h1, h2]
+  exact hS.eventually hloc
+
+/-! ## V-H2 : équation de seuil, convention fermée `1_{[s*, +∞)}` -/
+
+/-- Lecture au seuil, convention fermée du manuscrit. -/
+noncomputable def thr (s : ℝ) (x : ℝ) : Bool := decide (s ≤ x)
+
+theorem frontier_thr (s : ℝ) : frontier (thr s ⁻¹' {true}) = {s} := by
+  have : thr s ⁻¹' {true} = Ici s := by ext x; simp [thr]
+  rw [this, frontier_Ici]
+
+/-- Sens direct, sous continuité : bascules ⊆ solutions de `S b = s*`. -/
+theorem switch_solves {I : Set ℝ} {S : ℝ → ℝ} {s b : ℝ}
+    (hS : ContinuousWithinAt S I b) (h : IsSwitch I (thr s ∘ S) b) : S b = s := by
+  have := switch_mem_frontier hS h
+  rwa [frontier_thr] at this
+
+/-- Contre-exemple (a) : solution sans bascule (tangence), `S b = s* + b²`. -/
+theorem tangent_solution_not_switch (s : ℝ) :
+    (fun b : ℝ => s + b ^ 2) 0 = s ∧ ¬ IsSwitch univ (thr s ∘ fun b => s + b ^ 2) 0 := by
+  refine ⟨by simp, fun h => h.2 ?_⟩
+  exact Eventually.of_forall fun u => by simp [thr, sq_nonneg]
+
+/-- Contre-exemple (a'), convention ouverte `1_{(s*, +∞)}` : la même tangence, de signe opposé,
+donne une solution sans bascule. La réciproque échoue donc pour les deux conventions. -/
+theorem tangent_solution_not_switch_open (s : ℝ) :
+    ¬ IsSwitch univ ((fun x => decide (s < x)) ∘ fun b : ℝ => s - b ^ 2) 0 := by
+  refine fun h => h.2 (Eventually.of_forall fun u => ?_)
+  have : ¬ s < s - u ^ 2 := by nlinarith [sq_nonneg u]
+  simp [this]
+
+/-- Contre-exemple (b) : sans continuité, bascule sans solution. -/
+theorem switch_without_solution (s : ℝ) :
+    let S : ℝ → ℝ := fun b => if b < 0 then s - 1 else s + 1
+    IsSwitch univ (thr s ∘ S) 0 ∧ ∀ b, S b ≠ s := by
+  intro S
+  refine ⟨⟨mem_univ _, fun h => ?_⟩, fun b => ?_⟩
+  · rw [nhdsWithin_univ] at h
+    obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff.1 h
+    have hx : dist (-(ε / 2)) 0 < ε := by
+      rw [Real.dist_eq]; rw [abs_of_nonpos (by linarith)]; linarith
+    have := hball hx
+    simp [S, thr, show -(ε / 2) < 0 by linarith] at this
+    linarith
+  · simp only [S]; split_ifs <;> intro h <;> linarith
+
+/-- Réciproque sous condition de traversée : solution adhérente à `{S < s*}` relativement à `I`. -/
+theorem switch_of_crossing {I : Set ℝ} {S : ℝ → ℝ} {s b : ℝ} (hb : b ∈ I) (hSb : S b = s)
+    (hcross : b ∈ closure ({u | S u < s} ∩ I)) : IsSwitch I (thr s ∘ S) b := by
+  refine ⟨hb, fun h => ?_⟩
+  have hev : ∀ᶠ u in 𝓝[I] b, ¬ S u < s := by
+    filter_upwards [h] with u hu
+    simpa [thr, hSb] using hu
+  obtain ⟨t, ht, hbt, hts⟩ := mem_nhdsWithin.1 hev
+  obtain ⟨u, hut, hlt, huI⟩ := mem_closure_iff.1 hcross t ht hbt
+  exact hts ⟨hut, huI⟩ hlt
+
+/-! ## I8 / J9 : frontière relative d'une restriction -/
+
+/-- La frontière, relative à `D`, de la trace de `A` est **incluse** dans la trace de la frontière
+ambiante. Aucune hypothèse. -/
+theorem frontier_preimage_val_subset {α : Type*} [TopologicalSpace α] (D A : Set α) :
+    frontier ((↑) ⁻¹' A : Set D) ⊆ (↑) ⁻¹' frontier A :=
+  continuous_subtype_val.frontier_preimage_subset A
+
+/-- L'égalité échoue en cas de tangence : `D = {y = 0}`, `A = {y > x²}` ; l'origine est dans la
+frontière ambiante, mais la trace de `A` est vide, donc de frontière relative vide. -/
+theorem tangency_counterexample :
+    let D : Set (ℝ × ℝ) := {p | p.2 = 0}
+    let A : Set (ℝ × ℝ) := {p | p.1 ^ 2 < p.2}
+    ((0 : ℝ), (0 : ℝ)) ∈ frontier A ∧ ((↑) ⁻¹' A : Set D) = ∅ := by
+  intro D A
+  refine ⟨?_, ?_⟩
+  · rw [frontier, Set.mem_sdiff]
+    refine ⟨?_, fun hi => ?_⟩
+    · rw [mem_closure_iff_seq_limit]
+      refine ⟨fun n => (0, 1 / ((n : ℝ) + 1)), fun n => ?_, ?_⟩
+      · have : (0 : ℝ) < 1 / ((n : ℝ) + 1) := by positivity
+        simpa [A] using this
+      · refine (tendsto_const_nhds.prodMk_nhds ?_)
+        exact tendsto_one_div_add_atTop_nhds_zero_nat
+    · have : ((0 : ℝ), (0 : ℝ)) ∈ A := interior_subset hi
+      simp [A] at this
+  · ext ⟨p, hp⟩
+    simp only [D, mem_ofPred_eq] at hp
+    simp [A, hp, sq_nonneg]
+
+/-! ## V-J2 : « absence de plateau » ne suffit pas -/
+
+/-- `g(x) = -x²` : aucun plateau (`g` ne s'annule sur aucun ouvert non vide), mais le niveau zéro
+`{0}` n'est pas inclus dans la frontière de `{g > 0} = ∅`. -/
+theorem no_plateau_counterexample :
+    let g : ℝ → ℝ := fun x => -x ^ 2
+    (∀ U : Set ℝ, IsOpen U → U.Nonempty → ∃ x ∈ U, g x ≠ 0) ∧
+      frontier {x | 0 < g x} = ∅ ∧ {x | g x = 0} = {0} := by
+  intro g
+  have hpos : {x | 0 < g x} = ∅ := by
+    ext x; simp only [g, mem_ofPred_eq, mem_empty_iff_false, iff_false, not_lt]
+    nlinarith [sq_nonneg x]
+  refine ⟨fun U hU ⟨x, hx⟩ => ?_, by rw [hpos, frontier_empty], ?_⟩
+  · obtain ⟨ε, hε, hb⟩ := Metric.isOpen_iff.1 hU x hx
+    by_cases h0 : x = 0
+    · refine ⟨ε / 2, hb ?_, ?_⟩
+      · rw [Metric.mem_ball, Real.dist_eq, h0, sub_zero, abs_of_pos (by linarith)]; linarith
+      · simp only [g]; have : (ε / 2) ^ 2 > 0 := by positivity
+        linarith
+    · exact ⟨x, hx, by simp [g, h0]⟩
+  · ext x; simp [g]
+
+/-! ## Caractérisation exacte de `∂{g > 0}` pour `g` continue (sans hypothèse) -/
+
+theorem frontier_pos_eq {X : Type*} [TopologicalSpace X] {g : X → ℝ} (hg : Continuous g) :
+    frontier {x | 0 < g x} = {x | g x = 0} ∩ closure {x | 0 < g x} := by
+  have hopen : IsOpen {x | 0 < g x} := isOpen_lt continuous_const hg
+  ext x
+  rw [frontier, hopen.interior_eq, Set.mem_sdiff, mem_inter_iff, mem_ofPred_eq, mem_ofPred_eq]
+  constructor
+  · rintro ⟨hc, hn⟩
+    refine ⟨le_antisymm (not_lt.1 hn) ?_, hc⟩
+    exact (closure_lt_subset_le continuous_const hg) hc
+  · rintro ⟨h0, hc⟩; exact ⟨hc, by rw [h0]; exact lt_irrefl 0⟩
+
+/-! ## V-J4 : valeur régulière ambiante sur un domaine relatif -/
+
+/-- `D = {y ≤ 0}`, `g(x, y) = y` : différentielle ambiante non nulle partout, mais l'ensemble
+positif relatif est vide (frontière relative vide) alors que le niveau zéro relatif ne l'est
+pas. -/
+theorem halfplane_counterexample :
+    let D : Set (ℝ × ℝ) := {p | p.2 ≤ 0}
+    let g : ℝ × ℝ → ℝ := fun p => p.2
+    (∀ p, HasFDerivAt g (ContinuousLinearMap.snd ℝ ℝ ℝ) p) ∧
+      ContinuousLinearMap.snd ℝ ℝ ℝ ≠ 0 ∧
+      frontier {q : D | 0 < g q} = ∅ ∧ {q : D | g q = 0}.Nonempty := by
+  intro D g
+  refine ⟨fun p => hasFDerivAt_snd, fun h => ?_, ?_, ⟨⟨(0, 0), by simp [D]⟩, rfl⟩⟩
+  · have := congrArg (fun L => L ((0 : ℝ), (1 : ℝ))) h
+    simp at this
+  · have : {q : D | 0 < g q} = ∅ := by
+      ext ⟨q, hq⟩; simp only [D, mem_ofPred_eq] at hq
+      simp [g, not_lt.2 hq]
+    rw [this, frontier_empty]
+
+/-! ## V-J1 : frontière relative à une cellule non ouverte -/
+
+/-- `D = {0} ∪ {1/(n+1)}`. La cellule `{0}` (composante connexe de `D`, non ouverte dans `D`)
+rencontre la frontière, relative à `D`, de `A = {1/(2n+2)}`, alors que la frontière relative à
+la cellule `{0}` (espace à un point) est vide. Seule la partie « frontière » est vérifiée ici ;
+le caractère de composante connexe de `{0}` est à compléter en HK3. -/
+theorem nonopen_cell_frontier :
+    let D : Set ℝ := insert 0 (range fun n : ℕ => 1 / ((n : ℝ) + 1))
+    let A : Set D := {q | ∃ n : ℕ, (q : ℝ) = 1 / (2 * (n : ℝ) + 2)}
+    (⟨0, mem_insert _ _⟩ : D) ∈ frontier A ∧ frontier (univ : Set ({0} : Set ℝ)) = ∅ := by
+  intro D A
+  refine ⟨?_, by rw [frontier_univ]⟩
+  have hmemA : ∀ n : ℕ, (⟨1 / (2 * (n : ℝ) + 2), Or.inr ⟨2 * n + 1, by push_cast; ring_nf⟩⟩ : D) ∈ A :=
+    fun n => ⟨n, rfl⟩
+  rw [frontier, Set.mem_sdiff]
+  constructor
+  · rw [mem_closure_iff_seq_limit]
+    refine ⟨fun n => ⟨1 / (2 * (n : ℝ) + 2), Or.inr ⟨2 * n + 1, by push_cast; ring_nf⟩⟩,
+      hmemA, ?_⟩
+    rw [Topology.IsInducing.subtypeVal.tendsto_nhds_iff]
+    have : Tendsto (fun n : ℕ => 1 / ((2 * n + 1 : ℕ) + (1 : ℝ))) atTop (𝓝 0) :=
+      tendsto_one_div_add_atTop_nhds_zero_nat.comp
+        (tendsto_atTop_mono (fun n => by simp only [id]; omega) tendsto_id)
+    refine this.congr fun n => ?_
+    simp only [Function.comp_apply]; push_cast; ring_nf
+  · intro hi
+    have h0 : (⟨0, mem_insert _ _⟩ : D) ∈ A := interior_subset hi
+    obtain ⟨n, hn⟩ := h0
+    have : (0 : ℝ) < 1 / (2 * (n : ℝ) + 2) := by positivity
+    simp at hn; linarith
+
+/-! ## J6 : deux cellules distinctes ne se raccordent que sur `K_κ` -/
+
+/-- Si `C` et `C'` sont disjointes et que `C'` est **ouverte**, l'adhérence de `C` ne rencontre
+pas `C'`. Appliqué aux `C_k` (ouverts par définition), cela donne
+`closure C ∩ closure C' ⊆ K_κ` pour deux cellules de **signatures différentes**, sans connexité
+locale. Rien n'est affirmé pour deux composantes de même signature. -/
+theorem closure_inter_open_disjoint {α : Type*} [TopologicalSpace α] {C C' : Set α}
+    (h : Disjoint C C') (hC' : IsOpen C') : Disjoint (closure C) C' :=
+  (h.symm.closure_right hC').symm
+
+/-! ## V-J1 : lecture correcte sur l'intérieur relatif d'une cellule -/
+
+/-- Sur un ouvert `U` (par exemple l'intérieur, relatif à `D_r`, d'une cellule), la frontière
+relative à `U` de la trace de `A` est exactement la trace de la frontière. Aucune hypothèse de
+connexité locale. -/
+theorem frontier_preimage_val_of_isOpen {α : Type*} [TopologicalSpace α] {U : Set α}
+    (hU : IsOpen U) (A : Set α) :
+    frontier ((↑) ⁻¹' A : Set U) = (↑) ⁻¹' frontier A :=
+  (hU.isOpenMap_subtype_val.preimage_frontier_eq_frontier_preimage continuous_subtype_val A).symm
+
+end HK0
