@@ -75,6 +75,50 @@ alors que `{g = 0} ∩ C` est la droite `y = 0`.
 **Appui.** `frontier_pos_eq`, `halfplane_counterexample` (prototype) ; points 1 à 3 : HK1a ;
 point 4 : HK3.
 
+### CN-I6a — `cor:I-localisation-bascules`, point (a) (annexe I) — issue de HK2
+
+**Énoncé du manuscrit.** « Sous les hypothèses de la Proposition `prop:I-etat-lent-aligne`, les
+points de bascule de la famille sont contenus dans `H⁻¹(Σ)` », sans hypothèse sur `H`.
+
+**Constat.** Faux sans continuité : `Ω̂ = 𝟏_{[0,+∞)}` sur `Z = ℝ`, `H(a) = −1` pour `a < 0` et `1`
+sinon ; la famille `Ω̂ ∘ H` bascule en `0` alors que `H(0) = 1 ∉ Σ = {0}`. La démonstration du
+manuscrit (« tant que `H(a)` demeure dans une composante… ») utilise implicitement la continuité.
+
+**Correction proposée.** Ajouter : « si `H` est continue, relativement au domaine `I` des
+paramètres, **au point considéré** ». La continuité relative au point suffit pour la localisation
+ponctuelle ; aucune hypothèse de continuité globale n'est à propager aux résultats qui ne l'exigent
+pas. Le point (b) garde, lui, la continuité de `H` sur le domaine préconnexe parcouru.
+
+**Appui (HK2, certifié).** `IWS.AnnexI.switch_mem_Sigma`, `historic_switch_mem_frontier` ;
+contre-exemple `switch_not_mem_frontier_of_discontinuous`.
+
+### CN-I-act — activité locale, `annexe-I-activite` (annexe I) — issue de HK2
+
+**Énoncé du manuscrit.** « La coordonnée `z_i` est active localement au voisinage de `z` s'il
+existe un voisinage `U ∋ z` sur lequel la carte de réponse ne se factorise pas par la projection
+oubliant `z_i`. Équivalemment, il existe dans tout voisinage suffisamment petit une paire de points
+ne différant que selon `z_i` et donnant des réponses distinctes. »
+
+**Constat.** L'équivalence est fausse ; les deux définitions donnent des ensembles d'activité locale
+différents.
+- La première, avec un voisinage quelconque, est monotone en `U` ; `Z` étant un voisinage de `z`,
+  elle **revient à l'activité globale sur `Z`** et ne dépend pas de `z`.
+- La seconde l'implique, mais non réciproquement : `Ω̂(x, y) = 𝟏[1 ≤ x]`, coordonnée `x`, au point
+  `(0, 0)` : la première est satisfaite (paire `(0,0)`, `(1,0)`), la seconde ne l'est pas (réponse
+  constante sur `{x < 1}`).
+
+**Correction proposée (définitionnelle).** Retenir la seconde : `z_i` est active localement en `z`
+si **tout voisinage de `z` contient une paire séparatrice de même projection**. Formulation
+équivalente par factorisation : « il n'existe **aucun** voisinage de `z` sur lequel la carte se
+factorise, sur l'image de ce voisinage, par la projection oubliant `z_i` ». L'inactivité locale
+équivaut donc à l'existence d'un voisinage `U` de `z` sur lequel la réponse se factorise par
+l'image `π(U)` ; ce lien est la conjonction immédiate de la définition retenue et de
+`not_isActiveGlobal_iff_factor_image`, sans déclaration Lean séparée.
+
+**Appui (HK2, certifié).** `IWS.AnnexI.IsActiveLocal`, `IsActiveLocalLit`,
+`isActiveLocalLit_iff`, `IsActiveLocal.isActiveLocalLit`, contre-exemple
+`activeLocalLit_not_activeLocal`.
+
 ## CD. Correction de démonstration
 
 | # | Passage | Constat | Correction |
@@ -96,7 +140,7 @@ point 4 : HK3.
 | # | Lieu | Précision |
 |---|---|---|
 | PR-I1 | Encadré de (A3) | La factorisation n'utilise ni (A2) ni le lemme d'invariance alignée |
-| PR-I3 | I, frontière de la section éteinte | Définir « transverse », par exemple par l'accessibilité bilatérale dans `Z_ext` ; l'inclusion de la frontière relative dans la trace vaut sans hypothèse |
+| PR-I3 | I, frontière de la section éteinte | Définir « transverse », par exemple par l'accessibilité bilatérale dans `Z_ext` ; l'inclusion de la frontière relative dans la trace vaut sans hypothèse. **Amélioration HK2** : l'accessibilité, dans `Z_ext`, des **deux régions de réponse** (`A` et son complémentaire) en tout point de `Σ ∩ Z_ext` est **nécessaire et suffisante** pour `∂_{Z_ext} A^ext = Σ ∩ Z_ext` (`IWS.AnnexI.frontier_preimage_val_eq_iff`). Elle est distincte de l'accessibilité des deux signes stricts d'une fonction de niveau (plus forte, CN-J4 (3)) et n'est pas une transversalité différentielle |
 | PR-K1 | `thm:K-equivalence-plasticite` | K4 n'utilise que la conclusion du lemme d'identité des exécutions et (P5) |
 | PR-J3 | Démonstration de `prop:J-pli-couture` | L'hypersurface locale n'est pas nécessaire aux égalités d'ensembles |
 
