@@ -124,6 +124,7 @@ l'image `π(U)` ; ce lien est la conjonction immédiate de la définition retenu
 | # | Passage | Constat | Correction |
 |---|---|---|---|
 | CD-J2 | Démonstration de `prop:J-pli-couture` : « en l'absence de plateau de signe, elle lui est égale localement » | Faux si « plateau » signifie « ouvert d'annulation » : `g = −x²` | Remplacer par la condition 2 de CN-J4 |
+| CD-J6 (HK3a) | Démonstration de `prop:J-pli-couture` (4) : les adhérences seraient « incluses dans le complément des intérieurs » | Inexact : `adh C ⊇ C`. L'**énoncé** (4) reste exact pour des cellules de signatures différentes | Argument correct : `adh C ⊆ C ∪ K_κ` (`IWS.AnnexJ.IsCellOf.closure_subset`) ; un point commun aux adhérences de deux cellules de signatures différentes n'appartient à aucun `C_j`, ouvert (`closure_inter_closure_subset_seam`). Distinguer l'adhérence de la cellule, son débordement `adh C ∖ C` (inclus dans `K_κ`), sa frontière relative (non incluse dans `K_κ` en général pour une cellule non ouverte : témoin V-J1, `IWS.AnnexJ.Toy.nonopen_cell`) et la couture. Énoncé non étendu aux cellules de même signature |
 
 ## PD. Précisions définitionnelles
 
@@ -143,6 +144,7 @@ l'image `π(U)` ; ce lien est la conjonction immédiate de la définition retenu
 | PR-I3 | I, frontière de la section éteinte | Définir « transverse », par exemple par l'accessibilité bilatérale dans `Z_ext` ; l'inclusion de la frontière relative dans la trace vaut sans hypothèse. **Amélioration HK2** : l'accessibilité, dans `Z_ext`, des **deux régions de réponse** (`A` et son complémentaire) en tout point de `Σ ∩ Z_ext` est **nécessaire et suffisante** pour `∂_{Z_ext} A^ext = Σ ∩ Z_ext` (`IWS.AnnexI.frontier_preimage_val_eq_iff`). Elle est distincte de l'accessibilité des deux signes stricts d'une fonction de niveau (plus forte, CN-J4 (3)) et n'est pas une transversalité différentielle |
 | PR-K1 | `thm:K-equivalence-plasticite` | K4 n'utilise que la conclusion du lemme d'identité des exécutions et (P5) |
 | PR-J3 | Démonstration de `prop:J-pli-couture` | L'hypersurface locale n'est pas nécessaire aux égalités d'ensembles |
+| PR-J-K (HK3a) | `eq:annexe-J-K` et hypothèse (2) de `prop:J-pli-couture` | `K_κ` est **exactement** le lieu de non-constance locale de la signature (`IWS.AnnexJ.mem_seam_iff`) ; l'hypothèse (2) découle donc de la définition. `K_κ` est fermé dans `D_r` (`isClosed_seam`), sans aucune propriété de dimension ou de régularité supplémentaire |
 
 ## B. Enrichissements issus de HK1b (au choix de l'auteur)
 
