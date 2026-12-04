@@ -1,5 +1,6 @@
 import IWS.Analysis.BlockDiagonalization
 import IWS.Analysis.Companion2
+import IWS.Analysis.FactorThroughProj
 import IWS.Analysis.HopfSpectral
 import IWS.Analysis.LocalChetaev
 import IWS.Analysis.LocalLinearization
@@ -8,8 +9,10 @@ import IWS.Analysis.ODEGlobal
 import IWS.Analysis.OmegaLimitCurve
 import IWS.Analysis.OmegaLimitTendsto
 import IWS.Analysis.ODEUniqueness
+import IWS.Analysis.RelativeFrontier
 import IWS.Analysis.RouthHurwitz
 import IWS.Analysis.RouthHurwitzConverse
+import IWS.Analysis.SwitchLocalization
 import IWS.Analysis.SymmetricSpectrum
 import IWS.Analysis.Tanh
 import IWS.Analysis.Tanhc
