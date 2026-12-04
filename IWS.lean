@@ -6,6 +6,7 @@ import IWS.Analysis.LocalLinearization
 import IWS.Analysis.ODEExistence
 import IWS.Analysis.ODEGlobal
 import IWS.Analysis.OmegaLimitCurve
+import IWS.Analysis.OmegaLimitTendsto
 import IWS.Analysis.ODEUniqueness
 import IWS.Analysis.RouthHurwitz
 import IWS.Analysis.RouthHurwitzConverse
@@ -57,6 +58,7 @@ import IWS.AnnexG.ScalarInstance.Exposure
 import IWS.AnnexG.ScalarInstance.GlobalFlow
 import IWS.AnnexG.ScalarInstance.Cocycle
 import IWS.AnnexG.ScalarInstance.Basin
+import IWS.AnnexG.ScalarInstance.Rest
 import IWS.AnnexG.SeparationDepth
 import IWS.AnnexG.Summaries
 import IWS.Core.CaratheodoryContinuation

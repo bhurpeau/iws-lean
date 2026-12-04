@@ -1,6 +1,6 @@
-Audit de l'instanciation scalaire de l'Annexe G (G10a : palier 1 clos ; P2a validé ; jalon P2b)
+Audit de l'instanciation scalaire de l'Annexe G (G10a clos : paliers 1, 2 et P3)
 Script : scripts/AuditScalarInstance.lean ; commande : lake env lean scripts/AuditScalarInstance.lean
-Lean v4.36.0, mathlib v4.36.0 ; branche annexe-g/g10a-palier2b (P2a commité en 6bfc516 ; audit exécuté avant le commit de P2b, sur le contenu commité)
+Lean v4.36.0, mathlib v4.36.0 ; branche annexe-g/g10a-palier3 (P2b commité en e7fbd0a ; audit exécuté avant le commit de P3, sur le contenu commité)
 Axiomes autorisés : propext, Classical.choice, Quot.sound
 
 Sortie brute :
@@ -61,6 +61,9 @@ IWS.Analysis.OmegaLimitCurve | theorem | IWS.Analysis.omegaLimit_curve_congr_of_
  Quot.sound]
 IWS.Analysis.OmegaLimitCurve | theorem | IWS.Analysis.unit_curve_nonempty_iff [private] | []
 IWS.Analysis.OmegaLimitCurve | def | IWS.Analysis.unit_curve_nonempty_iff.match_1_1 [private] | []
+IWS.Analysis.OmegaLimitTendsto | theorem | IWS.Analysis.omegaLimit_curve_eq_singleton_of_tendsto | [propext,
+ Classical.choice,
+ Quot.sound]
 IWS.AnnexG.ScalarInstance.Basin | theorem | IWS.AnnexG.ScalarInstance.HasAutonomousOmega.unique | [propext,
  Classical.choice,
  Quot.sound]
@@ -566,6 +569,61 @@ IWS.AnnexG.ScalarInstance.GlobalFlow | theorem | IWS.AnnexG.ScalarInstance.isInt
 IWS.AnnexG.ScalarInstance.GlobalFlow | def | _aux_IWS_AnnexG_ScalarInstance_GlobalFlow___unexpand_EuclideanSpace_1 [private] | []
 IWS.AnnexG.ScalarInstance.GlobalFlow | def | «_aux_IWS_AnnexG_ScalarInstance_GlobalFlow___macroRules__private_IWS_AnnexG_ScalarInstance_GlobalFlow_0_termℝ³_1» [private] | []
 IWS.AnnexG.ScalarInstance.GlobalFlow | def | «termℝ³» [private] | []
+IWS.AnnexG.ScalarInstance.Rest | theorem | IWS.AnnexG.ScalarInstance.Phi_mapsTo_restManifold | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Rest | theorem | IWS.AnnexG.ScalarInstance.Phi_mem_restManifold | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Rest | theorem | IWS.AnnexG.ScalarInstance.Phi_rest | [propext, Classical.choice, Quot.sound]
+IWS.AnnexG.ScalarInstance.Rest | def | IWS.AnnexG.ScalarInstance.autSystem | [propext, Classical.choice, Quot.sound]
+IWS.AnnexG.ScalarInstance.Rest | theorem | IWS.AnnexG.ScalarInstance.basin_rest | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Rest | theorem | IWS.AnnexG.ScalarInstance.epParams_β | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Rest | theorem | IWS.AnnexG.ScalarInstance.exists_restTrace_solution | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Rest | theorem | IWS.AnnexG.ScalarInstance.field_rest | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Rest | theorem | IWS.AnnexG.ScalarInstance.hasAutonomousOmega_rest | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Rest | theorem | IWS.AnnexG.ScalarInstance.hasDerivAt_rest_of_trace | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Rest | theorem | IWS.AnnexG.ScalarInstance.histMap_mapsTo_restManifold | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Rest | theorem | IWS.AnnexG.ScalarInstance.mem_restManifold_iff | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Rest | theorem | IWS.AnnexG.ScalarInstance.not_obsEquiv_trace_rest | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Rest | theorem | IWS.AnnexG.ScalarInstance.obsEquiv_basin_rest | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Rest | def | IWS.AnnexG.ScalarInstance.restManifold | [propext, Classical.choice, Quot.sound]
+IWS.AnnexG.ScalarInstance.Rest | theorem | IWS.AnnexG.ScalarInstance.restManifold._proof_1 | [propext]
+IWS.AnnexG.ScalarInstance.Rest | theorem | IWS.AnnexG.ScalarInstance.restManifold.eq_1 | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Rest | theorem | IWS.AnnexG.ScalarInstance.rest_mem_restManifold | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Rest | theorem | IWS.AnnexG.ScalarInstance.tendsto_globalSol_rest | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Rest | theorem | IWS.AnnexG.ScalarInstance.terminalResponse_basin_rest | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Rest | def | _aux_IWS_AnnexG_ScalarInstance_Rest___unexpand_EuclideanSpace_1 [private] | []
+IWS.AnnexG.ScalarInstance.Rest | def | «_aux_IWS_AnnexG_ScalarInstance_Rest___macroRules__private_IWS_AnnexG_ScalarInstance_Rest_0_termℝ³_1» [private] | []
+IWS.AnnexG.ScalarInstance.Rest | def | «termℝ³» [private] | []
 IWS.AnnexG.ScalarInstance.Transitions | inductive | IWS.AnnexG.ScalarInstance.Episode | [propext,
  Classical.choice,
  Quot.sound]
@@ -758,5 +816,5 @@ IWS.AnnexG.ScalarInstance.Transitions | theorem | IWS.AnnexG.ScalarInstance.solv
 IWS.AnnexG.ScalarInstance.Transitions | def | _aux_IWS_AnnexG_ScalarInstance_Transitions___unexpand_EuclideanSpace_1 [private] | []
 IWS.AnnexG.ScalarInstance.Transitions | def | «_aux_IWS_AnnexG_ScalarInstance_Transitions___macroRules__private_IWS_AnnexG_ScalarInstance_Transitions_0_termℝ³_1» [private] | []
 IWS.AnnexG.ScalarInstance.Transitions | def | «termℝ³» [private] | []
-TOTAL constantes : 284 ; théorèmes : 185
+TOTAL constantes : 308 ; théorèmes : 204
 Déclarations `axiom` : [] ; axiomes non autorisés : [] ; sorryAx : []
