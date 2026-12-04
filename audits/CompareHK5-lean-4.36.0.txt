@@ -1,0 +1,355 @@
+Comparaisons normalisées des audits (HK5)
+Outil : scripts/compare_audit_inventory.py (sauf mention) ; rejeu : branche annexe-hijk/hk5, contenu c51301c, build intégral propre (6740 tâches)
+Reconstitutions : arbres de travail détachés aux commits c2f2ea1 (HK2), 73bb25b (HK3a), a4e581f (HK3b), hors dépôt, paquets épinglés ; scripts de l'époque et scripts HK5
+Commandes de reproduction : docs/HIJK/HK5_certification.md, § 5 (« Reproduction ») ; état historique pertinent pour traceModel.eq_1 : HK4 (d9f01c5)
+
+=== Référence : audits/AuditHK1a-lean-4.36.0.txt ; rejeu : out-HK1a
+Archive : 28 lignes de données ; rejeu : 28
+Différences d'ATTRIBUTION (même constante, module d'attribution différent) : 0
+Différences de CONTENU, seulement dans l'archive : 0
+Différences de CONTENU, seulement dans le rejeu : 0
+Résumés identiques (1 lignes)
+VERDICT : inventaires identiques en contenu
+
+=== Référence : audits/AuditHK1b-lean-4.36.0.txt ; rejeu : out-HK1b
+Archive : 99 lignes de données ; rejeu : 99
+Différences d'ATTRIBUTION (même constante, module d'attribution différent) : 0
+Différences de CONTENU, seulement dans l'archive : 0
+Différences de CONTENU, seulement dans le rejeu : 0
+Résumés identiques (1 lignes)
+VERDICT : inventaires identiques en contenu
+
+=== Référence : audits/AuditScalarInstance-lean-4.36.0.txt ; rejeu : out-ScalarInstance
+Archive : 308 lignes de données ; rejeu : 308
+Différences d'ATTRIBUTION (même constante, module d'attribution différent) : 0
+Différences de CONTENU, seulement dans l'archive : 0
+Différences de CONTENU, seulement dans le rejeu : 0
+Résumés identiques (0 lignes)
+VERDICT : inventaires identiques en contenu
+
+=== Référence : audits/AuditScalarCertification-lean-4.36.0.txt ; rejeu : out-ScalarCertification
+Archive : 312 lignes de données ; rejeu : 312
+Différences d'ATTRIBUTION (même constante, module d'attribution différent) : 0
+Différences de CONTENU, seulement dans l'archive : 1
+  - CHOICE (écrites) | 177 déclarations écrites sur 178 (toutes sauf IWS.Analysis.unit_curve_nonempty_iff [private]) ; liste intégrale ci-dessous :
+Différences de CONTENU, seulement dans le rejeu : 1
+  + CHOICE (écrites) | 177 | [IWS.Analysis.IsIntegralCurveOn.comp_add_const_of_mapsTo, IWS.Analysis.abs_clampR_le, IWS.Analysis.abs_clampR_le_abs, IWS.Analysis.abs_clampR_sub_le, IWS.Analysis.abs_coordClamp_apply_le, IWS.Analysis.clampR, IWS.Analysis.clampR_eq_self, IWS.Analysis.coordClamp, IWS.Analysis.coordClamp_apply, IWS.Analysis.coordClamp_eq_self, IWS.Analysis.eqOn_Icc_min_of_isIntegralCurv
+Résumés identiques (15 lignes)
+VERDICT : DIFFÉRENCES DE CONTENU
+
+=== Référence : reconstitution archive25.txt ; rejeu : out-Replay25
+Archive : 25 lignes de données ; rejeu : 25
+Différences d'ATTRIBUTION (même constante, module d'attribution différent) : 0
+Différences de CONTENU, seulement dans l'archive : 0
+Différences de CONTENU, seulement dans le rejeu : 0
+Résumés identiques (0 lignes)
+VERDICT : inventaires identiques en contenu
+
+=== Référence : reconstitution hist-c2f2ea1-AuditHK2.txt ; rejeu : out-HK2
+Archive : 130 lignes de données ; rejeu : 130
+Différences d'ATTRIBUTION (même constante, module d'attribution différent) : 0
+Différences de CONTENU, seulement dans l'archive : 0
+Différences de CONTENU, seulement dans le rejeu : 0
+Résumés identiques (1 lignes)
+VERDICT : inventaires identiques en contenu
+
+=== Référence : reconstitution hist-73bb25b-AuditHK3a.txt ; rejeu : out-HK3a
+Archive : 66 lignes de données ; rejeu : 64
+Différences d'ATTRIBUTION (même constante, module d'attribution différent) : 0
+Différences de CONTENU, seulement dans l'archive : 2
+  - IWS.AnnexJ.Toy | theorem | IWS.AnnexJ.respFront.eq_1 | []
+  - IWS.AnnexJ.Toy | theorem | IWS.AnnexJ.sigOpen.eq_1 | []
+Différences de CONTENU, seulement dans le rejeu : 0
+Résumés : archive / rejeu
+  A HK3a : 66 constantes, dont 53 théorèmes et 13 définitions
+  R HK3a : 64 constantes, dont 51 théorèmes et 13 définitions
+VERDICT : DIFFÉRENCES DE CONTENU
+
+=== Référence : reconstitution hist-a4e581f-AuditHK3a.txt ; rejeu : out-HK3a
+Archive : 64 lignes de données ; rejeu : 64
+Différences d'ATTRIBUTION (même constante, module d'attribution différent) : 0
+Différences de CONTENU, seulement dans l'archive : 0
+Différences de CONTENU, seulement dans le rejeu : 0
+Résumés identiques (1 lignes)
+VERDICT : inventaires identiques en contenu
+
+=== Référence : reconstitution hist-a4e581f-AuditHK3b.txt ; rejeu : out-HK3b
+Archive : 71 lignes de données ; rejeu : 71
+Différences d'ATTRIBUTION (même constante, module d'attribution différent) : 0
+Différences de CONTENU, seulement dans l'archive : 0
+Différences de CONTENU, seulement dans le rejeu : 0
+Résumés identiques (1 lignes)
+VERDICT : inventaires identiques en contenu
+
+=== Référence : reconstitution histcert-73bb25b.txt ; rejeu : out-HKCertification
+Archive : 364 lignes de données ; rejeu : 500
+Différences d'ATTRIBUTION (même constante, module d'attribution différent) : 0
+Différences de CONTENU, seulement dans l'archive : 3
+  - CIRC | imports entre modules H–K : [(IWS.AnnexH.SurvivingContent, (IWS.AnnexH.Threshold, (IWS.AnnexH.Threshold, (IWS.AnnexH.Toy, (IWS.AnnexI.Activity, (IWS.AnnexI.Framework, (IWS.AnnexI.Nesting, (IWS.AnnexI.Nesting, (IWS.AnnexI.Switches, (IWS.AnnexI.Switches, (IWS.AnnexI.Switches, (IWS.AnnexI.Toy, (IWS.AnnexJ.Cells, (IWS.AnnexJ.Relative, (IWS.AnnexJ.Relative, (IWS.AnnexJ.Toy, IWS.Analysis.Fa
+  - INV | HK3a | IWS.AnnexJ.Toy | theorem | IWS.AnnexJ.respFront.eq_1 [engendrée] [ciblé] [global] | []
+  - INV | HK3a | IWS.AnnexJ.Toy | theorem | IWS.AnnexJ.sigOpen.eq_1 [engendrée] [ciblé] [global] | []
+Différences de CONTENU, seulement dans le rejeu : 139
+  + CIRC | imports entre modules H–K : [(IWS.AnnexH.SurvivingContent, (IWS.AnnexH.Threshold, (IWS.AnnexH.Threshold, (IWS.AnnexH.Toy, (IWS.AnnexI.Activity, (IWS.AnnexI.Framework, (IWS.AnnexI.Nesting, (IWS.AnnexI.Nesting, (IWS.AnnexI.Switches, (IWS.AnnexI.Switches, (IWS.AnnexI.Switches, (IWS.AnnexI.Toy, (IWS.AnnexJ.Cells, (IWS.AnnexJ.Examples, (IWS.AnnexJ.Fold, (IWS.AnnexJ.Fold, (IWS.AnnexJ.Relati
+Résumés : archive / rejeu
+  A MOD | HK1a | IWS.Analysis.SwitchLocalization | écrites 13 (dont privées 0 ; theorem écrits 11) | engendrées 9 | total 22 | critère ciblé 14 | critère global 12
+  A MOD | HK1a | IWS.Analysis.RelativeFrontier | écrites 8 (dont privées 0 ; theorem écrits 8) | engendrées 6 | total 14 | critère ciblé 9 | critère global 8
+  A MOD | HK1a | IWS.Analysis.FactorThroughProj | écrites 5 (dont privées 0 ; theorem écrits 5) | engendrées 0 | total 5 | critère ciblé 5 | critère global 5
+  A MOD | HK1b | IWS.AnnexH.Framework | écrites 16 (dont privées 0 ; theorem écrits 8) | engendrées 0 | total 16 | critère ciblé 16 | critère global 8
+  A MOD | HK1b | IWS.AnnexH.SurvivingContent | écrites 8 (dont privées 0 ; theorem écrits 7) | engendrées 0 | total 8 | critère ciblé 8 | critère global 7
+  A MOD | HK1b | IWS.AnnexH.Threshold | écrites 6 (dont privées 0 ; theorem écrits 6) | engendrées 0 | total 6 | critère ciblé 6 | critère global 6
+  A MOD | HK1b | IWS.AnnexH.Toy | écrites 30 (dont privées 0 ; theorem écrits 20) | engendrées 48 | total 78 | critère ciblé 69 | critère global 39
+  A MOD | HK2 | IWS.AnnexI.Framework | écrites 17 (dont privées 0 ; theorem écrits 11) | engendrées 0 | total 17 | critère ciblé 17 | critère global 11
+  A MOD | HK2 | IWS.AnnexI.Nesting | écrites 5 (dont privées 0 ; theorem écrits 5) | engendrées 1 | total 6 | critère ciblé 6 | critère global 6
+  A MOD | HK2 | IWS.AnnexI.Switches | écrites 10 (dont privées 0 ; theorem écrits 10) | engendrées 0 | total 10 | critère ciblé 10 | critère global 10
+  A MOD | HK2 | IWS.AnnexI.Activity | écrites 17 (dont privées 0 ; theorem écrits 12) | engendrées 0 | total 17 | critère ciblé 17 | critère global 12
+  A MOD | HK2 | IWS.AnnexI.Toy | écrites 28 (dont privées 0 ; theorem écrits 15) | engendrées 59 | total 87 | critère ciblé 80 | critère global 36
+  A MOD | HK3a | IWS.AnnexJ.Cells | écrites 32 (dont privées 0 ; theorem écrits 27) | engendrées 5 | total 37 | critère ciblé 35 | critère global 29
+  A MOD | HK3a | IWS.AnnexJ.Relative | écrites 10 (dont privées 0 ; theorem écrits 9) | engendrées 2 | total 12 | critère ciblé 10 | critère global 9
+  A MOD | HK3a | IWS.AnnexJ.Toy | écrites 15 (dont privées 0 ; theorem écrits 9) | engendrées 11 | total 26 | critère ciblé 21 | critère global 15
+  A MOD | HK3b | IWS.AnnexJ.Fold | écrites 0 (dont privées 0 ; theorem écrits 0) | engendrées 0 | total 0 | critère ciblé 0 | critère global 0
+  A MOD | HK3b | IWS.AnnexJ.Transitions | écrites 0 (dont privées 0 ; theorem écrits 0) | engendrées 0 | total 0 | critère ciblé 0 | critère global 0
+  A MOD | HK3b | IWS.AnnexJ.Examples | écrites 0 (dont privées 0 ; theorem écrits 0) | engendrées 0 | total 0 | critère ciblé 0 | critère global 0
+  A MOD | HK4 | IWS.AnnexHIJK.Trace | écrites 0 (dont privées 0 ; theorem écrits 0) | engendrées 0 | total 0 | critère ciblé 0 | critère global 0
+  A MOD | HK4 | IWS.AnnexK.Presentations | écrites 0 (dont privées 0 ; theorem écrits 0) | engendrées 0 | total 0 | critère ciblé 0 | critère global 0
+  A MOD | HK4 | IWS.AnnexK.Toy | écrites 0 (dont privées 0 ; theorem écrits 0) | engendrées 0 | total 0 | critère ciblé 0 | critère global 0
+  A JALON | HK1a | écrites 26 (dont privées 0 ; theorem écrits 24) | engendrées 15 | total 41 | critère ciblé 28 | critère global 25
+  A JALON | HK1b | écrites 60 (dont privées 0 ; theorem écrits 41) | engendrées 48 | total 108 | critère ciblé 99 | critère global 60
+  A JALON | HK2 | écrites 77 (dont privées 0 ; theorem écrits 53) | engendrées 60 | total 137 | critère ciblé 130 | critère global 75
+  A JALON | HK3a | écrites 57 (dont privées 0 ; theorem écrits 45) | engendrées 18 | total 75 | critère ciblé 66 | critère global 53
+  A JALON | HK3b | écrites 0 (dont privées 0 ; theorem écrits 0) | engendrées 0 | total 0 | critère ciblé 0 | critère global 0
+  A JALON | HK4 | écrites 0 (dont privées 0 ; theorem écrits 0) | engendrées 0 | total 0 | critère ciblé 0 | critère global 0
+  A TOTAL | écrites 220 (dont privées 0 ; theorem écrits 163) | engendrées 141 | total 361 | critère ciblé 323 | critère global 213
+  A PROFIL (écrites) | [Classical.choice, Quot.sound, propext] | 154
+  A PROFIL (écrites) | [Classical.choice] | 1
+  A PROFIL (écrites) | [] | 45
+  A PROFIL (écrites) | [propext] | 6
+  A PROFIL (écrites) | [Quot.sound, propext] | 12
+  A PROFIL (écrites) | [Quot.sound] | 2
+  R MOD | HK1a | IWS.Analysis.SwitchLocalization | écrites 13 (dont privées 0 ; theorem écrits 11) | engendrées 9 | total 22 | critère ciblé 14 | critère global 12
+  R MOD | HK1a | IWS.Analysis.RelativeFrontier | écrites 8 (dont privées 0 ; theorem écrits 8) | engendrées 6 | total 14 | critère ciblé 9 | critère global 8
+  R MOD | HK1a | IWS.Analysis.FactorThroughProj | écrites 5 (dont privées 0 ; theorem écrits 5) | engendrées 0 | total 5 | critère ciblé 5 | critère global 5
+  R MOD | HK1b | IWS.AnnexH.Framework | écrites 16 (dont privées 0 ; theorem écrits 8) | engendrées 0 | total 16 | critère ciblé 16 | critère global 8
+  R MOD | HK1b | IWS.AnnexH.SurvivingContent | écrites 8 (dont privées 0 ; theorem écrits 7) | engendrées 0 | total 8 | critère ciblé 8 | critère global 7
+  R MOD | HK1b | IWS.AnnexH.Threshold | écrites 6 (dont privées 0 ; theorem écrits 6) | engendrées 0 | total 6 | critère ciblé 6 | critère global 6
+  R MOD | HK1b | IWS.AnnexH.Toy | écrites 30 (dont privées 0 ; theorem écrits 20) | engendrées 48 | total 78 | critère ciblé 69 | critère global 39
+  R MOD | HK2 | IWS.AnnexI.Framework | écrites 17 (dont privées 0 ; theorem écrits 11) | engendrées 0 | total 17 | critère ciblé 17 | critère global 11
+  R MOD | HK2 | IWS.AnnexI.Nesting | écrites 5 (dont privées 0 ; theorem écrits 5) | engendrées 1 | total 6 | critère ciblé 6 | critère global 6
+  R MOD | HK2 | IWS.AnnexI.Switches | écrites 10 (dont privées 0 ; theorem écrits 10) | engendrées 0 | total 10 | critère ciblé 10 | critère global 10
+  R MOD | HK2 | IWS.AnnexI.Activity | écrites 17 (dont privées 0 ; theorem écrits 12) | engendrées 0 | total 17 | critère ciblé 17 | critère global 12
+  R MOD | HK2 | IWS.AnnexI.Toy | écrites 28 (dont privées 0 ; theorem écrits 15) | engendrées 59 | total 87 | critère ciblé 80 | critère global 36
+  R MOD | HK3a | IWS.AnnexJ.Cells | écrites 32 (dont privées 0 ; theorem écrits 27) | engendrées 5 | total 37 | critère ciblé 35 | critère global 29
+  R MOD | HK3a | IWS.AnnexJ.Relative | écrites 10 (dont privées 0 ; theorem écrits 9) | engendrées 2 | total 12 | critère ciblé 10 | critère global 9
+  R MOD | HK3a | IWS.AnnexJ.Toy | écrites 15 (dont privées 0 ; theorem écrits 9) | engendrées 9 | total 24 | critère ciblé 19 | critère global 13
+  R MOD | HK3b | IWS.AnnexJ.Fold | écrites 14 (dont privées 0 ; theorem écrits 9) | engendrées 10 | total 24 | critère ciblé 18 | critère global 13
+  R MOD | HK3b | IWS.AnnexJ.Transitions | écrites 10 (dont privées 0 ; theorem écrits 7) | engendrées 2 | total 12 | critère ciblé 12 | critère global 8
+  R MOD | HK3b | IWS.AnnexJ.Examples | écrites 37 (dont privées 0 ; theorem écrits 32) | engendrées 14 | total 51 | critère ciblé 41 | critère global 36
+  R MOD | HK4 | IWS.AnnexHIJK.Trace | écrites 3 (dont privées 0 ; theorem écrits 1) | engendrées 7 | total 10 | critère ciblé 6 | critère global 3
+  R MOD | HK4 | IWS.AnnexK.Presentations | écrites 15 (dont privées 0 ; theorem écrits 13) | engendrées 2 | total 17 | critère ciblé 15 | critère global 13
+  R MOD | HK4 | IWS.AnnexK.Toy | écrites 15 (dont privées 0 ; theorem écrits 8) | engendrées 9 | total 24 | critère ciblé 23 | critère global 16
+  R JALON | HK1a | écrites 26 (dont privées 0 ; theorem écrits 24) | engendrées 15 | total 41 | critère ciblé 28 | critère global 25
+  R JALON | HK1b | écrites 60 (dont privées 0 ; theorem écrits 41) | engendrées 48 | total 108 | critère ciblé 99 | critère global 60
+  R JALON | HK2 | écrites 77 (dont privées 0 ; theorem écrits 53) | engendrées 60 | total 137 | critère ciblé 130 | critère global 75
+  R JALON | HK3a | écrites 57 (dont privées 0 ; theorem écrits 45) | engendrées 16 | total 73 | critère ciblé 64 | critère global 51
+  R JALON | HK3b | écrites 61 (dont privées 0 ; theorem écrits 48) | engendrées 26 | total 87 | critère ciblé 71 | critère global 57
+  R JALON | HK4 | écrites 33 (dont privées 0 ; theorem écrits 22) | engendrées 18 | total 51 | critère ciblé 44 | critère global 32
+  R TOTAL | écrites 314 (dont privées 0 ; theorem écrits 233) | engendrées 183 | total 497 | critère ciblé 436 | critère global 300
+  R PROFIL (écrites) | [Classical.choice, Quot.sound, propext] | 231
+  R PROFIL (écrites) | [Classical.choice] | 1
+  R PROFIL (écrites) | [] | 50
+  R PROFIL (écrites) | [propext] | 8
+  R PROFIL (écrites) | [Quot.sound, propext] | 22
+  R PROFIL (écrites) | [Quot.sound] | 2
+VERDICT : DIFFÉRENCES DE CONTENU
+
+=== Référence : reconstitution histcert-a4e581f.txt ; rejeu : out-HKCertification
+Archive : 449 lignes de données ; rejeu : 500
+Différences d'ATTRIBUTION (même constante, module d'attribution différent) : 0
+Différences de CONTENU, seulement dans l'archive : 1
+  - CIRC | imports entre modules H–K : [(IWS.AnnexH.SurvivingContent, (IWS.AnnexH.Threshold, (IWS.AnnexH.Threshold, (IWS.AnnexH.Toy, (IWS.AnnexI.Activity, (IWS.AnnexI.Framework, (IWS.AnnexI.Nesting, (IWS.AnnexI.Nesting, (IWS.AnnexI.Switches, (IWS.AnnexI.Switches, (IWS.AnnexI.Switches, (IWS.AnnexI.Toy, (IWS.AnnexJ.Cells, (IWS.AnnexJ.Examples, (IWS.AnnexJ.Fold, (IWS.AnnexJ.Fold, (IWS.AnnexJ.Relati
+Différences de CONTENU, seulement dans le rejeu : 52
+  + CIRC | imports entre modules H–K : [(IWS.AnnexH.SurvivingContent, (IWS.AnnexH.Threshold, (IWS.AnnexH.Threshold, (IWS.AnnexH.Toy, (IWS.AnnexI.Activity, (IWS.AnnexI.Framework, (IWS.AnnexI.Nesting, (IWS.AnnexI.Nesting, (IWS.AnnexI.Switches, (IWS.AnnexI.Switches, (IWS.AnnexI.Switches, (IWS.AnnexI.Toy, (IWS.AnnexJ.Cells, (IWS.AnnexJ.Examples, (IWS.AnnexJ.Fold, (IWS.AnnexJ.Fold, (IWS.AnnexJ.Relati
+Résumés : archive / rejeu
+  A MOD | HK1a | IWS.Analysis.SwitchLocalization | écrites 13 (dont privées 0 ; theorem écrits 11) | engendrées 9 | total 22 | critère ciblé 14 | critère global 12
+  A MOD | HK1a | IWS.Analysis.RelativeFrontier | écrites 8 (dont privées 0 ; theorem écrits 8) | engendrées 6 | total 14 | critère ciblé 9 | critère global 8
+  A MOD | HK1a | IWS.Analysis.FactorThroughProj | écrites 5 (dont privées 0 ; theorem écrits 5) | engendrées 0 | total 5 | critère ciblé 5 | critère global 5
+  A MOD | HK1b | IWS.AnnexH.Framework | écrites 16 (dont privées 0 ; theorem écrits 8) | engendrées 0 | total 16 | critère ciblé 16 | critère global 8
+  A MOD | HK1b | IWS.AnnexH.SurvivingContent | écrites 8 (dont privées 0 ; theorem écrits 7) | engendrées 0 | total 8 | critère ciblé 8 | critère global 7
+  A MOD | HK1b | IWS.AnnexH.Threshold | écrites 6 (dont privées 0 ; theorem écrits 6) | engendrées 0 | total 6 | critère ciblé 6 | critère global 6
+  A MOD | HK1b | IWS.AnnexH.Toy | écrites 30 (dont privées 0 ; theorem écrits 20) | engendrées 48 | total 78 | critère ciblé 69 | critère global 39
+  A MOD | HK2 | IWS.AnnexI.Framework | écrites 17 (dont privées 0 ; theorem écrits 11) | engendrées 0 | total 17 | critère ciblé 17 | critère global 11
+  A MOD | HK2 | IWS.AnnexI.Nesting | écrites 5 (dont privées 0 ; theorem écrits 5) | engendrées 1 | total 6 | critère ciblé 6 | critère global 6
+  A MOD | HK2 | IWS.AnnexI.Switches | écrites 10 (dont privées 0 ; theorem écrits 10) | engendrées 0 | total 10 | critère ciblé 10 | critère global 10
+  A MOD | HK2 | IWS.AnnexI.Activity | écrites 17 (dont privées 0 ; theorem écrits 12) | engendrées 0 | total 17 | critère ciblé 17 | critère global 12
+  A MOD | HK2 | IWS.AnnexI.Toy | écrites 28 (dont privées 0 ; theorem écrits 15) | engendrées 59 | total 87 | critère ciblé 80 | critère global 36
+  A MOD | HK3a | IWS.AnnexJ.Cells | écrites 32 (dont privées 0 ; theorem écrits 27) | engendrées 5 | total 37 | critère ciblé 35 | critère global 29
+  A MOD | HK3a | IWS.AnnexJ.Relative | écrites 10 (dont privées 0 ; theorem écrits 9) | engendrées 2 | total 12 | critère ciblé 10 | critère global 9
+  A MOD | HK3a | IWS.AnnexJ.Toy | écrites 15 (dont privées 0 ; theorem écrits 9) | engendrées 9 | total 24 | critère ciblé 19 | critère global 13
+  A MOD | HK3b | IWS.AnnexJ.Fold | écrites 14 (dont privées 0 ; theorem écrits 9) | engendrées 10 | total 24 | critère ciblé 18 | critère global 13
+  A MOD | HK3b | IWS.AnnexJ.Transitions | écrites 10 (dont privées 0 ; theorem écrits 7) | engendrées 2 | total 12 | critère ciblé 12 | critère global 8
+  A MOD | HK3b | IWS.AnnexJ.Examples | écrites 37 (dont privées 0 ; theorem écrits 32) | engendrées 14 | total 51 | critère ciblé 41 | critère global 36
+  A MOD | HK4 | IWS.AnnexHIJK.Trace | écrites 0 (dont privées 0 ; theorem écrits 0) | engendrées 0 | total 0 | critère ciblé 0 | critère global 0
+  A MOD | HK4 | IWS.AnnexK.Presentations | écrites 0 (dont privées 0 ; theorem écrits 0) | engendrées 0 | total 0 | critère ciblé 0 | critère global 0
+  A MOD | HK4 | IWS.AnnexK.Toy | écrites 0 (dont privées 0 ; theorem écrits 0) | engendrées 0 | total 0 | critère ciblé 0 | critère global 0
+  A JALON | HK1a | écrites 26 (dont privées 0 ; theorem écrits 24) | engendrées 15 | total 41 | critère ciblé 28 | critère global 25
+  A JALON | HK1b | écrites 60 (dont privées 0 ; theorem écrits 41) | engendrées 48 | total 108 | critère ciblé 99 | critère global 60
+  A JALON | HK2 | écrites 77 (dont privées 0 ; theorem écrits 53) | engendrées 60 | total 137 | critère ciblé 130 | critère global 75
+  A JALON | HK3a | écrites 57 (dont privées 0 ; theorem écrits 45) | engendrées 16 | total 73 | critère ciblé 64 | critère global 51
+  A JALON | HK3b | écrites 61 (dont privées 0 ; theorem écrits 48) | engendrées 26 | total 87 | critère ciblé 71 | critère global 57
+  A JALON | HK4 | écrites 0 (dont privées 0 ; theorem écrits 0) | engendrées 0 | total 0 | critère ciblé 0 | critère global 0
+  A TOTAL | écrites 281 (dont privées 0 ; theorem écrits 211) | engendrées 165 | total 446 | critère ciblé 392 | critère global 268
+  A PROFIL (écrites) | [Classical.choice, Quot.sound, propext] | 215
+  A PROFIL (écrites) | [Classical.choice] | 1
+  A PROFIL (écrites) | [] | 45
+  A PROFIL (écrites) | [propext] | 6
+  A PROFIL (écrites) | [Quot.sound, propext] | 12
+  A PROFIL (écrites) | [Quot.sound] | 2
+  R MOD | HK1a | IWS.Analysis.SwitchLocalization | écrites 13 (dont privées 0 ; theorem écrits 11) | engendrées 9 | total 22 | critère ciblé 14 | critère global 12
+  R MOD | HK1a | IWS.Analysis.RelativeFrontier | écrites 8 (dont privées 0 ; theorem écrits 8) | engendrées 6 | total 14 | critère ciblé 9 | critère global 8
+  R MOD | HK1a | IWS.Analysis.FactorThroughProj | écrites 5 (dont privées 0 ; theorem écrits 5) | engendrées 0 | total 5 | critère ciblé 5 | critère global 5
+  R MOD | HK1b | IWS.AnnexH.Framework | écrites 16 (dont privées 0 ; theorem écrits 8) | engendrées 0 | total 16 | critère ciblé 16 | critère global 8
+  R MOD | HK1b | IWS.AnnexH.SurvivingContent | écrites 8 (dont privées 0 ; theorem écrits 7) | engendrées 0 | total 8 | critère ciblé 8 | critère global 7
+  R MOD | HK1b | IWS.AnnexH.Threshold | écrites 6 (dont privées 0 ; theorem écrits 6) | engendrées 0 | total 6 | critère ciblé 6 | critère global 6
+  R MOD | HK1b | IWS.AnnexH.Toy | écrites 30 (dont privées 0 ; theorem écrits 20) | engendrées 48 | total 78 | critère ciblé 69 | critère global 39
+  R MOD | HK2 | IWS.AnnexI.Framework | écrites 17 (dont privées 0 ; theorem écrits 11) | engendrées 0 | total 17 | critère ciblé 17 | critère global 11
+  R MOD | HK2 | IWS.AnnexI.Nesting | écrites 5 (dont privées 0 ; theorem écrits 5) | engendrées 1 | total 6 | critère ciblé 6 | critère global 6
+  R MOD | HK2 | IWS.AnnexI.Switches | écrites 10 (dont privées 0 ; theorem écrits 10) | engendrées 0 | total 10 | critère ciblé 10 | critère global 10
+  R MOD | HK2 | IWS.AnnexI.Activity | écrites 17 (dont privées 0 ; theorem écrits 12) | engendrées 0 | total 17 | critère ciblé 17 | critère global 12
+  R MOD | HK2 | IWS.AnnexI.Toy | écrites 28 (dont privées 0 ; theorem écrits 15) | engendrées 59 | total 87 | critère ciblé 80 | critère global 36
+  R MOD | HK3a | IWS.AnnexJ.Cells | écrites 32 (dont privées 0 ; theorem écrits 27) | engendrées 5 | total 37 | critère ciblé 35 | critère global 29
+  R MOD | HK3a | IWS.AnnexJ.Relative | écrites 10 (dont privées 0 ; theorem écrits 9) | engendrées 2 | total 12 | critère ciblé 10 | critère global 9
+  R MOD | HK3a | IWS.AnnexJ.Toy | écrites 15 (dont privées 0 ; theorem écrits 9) | engendrées 9 | total 24 | critère ciblé 19 | critère global 13
+  R MOD | HK3b | IWS.AnnexJ.Fold | écrites 14 (dont privées 0 ; theorem écrits 9) | engendrées 10 | total 24 | critère ciblé 18 | critère global 13
+  R MOD | HK3b | IWS.AnnexJ.Transitions | écrites 10 (dont privées 0 ; theorem écrits 7) | engendrées 2 | total 12 | critère ciblé 12 | critère global 8
+  R MOD | HK3b | IWS.AnnexJ.Examples | écrites 37 (dont privées 0 ; theorem écrits 32) | engendrées 14 | total 51 | critère ciblé 41 | critère global 36
+  R MOD | HK4 | IWS.AnnexHIJK.Trace | écrites 3 (dont privées 0 ; theorem écrits 1) | engendrées 7 | total 10 | critère ciblé 6 | critère global 3
+  R MOD | HK4 | IWS.AnnexK.Presentations | écrites 15 (dont privées 0 ; theorem écrits 13) | engendrées 2 | total 17 | critère ciblé 15 | critère global 13
+  R MOD | HK4 | IWS.AnnexK.Toy | écrites 15 (dont privées 0 ; theorem écrits 8) | engendrées 9 | total 24 | critère ciblé 23 | critère global 16
+  R JALON | HK1a | écrites 26 (dont privées 0 ; theorem écrits 24) | engendrées 15 | total 41 | critère ciblé 28 | critère global 25
+  R JALON | HK1b | écrites 60 (dont privées 0 ; theorem écrits 41) | engendrées 48 | total 108 | critère ciblé 99 | critère global 60
+  R JALON | HK2 | écrites 77 (dont privées 0 ; theorem écrits 53) | engendrées 60 | total 137 | critère ciblé 130 | critère global 75
+  R JALON | HK3a | écrites 57 (dont privées 0 ; theorem écrits 45) | engendrées 16 | total 73 | critère ciblé 64 | critère global 51
+  R JALON | HK3b | écrites 61 (dont privées 0 ; theorem écrits 48) | engendrées 26 | total 87 | critère ciblé 71 | critère global 57
+  R JALON | HK4 | écrites 33 (dont privées 0 ; theorem écrits 22) | engendrées 18 | total 51 | critère ciblé 44 | critère global 32
+  R TOTAL | écrites 314 (dont privées 0 ; theorem écrits 233) | engendrées 183 | total 497 | critère ciblé 436 | critère global 300
+  R PROFIL (écrites) | [Classical.choice, Quot.sound, propext] | 231
+  R PROFIL (écrites) | [Classical.choice] | 1
+  R PROFIL (écrites) | [] | 50
+  R PROFIL (écrites) | [propext] | 8
+  R PROFIL (écrites) | [Quot.sound, propext] | 22
+  R PROFIL (écrites) | [Quot.sound] | 2
+VERDICT : DIFFÉRENCES DE CONTENU
+
+=== AuditAnnexG (compare_abstract_audit.py)
+Archivé (G11a) : 353 constantes (242 source, 111 engendrées)
+Rejeu (G11b)   : 353 constantes (242 source, 111 engendrées)
+Différences de FORMAT (F1, F2), même constante : 4
+  archive : ('Executions', 'structure', 'ExecModel', False, ('Quot.sound', 'propext'))
+  rejeu   : ('Executions', 'inductive', 'ExecModel', False, ('Quot.sound', 'propext'))
+  archive : ('Executions', 'structure', 'SplitExec', False, ('Quot.sound', 'propext'))
+  rejeu   : ('Executions', 'inductive', 'SplitExec', False, ('Quot.sound', 'propext'))
+  archive : ('InverseSystem', 'structure', 'ObsLevel', False, ())
+  rejeu   : ('InverseSystem', 'inductive', 'ObsLevel', False, ())
+  archive : ('SeparationDepth', 'theorem', 'exResp.eq_1', True, ())
+  rejeu   : ('SeparationDepth', 'theorem', 'exResp.eq_1 [private]', True, ())
+Différences de CONTENU, seulement dans l'archive : 0
+Différences de CONTENU, seulement dans le rejeu : 0
+Résumés du rejeu :
+   TOTAL constantes AnnexG : 353 ; non engendrées : 242 ; engendrées : 111
+   Déclarations `axiom` dans AnnexG : [] ; axiomes non autorisés : []
+   Couche réponse : 141 constantes vérifiées ; dépendances dynamiques : []
+VERDICT : inventaires identiques en contenu
+
+=== AuditLeanForControl : diff brut après retrait des préfixes info
+identique
+
+=== AuditLeanForControl : identique à l'archive (diff brut vide après retrait des préfixes info)
+
+=== Audit global (scripts/AuditAxioms.lean) par état
+c2f2ea1 (HK2) : 1480 ; 73bb25b (HK3a) : 1533 ; a4e581f (HK3b) : 1588 ; c51301c (HK4 clos) : 1620 ; axiomes [Quot.sound, Classical.choice, propext], sorryAx : [] dans les quatre états
+
+=== Vérification nom par nom des inventaires AuditHKCertification (reconstitution → rejeu c51301c)
+Clé : nom complet ; contenu comparé : nature, privé, écrite/engendrée, critères ciblé/global, axiomes triés ; attribution : (jalon, module)
+-- c2f2ea1
+Constantes de la reconstitution : 286 ; absentes du rejeu : [] ; contenu (nature, privé, écrite/engendrée, critères, axiomes) modifié : []
+Déplacements d'attribution (contenu identique) : 0
+Constantes nouvelles du rejeu, par jalon : {'HK4': 51, 'HK3a': 73, 'HK3b': 87}
+-- 73bb25b
+Constantes de la reconstitution : 361 ; absentes du rejeu : [] ; contenu (nature, privé, écrite/engendrée, critères, axiomes) modifié : []
+Déplacements d'attribution (contenu identique) : 2
+   ('IWS.AnnexJ.respFront.eq_1', ('HK3a', 'IWS.AnnexJ.Toy'), ('HK3b', 'IWS.AnnexJ.Transitions'))
+   ('IWS.AnnexJ.sigOpen.eq_1', ('HK3a', 'IWS.AnnexJ.Toy'), ('HK3b', 'IWS.AnnexJ.Fold'))
+Constantes nouvelles du rejeu, par jalon : {'HK4': 51, 'HK3b': 85}
+-- a4e581f
+Constantes de la reconstitution : 446 ; absentes du rejeu : [] ; contenu (nature, privé, écrite/engendrée, critères, axiomes) modifié : []
+Déplacements d'attribution (contenu identique) : 0
+Constantes nouvelles du rejeu, par jalon : {'HK4': 51}
+
+=== Lecture des écarts signalés ci-dessus par compare_audit_inventory.py
+- AuditScalarCertification : écart de FORMAT seulement (ligne CHOICE mise en forme sur deux lignes dans l'archive G11b) ; les deux listes de 177 noms sont égales.
+- HK3a, état 73bb25b → rejeu : sigOpen.eq_1 et respFront.eq_1 (sans axiome) quittent l'inventaire HK3a (IWS.AnnexJ.Toy) et sont attribués en HK3b (Fold, Transitions) : écart d'ATTRIBUTION entre deux inventaires ciblés, à contenu identique (vérification nom par nom ci-dessus).
+- AuditHKCertification, états 73bb25b et a4e581f → rejeu : constantes nouvelles des jalons postérieurs, les deux déplacements d'attribution ci-dessus, et la ligne CIRC (liste des imports internes, allongée par les modules nouveaux). Aucune constante absente, aucun contenu modifié.
+
+=== Attribution par état (AuditHKAttribution)
+-- c2f2ea1
+ATTR | IWS.AnnexH.Extinct.eq_1 | attribution IWS.AnnexH.Toy | provenance IWS.AnnexH.Framework | présente dans [IWS.AnnexH.Toy]
+ATTR | IWS.AnnexH.hproj.eq_1 | attribution IWS.AnnexH.Toy | provenance IWS.AnnexH.Framework | présente dans [IWS.AnnexH.Toy]
+ATTR | IWS.AnnexH.omegaH.eq_1 | attribution IWS.AnnexH.Toy | provenance IWS.AnnexH.Framework | présente dans [IWS.AnnexH.Toy, IWS.AnnexI.Nesting]
+ATTR | IWS.AnnexH.writeMap.eq_1 | attribution IWS.AnnexH.Toy | provenance IWS.AnnexH.SurvivingContent | présente dans [IWS.AnnexH.Toy]
+ATTR | IWS.AnnexI.omegaHat.eq_1 | attribution IWS.AnnexI.Nesting | provenance IWS.AnnexI.Framework | présente dans [IWS.AnnexI.Nesting, IWS.AnnexI.Toy]
+ATTR | 5 constantes H–K dont l'attribution diffère de la provenance ou qui figurent dans plusieurs modules
+-- 73bb25b
+ATTR | IWS.Analysis.IsSwitch.eq_1 | attribution IWS.AnnexJ.Cells | provenance IWS.Analysis.SwitchLocalization | présente dans [IWS.AnnexJ.Cells]
+ATTR | IWS.AnnexH.Extinct.eq_1 | attribution IWS.AnnexH.Toy | provenance IWS.AnnexH.Framework | présente dans [IWS.AnnexH.Toy]
+ATTR | IWS.AnnexH.hproj.eq_1 | attribution IWS.AnnexH.Toy | provenance IWS.AnnexH.Framework | présente dans [IWS.AnnexH.Toy]
+ATTR | IWS.AnnexH.omegaH.eq_1 | attribution IWS.AnnexH.Toy | provenance IWS.AnnexH.Framework | présente dans [IWS.AnnexH.Toy, IWS.AnnexI.Nesting]
+ATTR | IWS.AnnexH.writeMap.eq_1 | attribution IWS.AnnexH.Toy | provenance IWS.AnnexH.SurvivingContent | présente dans [IWS.AnnexH.Toy]
+ATTR | IWS.AnnexI.omegaHat.eq_1 | attribution IWS.AnnexI.Nesting | provenance IWS.AnnexI.Framework | présente dans [IWS.AnnexI.Nesting, IWS.AnnexI.Toy]
+ATTR | IWS.AnnexJ.respFront.eq_1 | attribution IWS.AnnexJ.Toy | provenance IWS.AnnexJ.Cells | présente dans [IWS.AnnexJ.Toy]
+ATTR | IWS.AnnexJ.sigOpen.eq_1 | attribution IWS.AnnexJ.Toy | provenance IWS.AnnexJ.Cells | présente dans [IWS.AnnexJ.Toy]
+ATTR | 8 constantes H–K dont l'attribution diffère de la provenance ou qui figurent dans plusieurs modules
+-- a4e581f
+ATTR | IWS.Analysis.IsSwitch.eq_1 | attribution IWS.AnnexJ.Cells | provenance IWS.Analysis.SwitchLocalization | présente dans [IWS.AnnexJ.Cells]
+ATTR | IWS.AnnexH.Extinct.eq_1 | attribution IWS.AnnexH.Toy | provenance IWS.AnnexH.Framework | présente dans [IWS.AnnexH.Toy]
+ATTR | IWS.AnnexH.hproj.eq_1 | attribution IWS.AnnexH.Toy | provenance IWS.AnnexH.Framework | présente dans [IWS.AnnexH.Toy]
+ATTR | IWS.AnnexH.omegaH.eq_1 | attribution IWS.AnnexH.Toy | provenance IWS.AnnexH.Framework | présente dans [IWS.AnnexH.Toy, IWS.AnnexI.Nesting]
+ATTR | IWS.AnnexH.writeMap.eq_1 | attribution IWS.AnnexH.Toy | provenance IWS.AnnexH.SurvivingContent | présente dans [IWS.AnnexH.Toy]
+ATTR | IWS.AnnexI.omegaHat.eq_1 | attribution IWS.AnnexI.Nesting | provenance IWS.AnnexI.Framework | présente dans [IWS.AnnexI.Nesting, IWS.AnnexI.Toy]
+ATTR | IWS.AnnexJ.respFront.eq_1 | attribution IWS.AnnexJ.Transitions | provenance IWS.AnnexJ.Cells | présente dans [IWS.AnnexJ.Transitions, IWS.AnnexJ.Fold, IWS.AnnexJ.Toy]
+ATTR | IWS.AnnexJ.sigOpen.eq_1 | attribution IWS.AnnexJ.Fold | provenance IWS.AnnexJ.Cells | présente dans [IWS.AnnexJ.Fold, IWS.AnnexJ.Toy]
+ATTR | 8 constantes H–K dont l'attribution diffère de la provenance ou qui figurent dans plusieurs modules
+-- c51301c
+ATTR | IWS.Analysis.IsSwitch.eq_1 | attribution IWS.AnnexJ.Cells | provenance IWS.Analysis.SwitchLocalization | présente dans [IWS.AnnexJ.Cells]
+ATTR | IWS.AnnexH.Extinct.eq_1 | attribution IWS.AnnexH.Toy | provenance IWS.AnnexH.Framework | présente dans [IWS.AnnexH.Toy]
+ATTR | IWS.AnnexH.hproj.eq_1 | attribution IWS.AnnexH.Toy | provenance IWS.AnnexH.Framework | présente dans [IWS.AnnexH.Toy]
+ATTR | IWS.AnnexH.omegaH.eq_1 | attribution IWS.AnnexH.Toy | provenance IWS.AnnexH.Framework | présente dans [IWS.AnnexH.Toy, IWS.AnnexI.Nesting]
+ATTR | IWS.AnnexH.writeMap.eq_1 | attribution IWS.AnnexH.Toy | provenance IWS.AnnexH.SurvivingContent | présente dans [IWS.AnnexH.Toy]
+ATTR | IWS.AnnexHIJK.traceModel.eq_1 | attribution IWS.AnnexK.Toy | provenance IWS.AnnexHIJK.Trace | présente dans [IWS.AnnexK.Toy]
+ATTR | IWS.AnnexI.omegaHat.eq_1 | attribution IWS.AnnexI.Nesting | provenance IWS.AnnexI.Framework | présente dans [IWS.AnnexI.Nesting, IWS.AnnexI.Toy]
+ATTR | IWS.AnnexJ.respFront.eq_1 | attribution IWS.AnnexJ.Transitions | provenance IWS.AnnexJ.Cells | présente dans [IWS.AnnexJ.Transitions, IWS.AnnexJ.Fold, IWS.AnnexJ.Toy]
+ATTR | IWS.AnnexJ.sigOpen.eq_1 | attribution IWS.AnnexJ.Fold | provenance IWS.AnnexJ.Cells | présente dans [IWS.AnnexJ.Fold, IWS.AnnexJ.Toy]
+ATTR | 9 constantes H–K dont l'attribution diffère de la provenance ou qui figurent dans plusieurs modules
+
+VERDICT GLOBAL : aucune différence de contenu ; différences de format (archives G11a, G11b) et d'attribution (sigOpen.eq_1, respFront.eq_1 : HK3a → HK3b) seulement.
+
+=== Lemmes d'équation par état (scripts/AuditHKEquations.lean)
+-- 73bb25b
+EQ | IWS.AnnexJ.sigOpen.eq_1 | hachage 2907129829 | niveaux [u_1, u_2] | axiomes [] | attribution some (IWS.AnnexJ.Toy) | présente dans [IWS.AnnexJ.Toy]
+  énoncé : ∀ {X : Type u_1} {𝒦 : Type u_2} [inst : TopologicalSpace X] (κ : X → 𝒦) (k : 𝒦), IWS.AnnexJ.sigOpen κ k = interior {q | κ q = k}
+EQ | IWS.AnnexJ.respFront.eq_1 | hachage 918499881 | niveaux [u_1] | axiomes [] | attribution some (IWS.AnnexJ.Toy) | présente dans [IWS.AnnexJ.Toy]
+  énoncé : ∀ {X : Type u_1} [inst : TopologicalSpace X] (Ω : X → Bool), IWS.AnnexJ.respFront Ω = frontier (Ω ⁻¹' {true})
+EQ | IWS.AnnexHIJK.traceModel.eq_1 | absente de l'environnement
+-- a4e581f
+EQ | IWS.AnnexJ.sigOpen.eq_1 | hachage 2907129829 | niveaux [u_1, u_2] | axiomes [] | attribution some (IWS.AnnexJ.Fold) | présente dans [IWS.AnnexJ.Fold, IWS.AnnexJ.Toy]
+  énoncé : ∀ {X : Type u_1} {𝒦 : Type u_2} [inst : TopologicalSpace X] (κ : X → 𝒦) (k : 𝒦), IWS.AnnexJ.sigOpen κ k = interior {q | κ q = k}
+EQ | IWS.AnnexJ.respFront.eq_1 | hachage 918499881 | niveaux [u_1] | axiomes [] | attribution some (IWS.AnnexJ.Transitions) | présente dans [IWS.AnnexJ.Transitions, IWS.AnnexJ.Fold, IWS.AnnexJ.Toy]
+  énoncé : ∀ {X : Type u_1} [inst : TopologicalSpace X] (Ω : X → Bool), IWS.AnnexJ.respFront Ω = frontier (Ω ⁻¹' {true})
+EQ | IWS.AnnexHIJK.traceModel.eq_1 | absente de l'environnement
+-- c51301c
+EQ | IWS.AnnexJ.sigOpen.eq_1 | hachage 2907129829 | niveaux [u_1, u_2] | axiomes [] | attribution some (IWS.AnnexJ.Fold) | présente dans [IWS.AnnexJ.Fold, IWS.AnnexJ.Toy]
+  énoncé : ∀ {X : Type u_1} {𝒦 : Type u_2} [inst : TopologicalSpace X] (κ : X → 𝒦) (k : 𝒦), IWS.AnnexJ.sigOpen κ k = interior {q | κ q = k}
+EQ | IWS.AnnexJ.respFront.eq_1 | hachage 918499881 | niveaux [u_1] | axiomes [] | attribution some (IWS.AnnexJ.Transitions) | présente dans [IWS.AnnexJ.Transitions, IWS.AnnexJ.Fold, IWS.AnnexJ.Toy]
+  énoncé : ∀ {X : Type u_1} [inst : TopologicalSpace X] (Ω : X → Bool), IWS.AnnexJ.respFront Ω = frontier (Ω ⁻¹' {true})
+EQ | IWS.AnnexHIJK.traceModel.eq_1 | hachage 4012029044 | niveaux [u_1, u_2] | axiomes [Quot.sound, propext] | attribution some (IWS.AnnexK.Toy) | présente dans [IWS.AnnexK.Toy]
+  énoncé : ∀ {E : Type u_1} {𝔛 : Type u_2} (Φ : E → 𝔛 → 𝔛), IWS.AnnexHIJK.traceModel Φ =
+    { Exec := fun H X => IWS.AnnexHIJK.traceList Φ H.toList X, Compat := fun x x_1 => True, concat := fun a b x => a ++ b, exec_compat := ⋯, exec_mul := ⋯ }
+Énoncés imprimés identiques dans les trois états (diff vide) ; hachages structurels égaux.

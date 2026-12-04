@@ -21,6 +21,10 @@ L'**Annexe G** (histoires, observation et quotients) :
   (posé après les contrôles sur `main`) ; voir la section « Instanciation scalaire de l'Annexe G ↔
   Lean ».
 
+Le **programme H–K** (annexes H, I, J, K ; couche abstraite) : formalisé et validé jalon par
+jalon (HK1a à HK4) ; certification HK5 validée, tag
+`annex-hijk-abstract-certified-v4.36.0` (posé après les contrôles sur `main`) ; voir la section « Programme H–K ↔ Lean ».
+
 Les tables de correspondance ci-dessous relient chaque section du manuscrit aux fichiers et
 théorèmes Lean. Elles distinguent les résultats démontrés des résultats numériques
 (`[PROP-NUM]`), qui ne sont pas certifiés.
@@ -377,6 +381,37 @@ seulement, aucun `sorryAx`, aucune déclaration `axiom`. Aucun module extérieur
 module de l'instanciation. L'inventaire de l'audit abstrait rejoué est identique en contenu à
 celui de G11a (`audits/CompareAbstractAudit-G11b-lean-4.36.0.txt`).
 
+## Programme H–K ↔ Lean
+
+Statut : HK1a à HK4 validés et clos ; certification HK5 validée (tag
+`annex-hijk-abstract-certified-v4.36.0`). Dossier :
+`docs/HIJK/HK5_certification.md` ; correspondance exhaustive : `docs/HIJK/HK5_correspondance.md` ;
+propositions consolidées : `docs/HIJK/HK5_propositions.md` ; conception :
+`docs/HIJK/HK0_conception.md` ; rapports d'étape `HK1a_rapport.md` à `HK4_rapport.md` et clôtures
+`HK1_cloture.md` à `HK4_cloture.md`.
+
+| Jalon | Fichiers | Objet |
+|---|---|---|
+| HK1a | `Analysis/SwitchLocalization.lean`, `RelativeFrontier.lean`, `FactorThroughProj.lean` | Bascules et leur localisation, frontières relatives et niveau zéro, factorisation par une projection |
+| HK1b (annexe H) | `AnnexH/Framework.lean`, `SurvivingContent.lean`, `Threshold.lean`, `Toy.lean` | Réduction au contenu survivant, prédiction après préfixe, compression, équation de seuil corrigée (CN-H2) |
+| HK2 (annexe I) | `AnnexI/Framework.lean`, `Nesting.lean`, `Switches.lean`, `Activity.lean`, `Toy.lean` | État lent aligné, emboîtement, localisation des bascules (CN-I6a), activité (CN-I-act), ablation |
+| HK3a, HK3b (annexe J) | `AnnexJ/Cells.lean`, `Relative.lean`, `Toy.lean`, `Fold.lean`, `Transitions.lean`, `Examples.lean` | Cellules, couture, pli (CN-J4, CD-J2, CD-J6), transitions C/K/mixte, J7, J8 |
+| HK4 (annexe K) | `AnnexHIJK/Trace.lean`, `AnnexK/Presentations.lean`, `AnnexK/Toy.lean` | Présentations plastique et figée : K4 **conditionnel** à la correspondance des exécutions, critère de la cinquième coordonnée, K7 ambiant et relatif |
+
+**Portée.** Certification de la **couche abstraite** sous hypothèses déclarées ; ce n'est pas une
+vérification du modèle canonique. K3 (identité dynamique des exécutions) n'est **pas** démontré :
+`ExecCorrespond` est une hypothèse (OI-K1, OI-K2 ouvertes) ; R-G0-17 reste ouvert (« Interface
+observationnelle résolue ; preuve dynamique ouverte »). Exclus : G10b, l'instanciation hybride
+canonique, L, le volume II, l'extinction approchée, la superposition linéaire, le spectre minimal
+des horloges, les résultats numériques, les réserves de recherche.
+
+**Audit (HK5).** `scripts/AuditHKCertification.lean`, sortie dans
+`audits/AuditHKCertification-lean-4.36.0.txt` : 314 déclarations écrites (aucune privée) et
+183 constantes engendrées, soit 497 constantes ; 436 selon le critère des audits ciblés ; 300
+théorèmes selon le critère de l'audit global. Axiomes `{propext, Classical.choice, Quot.sound}`
+seulement, aucun `sorryAx`, aucune déclaration `axiom`. Aucun module antérieur au programme
+n'importe un module H–K. Attribution des lemmes d'équation : `scripts/AuditHKAttribution.lean`.
+
 ## Dépendances logiques du théorème final
 
 Vérifié le 26 novembre 2026 (Lean `v4.36.0`, mathlib `v4.36.0`), avec `lake build` réussi.
@@ -395,6 +430,11 @@ inchangés, aucun `sorryAx`. Le décompte par déclaration source (242) est donn
 905 hors G et 226 dans le cadre abstrait, inchangés, et 189 dans les douze modules de G10a (même
 critère). Axiomes inchangés, aucun `sorryAx`. Le décompte par déclaration écrite (178) est donné
 par `scripts/AuditScalarCertification.lean`.
+*Programme H–K (4 décembre 2026, certification HK5)* : après build intégral propre (6740 tâches), le
+même script audite 1620 théorèmes : les 1320 précédents, inchangés, et 300 dans les 21 modules
+H–K (HK1a 25, HK1b 60, HK2 75, HK3a 51, HK3b 57, HK4 32, attribution effective ; même critère).
+Axiomes inchangés, aucun `sorryAx`. Le décompte par déclaration écrite (314) est donné par
+`scripts/AuditHKCertification.lean`.
 La version certifiée précédente (Lean `v4.33.1`) est conservée sous le tag
 `annex-a-certified-v4.33.1`, avec le même résultat d'audit (438 théorèmes).
 

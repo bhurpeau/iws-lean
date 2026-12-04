@@ -1,0 +1,11 @@
+Contrôle des lemmes d'équation déplacés (HK5)
+Script : scripts/AuditHKEquations.lean ; commande : lake env lean scripts/AuditHKEquations.lean ; état c51301c (états historiques : audits/CompareHK5-lean-4.36.0.txt)
+Mise en forme : préfixes « info: » retirés ; listes repliées recollées.
+
+EQ | IWS.AnnexJ.sigOpen.eq_1 | hachage 2907129829 | niveaux [u_1, u_2] | axiomes [] | attribution some (IWS.AnnexJ.Fold) | présente dans [IWS.AnnexJ.Fold, IWS.AnnexJ.Toy]
+  énoncé : ∀ {X : Type u_1} {𝒦 : Type u_2} [inst : TopologicalSpace X] (κ : X → 𝒦) (k : 𝒦), IWS.AnnexJ.sigOpen κ k = interior {q | κ q = k}
+EQ | IWS.AnnexJ.respFront.eq_1 | hachage 918499881 | niveaux [u_1] | axiomes [] | attribution some (IWS.AnnexJ.Transitions) | présente dans [IWS.AnnexJ.Transitions, IWS.AnnexJ.Fold, IWS.AnnexJ.Toy]
+  énoncé : ∀ {X : Type u_1} [inst : TopologicalSpace X] (Ω : X → Bool), IWS.AnnexJ.respFront Ω = frontier (Ω ⁻¹' {true})
+EQ | IWS.AnnexHIJK.traceModel.eq_1 | hachage 4012029044 | niveaux [u_1, u_2] | axiomes [Quot.sound, propext] | attribution some (IWS.AnnexK.Toy) | présente dans [IWS.AnnexK.Toy]
+  énoncé : ∀ {E : Type u_1} {𝔛 : Type u_2} (Φ : E → 𝔛 → 𝔛), IWS.AnnexHIJK.traceModel Φ =
+    { Exec := fun H X => IWS.AnnexHIJK.traceList Φ H.toList X, Compat := fun x x_1 => True, concat := fun a b x => a ++ b, exec_compat := ⋯, exec_mul := ⋯ }

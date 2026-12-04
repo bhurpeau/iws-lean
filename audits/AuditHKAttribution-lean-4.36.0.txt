@@ -1,0 +1,16 @@
+Audit d'attribution des constantes H–K (HK5)
+Script : scripts/AuditHKAttribution.lean ; commande : lake env lean scripts/AuditHKAttribution.lean
+Lean v4.36.0, mathlib v4.36.0 ; branche annexe-hijk/hk5, contenu c51301c (HK4 clos) plus les scripts HK5 ; build intégral propre (suppression de .lake/build, 6740 tâches, 165 s)
+Axiomes autorisés : propext, Classical.choice, Quot.sound
+Mise en forme : préfixes « info: » retirés ; aucun autre changement.
+
+ATTR | IWS.Analysis.IsSwitch.eq_1 | attribution IWS.AnnexJ.Cells | provenance IWS.Analysis.SwitchLocalization | présente dans [IWS.AnnexJ.Cells]
+ATTR | IWS.AnnexH.Extinct.eq_1 | attribution IWS.AnnexH.Toy | provenance IWS.AnnexH.Framework | présente dans [IWS.AnnexH.Toy]
+ATTR | IWS.AnnexH.hproj.eq_1 | attribution IWS.AnnexH.Toy | provenance IWS.AnnexH.Framework | présente dans [IWS.AnnexH.Toy]
+ATTR | IWS.AnnexH.omegaH.eq_1 | attribution IWS.AnnexH.Toy | provenance IWS.AnnexH.Framework | présente dans [IWS.AnnexH.Toy, IWS.AnnexI.Nesting]
+ATTR | IWS.AnnexH.writeMap.eq_1 | attribution IWS.AnnexH.Toy | provenance IWS.AnnexH.SurvivingContent | présente dans [IWS.AnnexH.Toy]
+ATTR | IWS.AnnexHIJK.traceModel.eq_1 | attribution IWS.AnnexK.Toy | provenance IWS.AnnexHIJK.Trace | présente dans [IWS.AnnexK.Toy]
+ATTR | IWS.AnnexI.omegaHat.eq_1 | attribution IWS.AnnexI.Nesting | provenance IWS.AnnexI.Framework | présente dans [IWS.AnnexI.Nesting, IWS.AnnexI.Toy]
+ATTR | IWS.AnnexJ.respFront.eq_1 | attribution IWS.AnnexJ.Transitions | provenance IWS.AnnexJ.Cells | présente dans [IWS.AnnexJ.Transitions, IWS.AnnexJ.Fold, IWS.AnnexJ.Toy]
+ATTR | IWS.AnnexJ.sigOpen.eq_1 | attribution IWS.AnnexJ.Fold | provenance IWS.AnnexJ.Cells | présente dans [IWS.AnnexJ.Fold, IWS.AnnexJ.Toy]
+ATTR | 9 constantes H–K dont l'attribution diffère de la provenance ou qui figurent dans plusieurs modules

@@ -53,3 +53,17 @@
 -- Audit abstrait (scripts/AuditAnnexG.lean) rejoué : inventaire normalisé identique en contenu à celui de G11a
 --   (353 = 242 + 111 ; couche réponse 141, sans dépendance dynamique) ; 4 différences de format seulement,
 --   voir audits/CompareAbstractAudit-G11b-lean-4.36.0.txt.
+
+-- Programme H–K (dossier de certification HK5, 4 décembre 2026 ; branche annexe-hijk/hk5, contenu c51301c ; section validée)
+-- Rejeu de scripts/AuditAxioms.lean après build intégral propre (suppression de .lake/build, 6740 tâches) :
+1620 théorèmes IWS audités; axiomes utilisés: [Quot.sound, Classical.choice, propext]; avec sorryAx: []
+--   dont 1320 hors programme H–K (inchangé : 905 historiques, 226 cadre abstrait G, 189 instanciation scalaire)
+--   et 300 dans les 21 modules H–K (critère du script ; attribution effective : HK1a 25, HK1b 60, HK2 75, HK3a 51, HK3b 57, HK4 32).
+--   Les 25 lignes d'audit ciblé ci-dessus ont été rejouées à l'identique ; scripts/AuditLeanForControl.lean : identique (515 théorèmes) ;
+--   AuditScalarInstance identique ; AuditScalarCertification identique en contenu ; AuditAnnexG identique en contenu (4 écarts de format G11a).
+-- Audit exhaustif H–K : scripts/AuditHKCertification.lean, sortie dans audits/AuditHKCertification-lean-4.36.0.txt :
+--   497 constantes = 314 déclarations écrites (aucune privée) + 183 engendrées ; 436 selon le critère des audits ciblés ;
+--   aucune déclaration `axiom` ; aucun axiome hors {propext, Classical.choice, Quot.sound} ; aucun sorryAx ;
+--   aucun module IWS antérieur au programme n'importe un module H–K (hors point d'entrée IWS).
+-- Attribution : scripts/AuditHKAttribution.lean (audits/AuditHKAttribution-lean-4.36.0.txt) ; sigOpen.eq_1, respFront.eq_1 et
+--   traceModel.eq_1 sont attribués à un module autre que celui de leur définition, sans changement d'énoncé ni d'axiomes.
