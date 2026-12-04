@@ -71,9 +71,16 @@ alors que `{g = 0} ∩ C` est la droite `y = 0`.
    condition 3.
 4. **Condition différentielle suffisante** : `C` contient un voisinage ambiant du zéro, `g_C` est
    `C¹` en ce point et `dg_C ≠ 0`. Formalisation en HK3.
+   **Précision HK3b (validée)** : la différentiabilité (Fréchet) **au seul point**, de
+   différentielle non nulle, suffit, sous l'hypothèse de voisinage ambiant admissible ; aucune
+   hypothèse `C¹` sur un voisinage. Condition suffisante, non nécessaire (`x²`) ; la
+   caractérisation topologique (points 1 et 2) reste le résultat principal. Appui :
+   `IWS.AnnexJ.mem_closure_pos_of_hasFDerivAt`, `respFront_interior_eq_zero_of_hasFDerivAt` ;
+   demi-plan démontré cellule : `IWS.AnnexJ.halfplane`.
 
 **Appui.** `frontier_pos_eq`, `halfplane_counterexample` (prototype) ; points 1 à 3 : HK1a ;
-point 4 : HK3.
+raccord à la frontière observable sur l'intérieur relatif (`respFront_interior_eq`,
+`respFront_interior_eq_zero_iff`) et point 4 : HK3b.
 
 ### CN-I6a — `cor:I-localisation-bascules`, point (a) (annexe I) — issue de HK2
 
@@ -134,6 +141,8 @@ l'image `π(U)` ; ce lien est la conjonction immédiate de la définition retenu
 | PD-I2 | `prop:I-etat-lent-aligne` | Unicité de `Ω̂` sur l'image du domaine atteint seulement |
 | PD-J1 | `prop:J-pli-couture` (1) | « Intérieur d'une cellule » = intérieur relatif à `D_r` ; les cellules (composantes connexes) ne sont pas supposées ouvertes |
 | PD-J2 | Hypothèse 4 de `prop:J-pli-couture` | « Sans plateau de signe » : tout zéro de `g_C` est adhérent à `{g_C > 0}` |
+| PD-J-switch (HK3b) | `annexe-J-chemins`, « bascule effective » | La bascule effective (valeurs différentes arbitrairement près de part et d'autre de `t*`) entraîne la bascule `IsSwitch` (non-constance sur tout voisinage relatif) ; la réciproque est fausse (`𝟏_{{0}}` en `0`). Les notions ne sont pas équivalentes ; les résultats Lean qui supposent une bascule valent a fortiori pour les bascules effectives. Vérification hors build : `docs/HIJK/prototype/VerifHK3b.lean.txt` |
+| PD-J-mixte (HK3b) | `annexe-J-chemins`, type mixte | C et K partitionnent les bascules ; le caractère mixte est transverse (réalisé avec C et avec K : `IWS.AnnexJ.Examples.mixed_typeC`, `mixed_typeK`), non une troisième classe disjointe. L'appartenance d'un point à `K_κ ∩ Σ ∩ adh(pli)` n'entraîne aucune transition effective (`seam_front_fold_without_transition`) |
 | PD-K7 | `cor:K-invariance-frontiere` | `ι` homéomorphisme ; correspondance sur tout l'espace pour les frontières ambiantes, frontières relatives à `D` et à son image sinon |
 
 ## PR. Précisions rédactionnelles
