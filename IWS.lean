@@ -64,6 +64,10 @@ import IWS.AnnexG.ScalarInstance.Basin
 import IWS.AnnexG.ScalarInstance.Rest
 import IWS.AnnexG.SeparationDepth
 import IWS.AnnexG.Summaries
+import IWS.AnnexH.Framework
+import IWS.AnnexH.SurvivingContent
+import IWS.AnnexH.Threshold
+import IWS.AnnexH.Toy
 import IWS.Core.CaratheodoryContinuation
 import IWS.Core.CaratheodoryPicardLindelof
 import IWS.Core.Hybrid.ClampSolution

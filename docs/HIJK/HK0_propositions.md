@@ -100,6 +100,15 @@ point 4 : HK3.
 | PR-K1 | `thm:K-equivalence-plasticite` | K4 n'utilise que la conclusion du lemme d'identité des exécutions et (P5) |
 | PR-J3 | Démonstration de `prop:J-pli-couture` | L'hypersurface locale n'est pas nécessaire aux égalités d'ensembles |
 
+## B. Enrichissements issus de HK1b (au choix de l'auteur)
+
+Catégorie : résultat nouveau, certifié en HK1b, non énoncé par le manuscrit.
+
+| # | Lieu proposé | Contenu | Lean | Limites à conserver |
+|---|---|---|---|---|
+| B-H1 | Annexe H, (E3) et encadré « forme markovienne » | **La suffisance observationnelle n'entraîne pas en général l'autonomie dynamique du résumé** : un modèle vérifie (E3) sous sa forme littérale, sur toute classe de sondes, alors que la partie `(y, p, s)` des transitions dépend de la variable omise | `IWS.AnnexH.Toy.drift_E3Resp`, `drift_not_E3Dyn` | Réduction **observationnelle**, non dynamique ; ne pas confondre les deux ; la forme dynamique reste une condition suffisante |
+| B-H2 | `cor:H-equation-seuil` | La commutation unique n'est requise que sur les contenus **effectivement atteints** depuis `I` | `IWS.AnnexH.prefixed_isSwitch_iff_threshold` | N'emporte aucune caractérisation globale de `Ω` ni de sa frontière sur `Λ` ; la localisation générale par la frontière reste distincte de la caractérisation exacte des bascules de la famille |
+
 ## D. Signalement R-G0-17
 
 Statut proposé : **interface observationnelle établie, preuve dynamique ouverte**. Le signalement
