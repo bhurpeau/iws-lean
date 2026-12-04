@@ -39,3 +39,17 @@
 -- Audit exhaustif de l'Annexe G : scripts/AuditAnnexG.lean, sortie complète dans audits/AuditAnnexG-lean-4.36.0.txt :
 --   353 constantes = 242 déclarations source + 111 engendrées ; aucune déclaration `axiom` ; aucun axiome hors {propext, Classical.choice, Quot.sound} ; aucun sorryAx.
 --   Classical.choice : 22 déclarations source (G3 : obsQuotientEquivRange ; G8 : 18 déclarations, sepDepth et les énoncés qui en dépendent, plus sepSet_eq_empty_iff et sepSet_empty ; G9 : summaryFactor, summaryFactor_spec, isSufficientSummary_iff_exists_factor).
+
+-- Annexe G, instanciation scalaire (certification concrète G11b, 4 décembre 2026 ; branche annexe-g/g11b-certification, contenu bd13b96 ; section validée)
+-- Rejeu de scripts/AuditAxioms.lean après build intégral propre (suppression de .lake/build, 6694 tâches) :
+1320 théorèmes IWS audités; axiomes utilisés: [Quot.sound, Classical.choice, propext]; avec sorryAx: []
+--   dont 905 hors IWS.AnnexG et hors modules scalaires (inchangé), 226 dans le cadre abstrait IWS.AnnexG.* (inchangé)
+--   et 189 dans les douze modules de G10a (critère du script : théorèmes non internes, lemmes engendrés compris, privés exclus).
+--   Les 25 lignes d'audit ciblé ci-dessus ont été rejouées à l'identique ; scripts/AuditLeanForControl.lean : identique (515 théorèmes).
+-- Audit exhaustif des modules de G10a : scripts/AuditScalarCertification.lean, sortie dans audits/AuditScalarCertification-lean-4.36.0.txt :
+--   308 constantes = 178 déclarations écrites (dont 3 privées) + 130 engendrées ; 204 objets theorem (155 écrits, 49 engendrés) ;
+--   aucune déclaration `axiom` ; aucun axiome hors {propext, Classical.choice, Quot.sound} ; aucun sorryAx ;
+--   aucun module IWS extérieur n'importe un module scalaire (hors point d'entrée IWS).
+-- Audit abstrait (scripts/AuditAnnexG.lean) rejoué : inventaire normalisé identique en contenu à celui de G11a
+--   (353 = 242 + 111 ; couche réponse 141, sans dépendance dynamique) ; 4 différences de format seulement,
+--   voir audits/CompareAbstractAudit-G11b-lean-4.36.0.txt.

@@ -13,9 +13,13 @@ sont certifiées :
   résistante, condition spectrale de Hopf, couplage mutuel, seuil de compétition,
   appropriation.
 
-L'**Annexe G** (histoires, observation et quotients, cadre abstrait) est formalisée sur la
-branche `annexe-g/formalisation` (étapes G1 à G9). Sa certification abstraite (G11a) est
-**soumise à validation** : voir la section « Correspondance Annexe G ↔ Lean ».
+L'**Annexe G** (histoires, observation et quotients) :
+- **cadre abstrait** (étapes G1 à G9) : certifié (G11a), tag `annex-g-abstract-certified-v4.36.0` ;
+  voir la section « Correspondance Annexe G ↔ Lean » ;
+- **instanciation scalaire** sur le système réduit forcé de D (G10a, jalons P1a à P3) : formalisée
+  et validée ; certification concrète (G11b) validée, tag `annex-g-scalar-instance-certified-v4.36.0`
+  (posé après les contrôles sur `main`) ; voir la section « Instanciation scalaire de l'Annexe G ↔
+  Lean ».
 
 Les tables de correspondance ci-dessous relient chaque section du manuscrit aux fichiers et
 théorèmes Lean. Elles distinguent les résultats démontrés des résultats numériques
@@ -340,6 +344,39 @@ Quot.sound}` seulement, aucun `sorryAx`, aucune déclaration `axiom`. `Classical
 dans 22 déclarations, pour des raisons documentées : bijection sur l'image (G3, G9) et `ℝ≥0∞` ou
 double négation (G8).
 
+## Instanciation scalaire de l'Annexe G ↔ Lean
+
+Statut : G10a validé et clos ; certification G11b validée (tag
+`annex-g-scalar-instance-certified-v4.36.0`). Dossier :
+`docs/AnnexG/G11b_certification.md` ; table des obligations : `docs/AnnexG/G11b_correspondance.md`
+; propositions : `docs/AnnexG/G11b_propositions.md` ; rapports d'étape :
+`docs/AnnexG/G10a_faisabilite.md` et `G10a_P1a_rapport.md` à `G10a_P3_rapport.md`.
+
+Les obligations O1 à O13 sont celles du tableau de faisabilité ; elles ne sont **pas** les
+conditions (O1) à (O4) du manuscrit. Hypothèse commune : `0 ≤ λ`.
+
+| Jalon | Fichiers | Résultats principaux | Hypothèses supplémentaires |
+|---|---|---|---|
+| P1a, existence à horizon fini (O5a, O5c) | `Analysis/ODEExistence.lean`, `ScalarInstance/Existence.lean` | `exists_isIntegralCurveOn_field`, `existsUnique_isIntegralCurveOn_field` | — |
+| P1b, transitions et exécutions (O2–O4, O7, O8, O11) | `ScalarInstance/Transitions.lean`, `ExecutionModel.lean`, `Exposure.lean` | `Episode`, `Phi`, `execModel`, `RunValid`, `isExposure_iff_eq_Phi` | — |
+| P2a, existence globale et cocycle (O5d, O6) | `Analysis/ODEGlobal.lean`, `ScalarInstance/GlobalFlow.lean`, `Cocycle.lean` | `existsUnique_isIntegralCurveOn_field_Ici`, `flow_add`, `Phi_act_add` | — |
+| P2b, bassin, (O2′), appropriation (O9b, O9c, O10, O12) | `Analysis/OmegaLimitCurve.lean`, `ScalarInstance/Basin.lean` | `basin`, `existsUnique_hasAutonomousOmega`, `basin_Phi_delay`, `readout_Phi_delay_of_equilibrium`, `not_forall_readout_delay_eq`, `isAppropriated_abrupt_iff` | équilibres autonomes (régime suffisant) ; `β ≠ 0` pour le contre-exemple |
+| P3, variété de repos (O13), illustration de G3 | `Analysis/OmegaLimitTendsto.lean`, `ScalarInstance/Rest.lean` | `Phi_mem_restManifold`, `histMap_mapsTo_restManifold`, `Phi_rest`, `hasAutonomousOmega_rest`, `obsEquiv_basin_rest`, `not_obsEquiv_trace_rest` | aucune pour l'invariance ; `β ≠ 0` (flot explicite) ; `β > 0` (convergence, ω-limite, bassin) |
+
+**Portée.** Le flot est un semi-flot **algébrique** : ni continuité en l'état initial ou conjointe,
+ni inversibilité, ni dissipation, ni convergence générale ne sont établies. La lecture du bassin
+est relative à l'ensemble de référence déclaré ; la non-vacuité de cet ensemble n'est pas établie
+en général, et il n'est pas qualifié d'attracteur. Aucun verdict effectif d'appropriation n'est
+revendiqué. Exclus : G10b, protocoles temporels arbitraires, lectures de Kairos, caractérisation
+des attracteurs et des bassins, réserves de recherche géométrique.
+
+**Audit (G11b).** `scripts/AuditScalarCertification.lean`, sortie dans
+`audits/AuditScalarCertification-lean-4.36.0.txt` : 178 déclarations écrites (dont 3 privées) et
+130 constantes engendrées, soit 308 constantes. Axiomes `{propext, Classical.choice, Quot.sound}`
+seulement, aucun `sorryAx`, aucune déclaration `axiom`. Aucun module extérieur n'importe un
+module de l'instanciation. L'inventaire de l'audit abstrait rejoué est identique en contenu à
+celui de G11a (`audits/CompareAbstractAudit-G11b-lean-4.36.0.txt`).
+
 ## Dépendances logiques du théorème final
 
 Vérifié le 26 novembre 2026 (Lean `v4.36.0`, mathlib `v4.36.0`), avec `lake build` réussi.
@@ -354,6 +391,10 @@ reproductible, le même script audite 1131 théorèmes : les 905 précédents, i
 `IWS.AnnexG` (critère du script : théorèmes non internes, lemmes engendrés compris). Axiomes
 inchangés, aucun `sorryAx`. Le décompte par déclaration source (242) est donné par
 `scripts/AuditAnnexG.lean`.
+*Instanciation scalaire (4 décembre 2026, certification G11b)* : après build intégral propre (6694 tâches), le même script audite 1320 théorèmes :
+905 hors G et 226 dans le cadre abstrait, inchangés, et 189 dans les douze modules de G10a (même
+critère). Axiomes inchangés, aucun `sorryAx`. Le décompte par déclaration écrite (178) est donné
+par `scripts/AuditScalarCertification.lean`.
 La version certifiée précédente (Lean `v4.33.1`) est conservée sous le tag
 `annex-a-certified-v4.33.1`, avec le même résultat d'audit (438 théorèmes).
 

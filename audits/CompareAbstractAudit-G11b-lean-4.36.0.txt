@@ -1,0 +1,22 @@
+Comparaison des inventaires normalisés de l'audit abstrait (G11b)
+Commande : lake env lean scripts/AuditAnnexG.lean > sortie ; python3 scripts/compare_abstract_audit.py audits/AuditAnnexG-lean-4.36.0.txt sortie
+Référence : audits/AuditAnnexG-lean-4.36.0.txt (G11a, commit 02db546, archivé) ; rejeu : branche annexe-g/g11b-certification, contenu bd13b96, build propre
+
+Archivé (G11a) : 353 constantes (242 source, 111 engendrées)
+Rejeu (G11b)   : 353 constantes (242 source, 111 engendrées)
+Différences de FORMAT (F1, F2), même constante : 4
+  archive : ('Executions', 'structure', 'ExecModel', False, ('Quot.sound', 'propext'))
+  rejeu   : ('Executions', 'inductive', 'ExecModel', False, ('Quot.sound', 'propext'))
+  archive : ('Executions', 'structure', 'SplitExec', False, ('Quot.sound', 'propext'))
+  rejeu   : ('Executions', 'inductive', 'SplitExec', False, ('Quot.sound', 'propext'))
+  archive : ('InverseSystem', 'structure', 'ObsLevel', False, ())
+  rejeu   : ('InverseSystem', 'inductive', 'ObsLevel', False, ())
+  archive : ('SeparationDepth', 'theorem', 'exResp.eq_1', True, ())
+  rejeu   : ('SeparationDepth', 'theorem', 'exResp.eq_1 [private]', True, ())
+Différences de CONTENU, seulement dans l'archive : 0
+Différences de CONTENU, seulement dans le rejeu : 0
+Résumés du rejeu :
+   TOTAL constantes AnnexG : 353 ; non engendrées : 242 ; engendrées : 111
+   Déclarations `axiom` dans AnnexG : [] ; axiomes non autorisés : []
+   Couche réponse : 141 constantes vérifiées ; dépendances dynamiques : []
+VERDICT : inventaires identiques en contenu
