@@ -1,6 +1,6 @@
-Audit de l'instanciation scalaire de l'Annexe G (G10a : palier 1 clos ; jalon P2a)
+Audit de l'instanciation scalaire de l'Annexe G (G10a : palier 1 clos ; P2a validé ; jalon P2b)
 Script : scripts/AuditScalarInstance.lean ; commande : lake env lean scripts/AuditScalarInstance.lean
-Lean v4.36.0, mathlib v4.36.0 ; branche annexe-g/g10a-palier2a (palier 1 commité en b83b627 ; P2a commité au moment de l'audit)
+Lean v4.36.0, mathlib v4.36.0 ; branche annexe-g/g10a-palier2b (P2a commité en 6bfc516 ; audit exécuté avant le commit de P2b, sur le contenu commité)
 Axiomes autorisés : propext, Classical.choice, Quot.sound
 
 Sortie brute :
@@ -41,6 +41,97 @@ IWS.Analysis.ODEGlobal | theorem | IWS.Analysis.eqOn_Ici_of_isIntegralCurveOn_of
 IWS.Analysis.ODEGlobal | theorem | IWS.Analysis.exists_isIntegralCurveOn_Ici_of_forall_Icc | [propext,
  Classical.choice,
  Quot.sound]
+IWS.Analysis.OmegaLimitCurve | theorem | IWS.Analysis.mem_omegaLimit_curve_iff | [propext, Classical.choice, Quot.sound]
+IWS.Analysis.OmegaLimitCurve | theorem | IWS.Analysis.mem_omegaLimit_curve_iff._simp_1_1 | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.Analysis.OmegaLimitCurve | theorem | IWS.Analysis.mem_omegaLimit_curve_iff._simp_1_2 | [propext]
+IWS.Analysis.OmegaLimitCurve | theorem | IWS.Analysis.omegaLimit_curve_comp_add | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.Analysis.OmegaLimitCurve | theorem | IWS.Analysis.omegaLimit_curve_comp_add._simp_1_1 | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.Analysis.OmegaLimitCurve | theorem | IWS.Analysis.omegaLimit_curve_congr | [propext, Classical.choice, Quot.sound]
+IWS.Analysis.OmegaLimitCurve | theorem | IWS.Analysis.omegaLimit_curve_congr._simp_1_1 | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.Analysis.OmegaLimitCurve | theorem | IWS.Analysis.omegaLimit_curve_congr_of_eqOn_Ici | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.Analysis.OmegaLimitCurve | theorem | IWS.Analysis.unit_curve_nonempty_iff [private] | []
+IWS.Analysis.OmegaLimitCurve | def | IWS.Analysis.unit_curve_nonempty_iff.match_1_1 [private] | []
+IWS.AnnexG.ScalarInstance.Basin | theorem | IWS.AnnexG.ScalarInstance.HasAutonomousOmega.unique | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Basin | theorem | IWS.AnnexG.ScalarInstance.Phi_delay_of_field_eq_zero | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Basin | theorem | IWS.AnnexG.ScalarInstance.Phi_delay_one_rest | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Basin | theorem | IWS.AnnexG.ScalarInstance.autLam | [propext, Classical.choice, Quot.sound]
+IWS.AnnexG.ScalarInstance.Basin | def | IWS.AnnexG.ScalarInstance.basin | [propext, Classical.choice, Quot.sound]
+IWS.AnnexG.ScalarInstance.Basin | theorem | IWS.AnnexG.ScalarInstance.basin_Phi_act_zero | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Basin | theorem | IWS.AnnexG.ScalarInstance.basin_Phi_delay | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Basin | theorem | IWS.AnnexG.ScalarInstance.basin_flow | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Basin | theorem | IWS.AnnexG.ScalarInstance.basin_iff | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Basin | theorem | IWS.AnnexG.ScalarInstance.epParams_delay | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Basin | theorem | IWS.AnnexG.ScalarInstance.existsUnique_hasAutonomousOmega | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Basin | theorem | IWS.AnnexG.ScalarInstance.exists_autonomousTrajectory | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Basin | theorem | IWS.AnnexG.ScalarInstance.hasAutonomousOmega_iff_omegaLimit | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Basin | theorem | IWS.AnnexG.ScalarInstance.isAppropriated_abrupt_iff | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Basin | def | IWS.AnnexG.ScalarInstance.isAppropriated_abrupt_iff.match_1_1 | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Basin | theorem | IWS.AnnexG.ScalarInstance.isAppropriated_abrupt_iff_omegaLimit | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Basin | theorem | IWS.AnnexG.ScalarInstance.isAppropriated_abrupt_iff_terminalResponse | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Basin | theorem | IWS.AnnexG.ScalarInstance.not_forall_hasAutonomousOmega | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Basin | theorem | IWS.AnnexG.ScalarInstance.not_forall_readout_delay_eq | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Basin | theorem | IWS.AnnexG.ScalarInstance.not_hasAutonomousOmega_of_ne | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Basin | theorem | IWS.AnnexG.ScalarInstance.omegaLimit_eq_of_isIntegralCurveOn | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Basin | theorem | IWS.AnnexG.ScalarInstance.readout_Phi_delay_of_equilibrium | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Basin | theorem | IWS.AnnexG.ScalarInstance.terminalResponse_basin_mul_delay | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Basin | theorem | IWS.AnnexG.ScalarInstance.terminalResponse_mul_delay_of_equilibrium | [propext,
+ Classical.choice,
+ Quot.sound]
+IWS.AnnexG.ScalarInstance.Basin | def | _aux_IWS_AnnexG_ScalarInstance_Basin___unexpand_EuclideanSpace_1 [private] | []
+IWS.AnnexG.ScalarInstance.Basin | def | «_aux_IWS_AnnexG_ScalarInstance_Basin___macroRules__private_IWS_AnnexG_ScalarInstance_Basin_0_termℝ³_1» [private] | []
+IWS.AnnexG.ScalarInstance.Basin | def | «termℝ³» [private] | []
 IWS.AnnexG.ScalarInstance.Cocycle | theorem | IWS.AnnexG.ScalarInstance.Phi_act_add | [propext,
  Classical.choice,
  Quot.sound]
@@ -667,5 +758,5 @@ IWS.AnnexG.ScalarInstance.Transitions | theorem | IWS.AnnexG.ScalarInstance.solv
 IWS.AnnexG.ScalarInstance.Transitions | def | _aux_IWS_AnnexG_ScalarInstance_Transitions___unexpand_EuclideanSpace_1 [private] | []
 IWS.AnnexG.ScalarInstance.Transitions | def | «_aux_IWS_AnnexG_ScalarInstance_Transitions___macroRules__private_IWS_AnnexG_ScalarInstance_Transitions_0_termℝ³_1» [private] | []
 IWS.AnnexG.ScalarInstance.Transitions | def | «termℝ³» [private] | []
-TOTAL constantes : 247 ; théorèmes : 154
+TOTAL constantes : 284 ; théorèmes : 185
 Déclarations `axiom` : [] ; axiomes non autorisés : [] ; sorryAx : []

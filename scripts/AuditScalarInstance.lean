@@ -15,7 +15,8 @@ def scalarModules : List Name :=
   [`IWS.Analysis.ODEExistence, `IWS.AnnexG.ScalarInstance.Existence,
    `IWS.AnnexG.ScalarInstance.Transitions, `IWS.AnnexG.ScalarInstance.ExecutionModel,
    `IWS.AnnexG.ScalarInstance.Exposure, `IWS.Analysis.ODEGlobal,
-   `IWS.AnnexG.ScalarInstance.GlobalFlow, `IWS.AnnexG.ScalarInstance.Cocycle]
+   `IWS.AnnexG.ScalarInstance.GlobalFlow, `IWS.AnnexG.ScalarInstance.Cocycle,
+   `IWS.Analysis.OmegaLimitCurve, `IWS.AnnexG.ScalarInstance.Basin]
 
 def allowedAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
 
