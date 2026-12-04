@@ -143,7 +143,7 @@ l'image `π(U)` ; ce lien est la conjonction immédiate de la définition retenu
 | PD-J2 | Hypothèse 4 de `prop:J-pli-couture` | « Sans plateau de signe » : tout zéro de `g_C` est adhérent à `{g_C > 0}` |
 | PD-J-switch (HK3b) | `annexe-J-chemins`, « bascule effective » | La bascule effective (valeurs différentes arbitrairement près de part et d'autre de `t*`) entraîne la bascule `IsSwitch` (non-constance sur tout voisinage relatif) ; la réciproque est fausse (`𝟏_{{0}}` en `0`). Les notions ne sont pas équivalentes ; les résultats Lean qui supposent une bascule valent a fortiori pour les bascules effectives. Vérification hors build : `docs/HIJK/prototype/VerifHK3b.lean.txt` |
 | PD-J-mixte (HK3b) | `annexe-J-chemins`, type mixte | C et K partitionnent les bascules ; le caractère mixte est transverse (réalisé avec C et avec K : `IWS.AnnexJ.Examples.mixed_typeC`, `mixed_typeK`), non une troisième classe disjointe. L'appartenance d'un point à `K_κ ∩ Σ ∩ adh(pli)` n'entraîne aucune transition effective (`seam_front_fold_without_transition`) |
-| PD-K7 | `cor:K-invariance-frontiere` | `ι` homéomorphisme ; correspondance sur tout l'espace pour les frontières ambiantes, frontières relatives à `D` et à son image sinon |
+| PD-K7 | `cor:K-invariance-frontiere` | `ι` homéomorphisme ; correspondance sur tout l'espace pour les frontières ambiantes, frontières relatives à `D` et à son image sinon. **Validé en HK4** : version ambiante `IWS.AnnexK.frontier_eq_of_correspond` (correspondance sur tout l'espace, `ι` homéomorphisme) ; version relative `relFrontier_eq_of_correspond` (correspondance sur `D` seulement), où l'homéomorphisme ambiant est une **condition suffisante**, non une condition nécessaire revendiquée. Le jouet `IWS.AnnexK.Toy.restricted_correspondence` montre qu'une correspondance restreinte laisse les frontières ambiantes différer |
 
 ## PR. Précisions rédactionnelles
 
@@ -152,6 +152,9 @@ l'image `π(U)` ; ce lien est la conjonction immédiate de la définition retenu
 | PR-I1 | Encadré de (A3) | La factorisation n'utilise ni (A2) ni le lemme d'invariance alignée |
 | PR-I3 | I, frontière de la section éteinte | Définir « transverse », par exemple par l'accessibilité bilatérale dans `Z_ext` ; l'inclusion de la frontière relative dans la trace vaut sans hypothèse. **Amélioration HK2** : l'accessibilité, dans `Z_ext`, des **deux régions de réponse** (`A` et son complémentaire) en tout point de `Σ ∩ Z_ext` est **nécessaire et suffisante** pour `∂_{Z_ext} A^ext = Σ ∩ Z_ext` (`IWS.AnnexI.frontier_preimage_val_eq_iff`). Elle est distincte de l'accessibilité des deux signes stricts d'une fonction de niveau (plus forte, CN-J4 (3)) et n'est pas une transversalité différentielle |
 | PR-K1 | `thm:K-equivalence-plasticite` | K4 n'utilise que la conclusion du lemme d'identité des exécutions et (P5) |
+| PR-K-comp (HK4) | `lem:K-identite-executions`, `thm:K-equivalence-plasticite` | Distinguer **correspondance arbitraire** et **comparaison fidèle**. `ExecCorrespond` porte sur des applications de comparaison `jp`, `jf` non supposées injectives : seule, elle ne garantit aucune richesse informationnelle particulière (`IWS.AnnexK.Toy.trivial_comparison` : comparaison triviale vers `Unit`, exécutions différentes). Les conséquences observationnelles (K4, `obsEquiv_iff_of_correspond`, `obsEquiv_of_comparison_eq`) n'utilisent aucune injectivité. Sous comparaison fidèle, `exec_eq_iff_of_faithful` établit une correspondance entre les **relations d'égalité** des exécutions de chaque présentation, non une identité entre objets de types différents |
+| PR-K-exp (HK4) | `annexe-K-detection`, `cor:K-horloge-ontologie` | `experiment_indistinguishable` porte sur les propriétés de la **réponse restreinte à la classe commune de sondes** `𝔅`, pour les lectures compatibles avec (P5). La conclusion n'est pas étendue à toute expérience imaginable sur les exécutions. Le volet « loi d'usage et échelle de temps » (point 3) reste hors périmètre |
+| PR-K6 (HK4) | `prop:K-cinquieme-coordonnee`, `annexe-K-fermeture` | Distinguer (i) l'insuffisance de la projection déclarée `π₄`, (ii) l'activité observationnelle de `γ`, (iii) le statut ontologique de `γ` (loi ou état), (iv) une éventuelle minimalité dimensionnelle. Seuls (i) et (ii) sont établis (`not_factor_fifth`, `not_isSufficientSummary_of_witness`, jouet `toy_fifth`) ; (iii) est sous-déterminé sous K4 ; (iv) n'est pas revendiqué : aucune dimension minimale égale à cinq n'est démontrée. L'existence de `Ω̂⁽⁵⁾` sous les hypothèses de I demeure un **raccord conditionnel non reformalisé** |
 | PR-J3 | Démonstration de `prop:J-pli-couture` | L'hypersurface locale n'est pas nécessaire aux égalités d'ensembles |
 | PR-J-K (HK3a) | `eq:annexe-J-K` et hypothèse (2) de `prop:J-pli-couture` | `K_κ` est **exactement** le lieu de non-constance locale de la signature (`IWS.AnnexJ.mem_seam_iff`) ; l'hypothèse (2) découle donc de la définition. `K_κ` est fermé dans `D_r` (`isClosed_seam`), sans aucune propriété de dimension ou de régularité supplémentaire |
 
@@ -169,6 +172,11 @@ Catégorie : résultat nouveau, certifié en HK1b, non énoncé par le manuscrit
 Statut proposé : **interface observationnelle établie, preuve dynamique ouverte**. Le signalement
 **n'est pas clos**. L'identité dynamique des exécutions entre présentations (P4, P6) reste une
 obligation d'instanciation hors périmètre.
+
+**Après HK4** : statut **« Interface observationnelle résolue ; preuve dynamique ouverte »**.
+L'interface est réalisée par `IWS.AnnexK.obsEquiv_of_exec_eq` et `response_eq_of_correspond` ;
+`ExecCorrespond` reste une hypothèse. K3 n'est pas démontré dans le modèle hybride canonique ;
+OI-K1 et OI-K2 restent ouvertes ; `toy_correspond` est un fait sur un jouet et ne vaut pas K3.
 
 ## Ce qui n'est pas proposé
 
