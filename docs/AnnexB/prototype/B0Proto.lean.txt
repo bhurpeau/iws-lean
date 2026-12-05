@@ -1,0 +1,171 @@
+import Mathlib
+
+/-! Prototype B0 (hors build) : briques scalaires de l'annexe B.
+Les normes agrégées sont des réels `h = ‖H‖`, `v = ‖V‖`, le terme croisé un réel `X` avec
+`|X| ≤ h v`. -/
+
+namespace IWS.AnnexB.Proto
+
+open Real
+
+/-- Équivalence `E`/`ℒ` (forme du manuscrit, constante `2/√m₀`). -/
+theorem equiv_bounds {m0 ε E h v X : ℝ} (hm0 : 0 < m0) (hε : 0 ≤ ε)
+    (hE : v ^ 2 / 2 + m0 / 2 * h ^ 2 ≤ E) (hX : |X| ≤ h * v) :
+    (1 - 2 * ε / √m0) * E ≤ E + ε * X ∧ E + ε * X ≤ (1 + 2 * ε / √m0) * E := by
+  have hs : 0 < √m0 := Real.sqrt_pos.2 hm0
+  have hsq : √m0 ^ 2 = m0 := Real.sq_sqrt hm0.le
+  -- `2√m₀ h v ≤ m₀ h² + v² ≤ 2E`, donc `h v ≤ E/√m₀ ≤ 2E/√m₀`
+  have key : √m0 * (h * v) ≤ E := by nlinarith [sq_nonneg (√m0 * h - v)]
+  have hE0 : 0 ≤ E := by nlinarith [sq_nonneg v, sq_nonneg h]
+  have hXb : |X| * √m0 ≤ 2 * E := by nlinarith [abs_nonneg X]
+  have h1 : ε * |X| ≤ 2 * ε / √m0 * E := by
+    rw [div_mul_eq_mul_div, le_div_iff₀ hs]; nlinarith
+  constructor
+  · nlinarith [neg_abs_le X, abs_nonneg X]
+  · nlinarith [le_abs_self X]
+
+/-- Sous `(S)`, l'intervalle de choix de `ε` est non vide. -/
+theorem exists_eps_of_S {m0 g0 G mu : ℝ} (hm0 : 0 < m0)
+    (hS : mu < 3 * m0 * g0 / (4 * (1 + G ^ 2 / m0))) :
+    ∃ ε, 2 * mu / (3 * m0) < ε ∧ ε < g0 / (2 * (1 + G ^ 2 / m0)) := by
+  have hD : 0 < 1 + G ^ 2 / m0 := by positivity
+  refine ⟨(2 * mu / (3 * m0) + g0 / (2 * (1 + G ^ 2 / m0))) / 2, ?_, ?_⟩ <;>
+  · have : 2 * mu / (3 * m0) < g0 / (2 * (1 + G ^ 2 / m0)) := by
+      rw [div_lt_div_iff₀ (by positivity) (by positivity)]
+      rw [lt_div_iff₀ (by positivity)] at hS; nlinarith
+    linarith
+
+/-- La contrainte `ε < √m₀/2` est **impliquée** par la borne supérieure de l'intervalle,
+dès que `0 < γ₀ ≤ Γ̄`. -/
+theorem eps_lt_sqrt {m0 g0 G ε : ℝ} (hm0 : 0 < m0) (hg0 : 0 < g0) (hG : g0 ≤ G)
+    (hε : ε < g0 / (2 * (1 + G ^ 2 / m0))) : ε < √m0 / 2 := by
+  have hs : 0 < √m0 := Real.sqrt_pos.2 hm0
+  have hsq : √m0 ^ 2 = m0 := Real.sq_sqrt hm0.le
+  have hD : 0 < 1 + G ^ 2 / m0 := by positivity
+  -- g0/(2(1+G²/m0)) ≤ g0 m0/(2(m0+g0²)) ≤ √m0/2  (AM-GM : 2 g0 √m0 ≤ m0 + g0²)
+  have h1 : g0 / (2 * (1 + G ^ 2 / m0)) ≤ √m0 / 2 := by
+    rw [div_le_div_iff₀ (by positivity) (by norm_num)]
+    have : 1 + G ^ 2 / m0 = (m0 + G ^ 2) / m0 := by field_simp
+    rw [this]
+    have hG2 : g0 ^ 2 ≤ G ^ 2 := by nlinarith
+    rw [show g0 * 2 = 2 * g0 by ring, show √m0 * (2 * ((m0 + G ^ 2) / m0))
+      = 2 * √m0 * (m0 + G ^ 2) / m0 by ring, le_div_iff₀ hm0]
+    nlinarith [sq_nonneg (√m0 - g0), mul_pos hs hg0]
+  linarith
+
+/-- Saut : `Δℒ ≤ ε²/2 · ‖H‖²` pour `0 ≤ r_V ≤ 1` (borne uniforme en `r_V`). -/
+theorem jump_increment {r ε h v X : ℝ} (hr0 : 0 ≤ r) (hr1 : r ≤ 1) (hε : 0 ≤ ε)
+    (hX : -X ≤ h * v) :
+    -(1 / 2) * (1 - r) * (1 + r) * v ^ 2 - ε * (1 - r) * X ≤ ε ^ 2 / 2 * h ^ 2 := by
+  have h1 : -(ε * (1 - r) * X) ≤ ε * (1 - r) * (h * v) := by
+    have : 0 ≤ ε * (1 - r) := mul_nonneg hε (by linarith)
+    nlinarith
+  -- (1-r)[ε h v - (1+r)/2 v²] ≤ (1-r) ε² h² /(2(1+r)) ≤ ε² h²/2
+  have h2 : -(1 / 2) * (1 - r) * (1 + r) * v ^ 2 + ε * (1 - r) * (h * v)
+      ≤ ε ^ 2 / 2 * h ^ 2 := by
+    have hpos : 0 < 1 + r := by linarith
+    have hsq := sq_nonneg ((1 + r) * v - ε * h)
+    have h1r : 0 ≤ 1 - r := by linarith
+    rw [← mul_le_mul_iff_of_pos_left (show (0:ℝ) < 2 * (1 + r) by linarith)]
+    nlinarith [mul_nonneg h1r hsq, mul_nonneg hr0 (sq_nonneg (ε * h)), sq_nonneg (ε * h)]
+  linarith
+
+/-- Saut : forme multiplicative `ℒ⁺ ≤ (1+q) ℒ⁻`, avec `‖H‖² ≤ 2ℒ⁻/(c⁻ m₀)`. -/
+theorem jump_mult {Lm Lp ε h cm m0 : ℝ} (hcm : 0 < cm) (hm0 : 0 < m0)
+    (hinc : Lp - Lm ≤ ε ^ 2 / 2 * h ^ 2) (hH : h ^ 2 ≤ 2 * Lm / (cm * m0)) :
+    Lp ≤ (1 + ε ^ 2 / (cm * m0)) * Lm := by
+  have : ε ^ 2 / 2 * h ^ 2 ≤ ε ^ 2 / 2 * (2 * Lm / (cm * m0)) :=
+    mul_le_mul_of_nonneg_left hH (by positivity)
+  have e : ε ^ 2 / 2 * (2 * Lm / (cm * m0)) = ε ^ 2 / (cm * m0) * Lm := by
+    field_simp
+  nlinarith
+
+/-- Absorption de Young par nœud : `B y ≤ A/2 y² + B²/(2A)`. -/
+theorem young_node {A B y : ℝ} (hA : 0 < A) : B * y ≤ A / 2 * y ^ 2 + B ^ 2 / (2 * A) := by
+  have := sq_nonneg (A * y - B)
+  rw [show A / 2 * y ^ 2 + B ^ 2 / (2 * A) = ((A * y) ^ 2 + B ^ 2) / (2 * A) by
+    field_simp]
+  rw [le_div_iff₀ (by positivity)]; nlinarith
+
+/-- Partie quadratique : avec `A_V = γ₀ - ε(1+Γ̄²/m₀)` et `A_H = 3εm₀/4 - μ/2`. -/
+theorem quadratic_part {g0 G m0 mu ε h v Xg QM Qd : ℝ} (hm0 : 0 < m0) (hε : 0 ≤ ε)
+    (hXg : |Xg| ≤ G * h * v) (hQM : m0 * h ^ 2 ≤ QM) (hQd : Qd ≤ mu * h ^ 2) :
+    -(g0 - ε) * v ^ 2 - ε * QM - ε * Xg + Qd / 2
+      ≤ -(g0 - ε * (1 + G ^ 2 / m0)) * v ^ 2 - (3 * ε * m0 / 4 - mu / 2) * h ^ 2 := by
+  have hY : ε * (G * h * v) ≤ ε * m0 / 4 * h ^ 2 + ε * G ^ 2 / m0 * v ^ 2 := by
+    have := sq_nonneg (m0 / 2 * h - G * v)
+    have e : ε * m0 / 4 * h ^ 2 + ε * G ^ 2 / m0 * v ^ 2
+        = ε * ((m0 / 2 * h) ^ 2 + (G * v) ^ 2) / m0 := by field_simp; ring
+    rw [e, le_div_iff₀ hm0]
+    nlinarith [mul_nonneg hε this]
+  have h1 : -(ε * Xg) ≤ ε * (G * h * v) := by
+    nlinarith [neg_abs_le Xg, mul_le_mul_of_nonneg_left hXg hε]
+  have h2 : -(ε * QM) ≤ -(ε * (m0 * h ^ 2)) := by nlinarith
+  have e2 : ε * G ^ 2 / m0 * v ^ 2 = ε * (G ^ 2 / m0) * v ^ 2 := by ring
+  nlinarith
+
+/-- Enrichissement : constante plus fine `1 ± ε/√m₀` (le manuscrit perd un facteur 2). -/
+theorem equiv_bounds_sharp {m0 ε E h v X : ℝ} (hm0 : 0 < m0) (hε : 0 ≤ ε)
+    (hE : v ^ 2 / 2 + m0 / 2 * h ^ 2 ≤ E) (hX : |X| ≤ h * v) :
+    (1 - ε / √m0) * E ≤ E + ε * X ∧ E + ε * X ≤ (1 + ε / √m0) * E := by
+  have hs : 0 < √m0 := Real.sqrt_pos.2 hm0
+  have hsq : √m0 ^ 2 = m0 := Real.sq_sqrt hm0.le
+  have key : √m0 * (h * v) ≤ E := by nlinarith [sq_nonneg (√m0 * h - v)]
+  have hXb : |X| * √m0 ≤ E := by nlinarith [abs_nonneg X]
+  have h1 : ε * |X| ≤ ε / √m0 * E := by
+    rw [div_mul_eq_mul_div, le_div_iff₀ hs]; nlinarith
+  constructor
+  · nlinarith [neg_abs_le X, abs_nonneg X]
+  · nlinarith [le_abs_self X]
+
+/-- Passage à la forme `ℒ̇ ≤ -2aℒ + b`, `a = d₀/(2c⁺)`, `d₀ = min(A_V, A_H)`. -/
+theorem to_linear_form {AV AH cp L h v b : ℝ} (hAV : 0 < AV) (hAH : 0 < AH) (hcp : 0 < cp)
+    (hL : L ≤ cp / 2 * (v ^ 2 + h ^ 2)) :
+    -(AV / 2) * v ^ 2 - AH / 2 * h ^ 2 + b ≤ -2 * (min AV AH / (2 * cp)) * L + b := by
+  have hd : 0 < min AV AH := lt_min hAV hAH
+  have h1 : min AV AH / 2 * (v ^ 2 + h ^ 2) ≤ AV / 2 * v ^ 2 + AH / 2 * h ^ 2 := by
+    nlinarith [min_le_left AV AH, min_le_right AV AH, sq_nonneg v, sq_nonneg h]
+  have h2 : 2 * (min AV AH / (2 * cp)) * L ≤ min AV AH / 2 * (v ^ 2 + h ^ 2) := by
+    have e : 2 * (min AV AH / (2 * cp)) * L = min AV AH / cp * L := by field_simp
+    rw [e, div_mul_eq_mul_div, div_le_iff₀ hcp]; nlinarith
+  linarith
+
+/-- Pas de fenêtre `(Z_R^♯)` : sous `r_J e^{-2aδ} ≤ 1/2` et `R ≥ r_J b/a`, la borne de fin de
+fenêtre redonne `R`. Les **deux** conditions sont nécessaires à l'argument. -/
+theorem window_step {rJ a b δ R : ℝ} (ha : 0 < a) (hR : 0 ≤ R)
+    (hcontr : rJ * Real.exp (-2 * a * δ) ≤ 1 / 2) (hRb : rJ * (b / a) ≤ R) :
+    rJ * (Real.exp (-2 * a * δ) * R + b / (2 * a)) ≤ R := by
+  have e : rJ * (b / (2 * a)) = rJ * (b / a) / 2 := by field_simp
+  nlinarith [mul_le_mul_of_nonneg_right hcontr hR]
+
+/-- Combinaison : flot affine puis saut multiplicatif, itérés. -/
+theorem flow_then_jump {L0 L1 L2 a b T q : ℝ} (hq : 0 ≤ q)
+    (hflow : L1 ≤ Real.exp (-2 * a * T) * L0 + b / (2 * a) * (1 - Real.exp (-2 * a * T)))
+    (hjump : L2 ≤ (1 + q) * L1) :
+    L2 ≤ (1 + q) * (Real.exp (-2 * a * T) * L0 + b / (2 * a) * (1 - Real.exp (-2 * a * T))) :=
+  hjump.trans (mul_le_mul_of_nonneg_left hflow (by linarith))
+
+end IWS.AnnexB.Proto
+
+open IWS.AnnexB.Proto in
+#print axioms equiv_bounds
+open IWS.AnnexB.Proto in
+#print axioms equiv_bounds_sharp
+open IWS.AnnexB.Proto in
+#print axioms exists_eps_of_S
+open IWS.AnnexB.Proto in
+#print axioms eps_lt_sqrt
+open IWS.AnnexB.Proto in
+#print axioms jump_increment
+open IWS.AnnexB.Proto in
+#print axioms jump_mult
+open IWS.AnnexB.Proto in
+#print axioms young_node
+open IWS.AnnexB.Proto in
+#print axioms quadratic_part
+open IWS.AnnexB.Proto in
+#print axioms to_linear_form
+open IWS.AnnexB.Proto in
+#print axioms window_step
+open IWS.AnnexB.Proto in
+#print axioms flow_then_jump
