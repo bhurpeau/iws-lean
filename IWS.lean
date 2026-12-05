@@ -1,4 +1,5 @@
 import IWS.Analysis.BlockDiagonalization
+import IWS.Analysis.BlockTriangular
 import IWS.Analysis.Companion2
 import IWS.Analysis.FactorThroughProj
 import IWS.Analysis.HopfSpectral
@@ -52,6 +53,7 @@ import IWS.AnnexD.ResistantBranch
 import IWS.AnnexD.RestInvariance
 import IWS.AnnexD.RestStability
 import IWS.AnnexE.Permeability
+import IWS.AnnexE.R1Coupled
 import IWS.AnnexG.Equivalence
 import IWS.AnnexG.Executions
 import IWS.AnnexG.Histories
