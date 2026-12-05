@@ -1,0 +1,314 @@
+import IWS.AnnexG.SeparationDepth
+import IWS.AnnexG.Summaries
+import IWS.AnnexK.Presentations
+import Mathlib.Topology.MetricSpace.Ultra.Basic
+import Mathlib.Analysis.SpecialFunctions.Exp
+
+/-!
+# Prototype L0 (hors build, non importé par `IWS.lean`)
+
+Résultats **préparatoires** du dossier `docs/AnnexL/L0_conception.md`, sans statut de
+certification. Ils valident les choix de conception : inégalité forte sur `sepDepth` (G8), jauge
+`φ`, synonyme de type portant la pseudo-ultramétrique, quotient, boules et budgets stricts,
+filtration, invariance, résumés, regraduation monotone, témoins.
+-/
+
+open scoped ENNReal NNReal
+open Set IWS.AnnexG
+
+namespace IWS.AnnexL.Proto
+
+variable {E 𝔛 𝒴 : Type*} {c : FreeMonoid E → ℝ≥0} {R : 𝔛 → FreeMonoid E → 𝒴}
+  {𝔅 : Set (FreeMonoid E)}
+
+/-! ## L2 : inégalité forte (`prop:L-inegalite-ultrametrique`) -/
+
+/-- Sous la profondeur d'une paire, toute histoire de `𝔅` est non séparatrice. -/
+theorem eq_of_lt_sepDepth {X Y : 𝔛} {H : FreeMonoid E} (hH : H ∈ 𝔅)
+    (hlt : (c H : ℝ≥0∞) < sepDepth c R 𝔅 X Y) : R X H = R Y H := by
+  by_contra hne
+  exact absurd (sepDepth_le hH hne) (not_le.2 hlt)
+
+theorem min_sepDepth_le (X Y Z : 𝔛) :
+    min (sepDepth c R 𝔅 X Y) (sepDepth c R 𝔅 Y Z) ≤ sepDepth c R 𝔅 X Z := by
+  refine le_sepDepth fun H hH hne => ?_
+  by_contra hlt
+  rw [not_le, lt_min_iff] at hlt
+  exact hne ((eq_of_lt_sepDepth hH hlt.1).trans (eq_of_lt_sepDepth hH hlt.2))
+
+/-! ## L3 : jauge et pseudo-ultramétrique (`cor:L-geometrie-ultrametrique`) -/
+
+/-- Jauge `φ : [0,+∞] → [0,+∞)` strictement décroissante, `φ(+∞) = 0`. -/
+structure Gauge where
+  toFun : ℝ≥0∞ → ℝ
+  strictAnti : StrictAnti toFun
+  map_top : toFun ⊤ = 0
+
+namespace Gauge
+
+variable (φ : Gauge)
+
+theorem nonneg (r : ℝ≥0∞) : 0 ≤ φ.toFun r := by
+  rcases eq_or_lt_of_le (le_top : r ≤ ⊤) with h | h
+  · rw [h, φ.map_top]
+  · rw [← φ.map_top]; exact (φ.strictAnti h).le
+
+theorem eq_zero_iff (r : ℝ≥0∞) : φ.toFun r = 0 ↔ r = ⊤ := by
+  rw [← φ.map_top]; exact φ.strictAnti.injective.eq_iff
+
+theorem le_iff (r s : ℝ≥0∞) : φ.toFun r ≤ φ.toFun s ↔ s ≤ r := by
+  constructor
+  · intro h
+    by_contra hlt
+    exact absurd h (not_le.2 (φ.strictAnti (not_le.1 hlt)))
+  · intro h
+    rcases eq_or_lt_of_le h with rfl | hlt
+    · exact le_rfl
+    · exact (φ.strictAnti hlt).le
+
+/-- Choix canonique `φ(r) = e^{-r}`, `φ(+∞) = 0`. -/
+noncomputable def expNeg : Gauge where
+  toFun r := if r = ⊤ then 0 else Real.exp (-r.toReal)
+  strictAnti := by
+    intro a b hab
+    have ha : a ≠ ⊤ := ne_top_of_lt hab
+    by_cases hb : b = ⊤
+    · simp only [ha, hb, ite_true, ite_false]; exact Real.exp_pos _
+    · simp only [ha, hb, ite_false]
+      exact Real.exp_lt_exp.2 (neg_lt_neg ((ENNReal.toReal_lt_toReal ha hb).2 hab))
+  map_top := ite_eq_left_iff.2 fun h => (h rfl).elim
+
+theorem expNeg_coe (r : ℝ≥0) : expNeg.toFun r = Real.exp (-(r : ℝ)) := by
+  simp [expNeg]
+
+end Gauge
+
+/-- `d_{c,𝔅,𝔯} = φ ∘ ℓ_{c,𝔅,𝔯}`. -/
+noncomputable def sepDist (φ : Gauge) (c : FreeMonoid E → ℝ≥0) (R : 𝔛 → FreeMonoid E → 𝒴)
+    (𝔅 : Set (FreeMonoid E)) (X Y : 𝔛) : ℝ :=
+  φ.toFun (sepDepth c R 𝔅 X Y)
+
+variable (φ : Gauge)
+
+theorem sepDist_le_max (X Y Z : 𝔛) :
+    sepDist φ c R 𝔅 X Z ≤ max (sepDist φ c R 𝔅 X Y) (sepDist φ c R 𝔅 Y Z) := by
+  unfold sepDist
+  rcases le_total (sepDepth c R 𝔅 X Y) (sepDepth c R 𝔅 Y Z) with h | h
+  · rw [max_eq_left ((φ.le_iff _ _).2 h)]
+    exact (φ.le_iff _ _).2 ((min_eq_left h).symm ▸ min_sepDepth_le X Y Z)
+  · rw [max_eq_right ((φ.le_iff _ _).2 h)]
+    exact (φ.le_iff _ _).2 ((min_eq_right h).symm ▸ min_sepDepth_le X Y Z)
+
+theorem sepDist_eq_zero_iff {X Y : 𝔛} : sepDist φ c R 𝔅 X Y = 0 ↔ ObsEquiv R 𝔅 X Y := by
+  rw [sepDist, φ.eq_zero_iff, sepDepth_eq_top_iff]
+
+/-- Synonyme de type : les systèmes munis de la géométrie `(φ, c, 𝔅, 𝔯)`. Aucune instance n'est
+posée sur `𝔛` lui-même. -/
+def SepSpace (_φ : Gauge) (_c : FreeMonoid E → ℝ≥0) (_R : 𝔛 → FreeMonoid E → 𝒴)
+    (_𝔅 : Set (FreeMonoid E)) : Type _ := 𝔛
+
+noncomputable instance : PseudoMetricSpace (SepSpace φ c R 𝔅) where
+  dist X Y := sepDist φ c R 𝔅 X Y
+  dist_self X := (sepDist_eq_zero_iff φ).2 fun _ _ => rfl
+  dist_comm _ _ := congrArg φ.toFun sepDepth_comm
+  dist_triangle X Y Z := (sepDist_le_max φ X Y Z).trans
+    (max_le_add_of_nonneg (φ.nonneg _) (φ.nonneg _))
+
+instance : IsUltrametricDist (SepSpace φ c R 𝔅) := ⟨fun X Y Z => sepDist_le_max φ X Y Z⟩
+
+/-- Indiscernabilité topologique ⇔ équivalence observationnelle. -/
+theorem inseparable_iff {X Y : SepSpace φ c R 𝔅} :
+    Inseparable X Y ↔ ObsEquiv R 𝔅 (X : 𝔛) (Y : 𝔛) := by
+  rw [Metric.inseparable_iff]; exact sepDist_eq_zero_iff φ
+
+/-- Le quotient métrique (séparé) est le quotient d'observation de G3. -/
+noncomputable def quotientEquiv :
+    SeparationQuotient (SepSpace φ c R 𝔅) ≃ ObsQuotient R 𝔅 where
+  toFun := SeparationQuotient.lift (fun X : SepSpace φ c R 𝔅 => obsMk R 𝔅 (X : 𝔛))
+    fun _ _ h => obsMk_eq_iff.2 ((inseparable_iff φ).1 h)
+  invFun := Quotient.lift (fun X : 𝔛 => SeparationQuotient.mk (X : SepSpace φ c R 𝔅))
+    fun _ _ h => SeparationQuotient.mk_eq_mk.2 ((inseparable_iff φ).2 (obsSetoid_r_iff.1 h))
+  left_inv q := by
+    induction q using SeparationQuotient.surjective_mk.forall.2 with
+    | _ => rfl
+  right_inv q := by
+    induction q using Quotient.inductionOn with
+    | h X => rfl
+
+/-! ## L4 : budgets stricts, boules, filtration (`cor:L-boules-budgets`) -/
+
+/-- Budget strict `𝔅^c_{<b}`. -/
+def budgetLT (c : FreeMonoid E → ℝ≥0) (𝔅 : Set (FreeMonoid E)) (b : ℝ≥0∞) :
+    Set (FreeMonoid E) :=
+  {H | H ∈ 𝔅 ∧ (c H : ℝ≥0∞) < b}
+
+theorem obsEquiv_budgetLT_iff {X Y : 𝔛} {b : ℝ≥0∞} :
+    ObsEquiv R (budgetLT c 𝔅 b) X Y ↔ b ≤ sepDepth c R 𝔅 X Y := by
+  constructor
+  · intro h
+    refine le_sepDepth fun H hH hne => ?_
+    by_contra hlt
+    exact hne (h H ⟨hH, not_le.1 hlt⟩)
+  · intro h H hH
+    exact eq_of_lt_sepDepth hH.1 (hH.2.trans_le h)
+
+theorem budgetLT_mono {b₁ b₂ : ℝ≥0∞} (h : b₁ ≤ b₂) : budgetLT c 𝔅 b₁ ⊆ budgetLT c 𝔅 b₂ :=
+  fun _ hH => ⟨hH.1, hH.2.trans_le h⟩
+
+/-- Filtration décroissante : `b₁ ≤ b₂ ⇒ ≡_{b₂} ⊆ ≡_{b₁}`. -/
+theorem obsEquiv_budgetLT_anti {X Y : 𝔛} {b₁ b₂ : ℝ≥0∞} (h : b₁ ≤ b₂)
+    (h₂ : ObsEquiv R (budgetLT c 𝔅 b₂) X Y) : ObsEquiv R (budgetLT c 𝔅 b₁) X Y :=
+  fun H hH => h₂ H (budgetLT_mono h hH)
+
+/-- L'intersection de la filtration est `∼_{𝔅,𝔯}` (enrichissement candidat). -/
+theorem obsEquiv_iff_forall_budgetLT {X Y : 𝔛} :
+    ObsEquiv R 𝔅 X Y ↔ ∀ b : ℝ≥0, ObsEquiv R (budgetLT c 𝔅 b) X Y := by
+  simp only [obsEquiv_budgetLT_iff]
+  rw [← sepDepth_eq_top_iff (c := c)]
+  constructor
+  · intro h b; rw [h]; exact le_top
+  · intro h
+    by_contra hne
+    lift sepDepth c R 𝔅 X Y to ℝ≥0 using hne with t ht
+    have := h (t + 1)
+    exact absurd (ENNReal.coe_le_coe.1 this) (by simp)
+
+/-- Boule fermée de rayon `e^{-b}` ⇔ budget strict `b`. -/
+theorem sepDist_expNeg_le_iff {X Y : 𝔛} (b : ℝ≥0) :
+    sepDist Gauge.expNeg c R 𝔅 X Y ≤ Real.exp (-(b : ℝ)) ↔
+      ObsEquiv R (budgetLT c 𝔅 b) X Y := by
+  rw [obsEquiv_budgetLT_iff, sepDist, ← Gauge.expNeg_coe, Gauge.le_iff]
+
+/-! ## L5 : invariance par rebaptême (`cor:L-invariance-rebapteme`) -/
+
+/-- Forme générique : une application qui conserve les cartes de réponse sur `D × 𝔅` conserve la
+profondeur des paires de `D`. -/
+theorem sepDepth_map_eq {𝔛' 𝒴 : Type*} {R : 𝔛 → FreeMonoid E → 𝒴}
+    {R' : 𝔛' → FreeMonoid E → 𝒴} {f : 𝔛 → 𝔛'} {D : Set 𝔛}
+    (hf : ∀ X ∈ D, ∀ H ∈ 𝔅, R' (f X) H = R X H) {X Y : 𝔛} (hX : X ∈ D) (hY : Y ∈ D) :
+    sepDepth c R' 𝔅 (f X) (f Y) = sepDepth c R 𝔅 X Y := by
+  have : sepSet R' 𝔅 (f X) (f Y) = sepSet R 𝔅 X Y := by
+    ext H
+    exact and_congr_right fun hH => by rw [hf X hX H hH, hf Y hY H hH]
+  rw [sepDepth, sepDepth, this]
+
+/-- Deux réalisations de même carte de réponse sont à profondeur égale de tout tiers. -/
+theorem sepDepth_congr_left {X X' Z : 𝔛} (h : ObsEquiv R 𝔅 X X') :
+    sepDepth c R 𝔅 X Z = sepDepth c R 𝔅 X' Z := by
+  have : sepSet R 𝔅 X Z = sepSet R 𝔅 X' Z := by
+    ext H; exact and_congr_right fun hH => by rw [h H hH]
+  rw [sepDepth, sepDepth, this]
+
+section K
+
+open IWS.AnnexK
+
+variable {𝔛p 𝔛f Exp Exf Cm : Type*} {Φp : E → 𝔛p → 𝔛p} {Φf : E → 𝔛f → 𝔛f}
+  {Mp : ExecModel Φp Exp} {Mf : ExecModel Φf Exf} {ι : 𝔛p → 𝔛f} {jp : Exp → Cm}
+  {jf : Exf → Cm} {D : Set 𝔛p} {ωp : Exp → 𝒴} {ωf : Exf → 𝒴}
+
+/-- **Lecture K du corollaire, conditionnelle** : sous la **conclusion** de K3 (hypothèse,
+OI-K1) et (P5), les deux présentations état–loi ont la même profondeur sur `D`. -/
+theorem sepDepth_eq_of_correspond (hK3 : ExecCorrespond Mp Mf ι jp jf D 𝔅)
+    (hP5 : ObsByExec jp jf ωp ωf) {X Y : 𝔛p} (hX : X ∈ D) (hY : Y ∈ D) :
+    sepDepth c (pathResponse Mf ωf) 𝔅 (ι X) (ι Y) = sepDepth c (pathResponse Mp ωp) 𝔅 X Y :=
+  sepDepth_map_eq (fun _ hX _ hH => (response_eq_of_correspond hK3 hP5 hX hH).symm) hX hY
+
+end K
+
+/-! ## L6 : résumés suffisants (`annexe-L-resumes`) -/
+
+theorem sepDepth_eq_top_of_summary {𝒵 : Type*} {Z : 𝔛 → 𝒵}
+    (hZ : IsSufficientSummary Z R 𝔅) {X Y : 𝔛} (h : Z X = Z Y) :
+    sepDepth c R 𝔅 X Y = ⊤ :=
+  sepDepth_eq_top_iff.2 (hZ X Y h)
+
+/-! ## L7 : regraduation monotone (`annexe-L-limites`, « complexité non canonique ») -/
+
+/-- Si `c' = g ∘ c` avec `g` croissante, préservant `+∞` et **continue au point `ℓ`**, la
+profondeur se regradue par `g`. La monotonie seule ne suffit pas (témoin de saut prévu en L3). -/
+theorem sepDepth_comp_monotone {g : ℝ≥0∞ → ℝ≥0∞} (hg : Monotone g) (hgtop : g ⊤ = ⊤)
+    {c' : FreeMonoid E → ℝ≥0} (hc' : ∀ H, (c' H : ℝ≥0∞) = g (c H)) (X Y : 𝔛)
+    (hgc : ContinuousAt g (sepDepth c R 𝔅 X Y)) :
+    sepDepth c' R 𝔅 X Y = g (sepDepth c R 𝔅 X Y) := by
+  have e : ∀ c₀ : FreeMonoid E → ℝ≥0, sepDepth c₀ R 𝔅 X Y =
+      ⨅ H : sepSet R 𝔅 X Y, (c₀ H : ℝ≥0∞) := fun c₀ => by
+    rw [sepDepth, iInf_subtype']
+  rw [e] at hgc ⊢
+  rw [e, hg.map_iInf_of_continuousAt hgc hgtop]
+  simp only [Function.comp_def, hc']
+
+/-! ## Témoins (reconstitutions ; le triplet de `annexe-L-exemple` n'est pas défini dans L) -/
+
+namespace Toy
+
+/-- Complexité « nombre d'épisodes ». -/
+def len (H : FreeMonoid Unit) : ℝ≥0 := (FreeMonoid.toList H).length
+
+/-- Trois systèmes `a = 0`, `b = 1`, `c = 2` ; réponse booléenne : `c` répond dès un épisode,
+`b` dès deux, `a` jamais. -/
+def R3 (X : Fin 3) (H : FreeMonoid Unit) : Bool :=
+  if X = 2 then decide (1 ≤ (FreeMonoid.toList H).length)
+  else if X = 1 then decide (2 ≤ (FreeMonoid.toList H).length) else false
+
+def h1 : FreeMonoid Unit := FreeMonoid.ofList [()]
+def h2 : FreeMonoid Unit := FreeMonoid.ofList [(), ()]
+
+theorem depth_ab : sepDepth len R3 univ 0 1 = 2 := by
+  refine le_antisymm ?_ (le_sepDepth fun H _ hne => ?_)
+  · have := sepDepth_le (c := len) (R := R3) (mem_univ h2) (X := 0) (Y := 1) (by decide)
+    simpa [len, h2] using this
+  · simp only [R3] at hne
+    have : 2 ≤ (FreeMonoid.toList H).length := by
+      by_contra h; simp_all
+    simpa [len] using (Nat.cast_le (α := ℝ≥0∞)).2 this
+
+theorem depth_ac : sepDepth len R3 univ 0 2 = 1 := by
+  refine le_antisymm ?_ (le_sepDepth fun H _ hne => ?_)
+  · have := sepDepth_le (c := len) (R := R3) (mem_univ h1) (X := 0) (Y := 2) (by decide)
+    simpa [len, h1] using this
+  · simp only [R3] at hne
+    have : 1 ≤ (FreeMonoid.toList H).length := by
+      by_contra h; simp_all
+    simpa [len] using (Nat.cast_le (α := ℝ≥0∞)).2 this
+
+theorem depth_bc : sepDepth len R3 univ 1 2 = 1 := by
+  refine le_antisymm ?_ (le_sepDepth fun H _ hne => ?_)
+  · have := sepDepth_le (c := len) (R := R3) (mem_univ h1) (X := 1) (Y := 2) (by decide)
+    simpa [len, h1] using this
+  · simp only [R3] at hne
+    have : 1 ≤ (FreeMonoid.toList H).length := by
+      by_contra h; simp_all
+    simpa [len] using (Nat.cast_le (α := ℝ≥0∞)).2 this
+
+/-- Infimum non atteint : complexité `1/(n+1)`, toute histoire sépare `true` et `false`. Aucune
+histoire séparatrice n'atteint la profondeur. -/
+noncomputable def cInv (H : FreeMonoid Unit) : ℝ≥0 := 1 / ((FreeMonoid.toList H).length + 1)
+
+def Rid (X : Bool) (_ : FreeMonoid Unit) : Bool := X
+
+theorem not_attained (H : FreeMonoid Unit) :
+    sepDepth cInv Rid univ true false < cInv H := by
+  let H' : FreeMonoid Unit := FreeMonoid.ofList (() :: FreeMonoid.toList H)
+  refine (sepDepth_le (c := cInv) (R := Rid) (mem_univ H') (by simp [Rid])).trans_lt ?_
+  have hn : (0 : ℝ≥0) < (FreeMonoid.toList H).length + 1 := by positivity
+  simp only [cInv, H', List.length_cons, Nat.cast_add, Nat.cast_one,
+    ENNReal.coe_lt_coe]
+  exact one_div_lt_one_div_of_lt hn (by simp)
+
+/-- La profondeur de ce témoin est **nulle**. -/
+theorem depth_zero : sepDepth cInv Rid univ true false = 0 := by
+  refine nonpos_iff_eq_zero.1 (le_of_forall_gt_imp_ge_of_dense fun ε hε => le_of_lt ?_)
+  rcases eq_or_ne ε ⊤ with rfl | hε'
+  · refine lt_of_le_of_lt (sepDepth_le (c := cInv) (R := Rid) (mem_univ (1 : FreeMonoid Unit))
+      (by simp [Rid])) ENNReal.coe_lt_top
+  · lift ε to ℝ≥0 using hε'
+    obtain ⟨n, hn⟩ := exists_nat_one_div_lt (ENNReal.coe_pos.1 hε)
+    refine lt_of_le_of_lt (sepDepth_le (c := cInv) (R := Rid)
+      (mem_univ (FreeMonoid.ofList (List.replicate n ()))) (by simp [Rid])) ?_
+    rw [ENNReal.coe_lt_coe]
+    simpa [cInv] using hn
+
+end Toy
+
+end IWS.AnnexL.Proto
