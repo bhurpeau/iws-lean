@@ -1,0 +1,291 @@
+import IWS.AnnexC.ScalarSystem
+
+/-!
+# Prototype E0 (hors build) : tests de faisabilité pour l'annexe E
+
+Ce fichier ne fait pas partie de la bibliothèque. Il vérifie que les briques analytiques
+élémentaires de l'annexe E (manuscrit harmonisé, tag `iws-notations-v1.0`) se formalisent
+sans difficulté d'élaboration, et il isole les points de risque :
+
+* R1 : solution exacte de la perméabilité, couplage effectif, plafond, transport d'un seuil,
+  inaccessibilité, fenêtre initiale (signe de l'excès) ;
+* R2 : solutions de `χ` et de `p`, seuil `g_K`, invariance de `χ ≤ χ∞` sous les sauts, cycle
+  fixe de `χ`, point fixe de la carte de la trace, moyenne temporelle exacte ;
+* monodromie : formule de Liouville en dimension deux et déterminant de `R_V Φ`.
+
+Aucun énoncé ici n'est définitif. Les noms, hypothèses et découpages sont à arbitrer en E0.
+-/
+
+open Real Filter Topology Set
+
+namespace IWS.AnnexE.Proto
+
+/-! ## R1 : perméabilité dynamique -/
+
+/-- Taux de relaxation `a_R(g) = ρ + η g w`. -/
+noncomputable def aR (ρ η g w : ℝ) : ℝ := ρ + η * g * w
+
+/-- Perméabilité asymptotique `q∞(g) = ρ / (ρ + η g w)`. -/
+noncomputable def qInf (ρ η g w : ℝ) : ℝ := ρ / aR ρ η g w
+
+/-- Solution exacte `q(t) = q∞ + (q₀ - q∞) e^{-a_R t}`. -/
+noncomputable def qSol (ρ η g w q₀ t : ℝ) : ℝ :=
+  qInf ρ η g w + (q₀ - qInf ρ η g w) * exp (-(aR ρ η g w) * t)
+
+lemma exp_neg_mul_lt_one {a b : ℝ} (ha : 0 < a) (hb : 0 < b) : exp (-a * b) < 1 := by
+  have := Real.exp_lt_exp.2 (show -a * b < 0 by nlinarith)
+  simpa using this
+
+lemma aR_pos {ρ η g w : ℝ} (hρ : 0 < ρ) (hη : 0 ≤ η) (hg : 0 ≤ g) (hw : 0 ≤ w) :
+    0 < aR ρ η g w := by
+  unfold aR; positivity
+
+/-- `q` résout `q̇ = ρ(1 - q) - η q g w`. -/
+theorem hasDerivAt_qSol {ρ η g w : ℝ} (hρ : 0 < ρ) (hη : 0 ≤ η) (hg : 0 ≤ g) (hw : 0 ≤ w)
+    (q₀ t : ℝ) :
+    HasDerivAt (qSol ρ η g w q₀)
+      (ρ * (1 - qSol ρ η g w q₀ t) - η * qSol ρ η g w q₀ t * g * w) t := by
+  have ha := aR_pos hρ hη hg hw
+  have h1 : HasDerivAt (fun s => exp (-(aR ρ η g w) * s))
+      (exp (-(aR ρ η g w) * t) * (-(aR ρ η g w))) t := by
+    simpa using ((hasDerivAt_id t).const_mul (-(aR ρ η g w))).exp
+  have h2 := (h1.const_mul (q₀ - qInf ρ η g w)).const_add (qInf ρ η g w)
+  refine h2.congr_deriv ?_
+  simp only [qSol, qInf, aR] at ha ⊢
+  field_simp
+  ring
+
+/-- L'intervalle `[0, 1]` est invariant (forme explicite). -/
+theorem qSol_mem_Icc {ρ η g w q₀ t : ℝ} (hρ : 0 < ρ) (hη : 0 ≤ η) (hg : 0 ≤ g) (hw : 0 ≤ w)
+    (hq₀ : q₀ ∈ Icc (0 : ℝ) 1) (ht : 0 ≤ t) : qSol ρ η g w q₀ t ∈ Icc (0 : ℝ) 1 := by
+  have ha := aR_pos hρ hη hg hw
+  have hE0 : 0 < exp (-(aR ρ η g w) * t) := exp_pos _
+  have hE1 : exp (-(aR ρ η g w) * t) ≤ 1 := by
+    rw [exp_le_one_iff]; nlinarith
+  have hqi0 : 0 < qInf ρ η g w := div_pos hρ ha
+  have hqi1 : qInf ρ η g w ≤ 1 := by
+    unfold qInf; rw [div_le_one ha]; unfold aR; nlinarith [mul_nonneg (mul_nonneg hη hg) hw]
+  obtain ⟨h0, h1⟩ := hq₀
+  unfold qSol
+  constructor <;> nlinarith [mul_nonneg (sub_nonneg.2 hE1) hqi0.le]
+
+/-- Couplage effectif asymptotique `g_eff^∞(g) = ρ g / (ρ + η w g)`. -/
+noncomputable def gEffInf (ρ η w g : ℝ) : ℝ := ρ * g / (ρ + η * w * g)
+
+/-- Plafond strict : `g_eff^∞(g) < ρ / (η w)` pour tout `g ≥ 0`. -/
+theorem gEffInf_lt_cap {ρ η w g : ℝ} (hρ : 0 < ρ) (hη : 0 < η) (hw : 0 < w) (hg : 0 ≤ g) :
+    gEffInf ρ η w g < ρ / (η * w) := by
+  have hd : 0 < ρ + η * w * g := by positivity
+  unfold gEffInf
+  rw [div_lt_div_iff₀ hd (by positivity)]
+  nlinarith [mul_pos hρ hρ]
+
+/-- Monotonie stricte sur `g ≥ 0`. -/
+theorem strictMonoOn_gEffInf {ρ η w : ℝ} (hρ : 0 < ρ) (hη : 0 < η) (hw : 0 < w) :
+    StrictMonoOn (gEffInf ρ η w) (Ici 0) := by
+  intro a ha b hb hab
+  have ha' : 0 < ρ + η * w * a := by have := mem_Ici.1 ha; positivity
+  have hb' : 0 < ρ + η * w * b := by have := mem_Ici.1 hb; positivity
+  unfold gEffInf
+  rw [div_lt_div_iff₀ ha' hb']
+  nlinarith [mul_pos hρ hρ]
+
+/-- Limite du plafond. -/
+theorem tendsto_gEffInf {ρ η w : ℝ} (hρ : 0 < ρ) (hη : 0 < η) (hw : 0 < w) :
+    Tendsto (gEffInf ρ η w) atTop (𝓝 (ρ / (η * w))) := by
+  have hk : 0 < η * w := mul_pos hη hw
+  have key : ∀ g : ℝ, 0 < g → gEffInf ρ η w g = ρ / (ρ / g + η * w) := by
+    intro g hg
+    unfold gEffInf
+    field_simp
+  have h1 : Tendsto (fun g : ℝ => ρ / g + η * w) atTop (𝓝 (0 + η * w)) :=
+    (tendsto_const_nhds.div_atTop tendsto_id).add tendsto_const_nhds
+  rw [zero_add] at h1
+  have h2 := h1.inv₀ hk.ne' |>.const_mul ρ
+  refine (h2.congr' ?_).trans (by simp [div_eq_mul_inv])
+  filter_upwards [eventually_gt_atTop 0] with g hg
+  rw [key g hg]
+  exact (div_eq_mul_inv _ _).symm
+
+/-- Transport d'un seuil (`prop:E-transport-seuil-R1`, cas accessible). -/
+theorem gEffInf_eq_iff {ρ η w gs g : ℝ} (hρ : 0 < ρ) (hη : 0 < η) (hw : 0 < w)
+    (hacc : η * w * gs < ρ) (hg : 0 ≤ g) :
+    gEffInf ρ η w g = gs ↔ g = ρ * gs / (ρ - η * w * gs) := by
+  have hd : 0 < ρ + η * w * g := by positivity
+  have hd' : 0 < ρ - η * w * gs := by linarith
+  unfold gEffInf
+  rw [div_eq_iff hd.ne', eq_div_iff hd'.ne']
+  constructor <;> intro h <;> linarith
+
+/-- Inaccessibilité (`prop:E-transport-seuil-R1`, cas `ρ/(ηw) ≤ g⋆`). -/
+theorem gEffInf_lt_of_cap_le {ρ η w gs g : ℝ} (hρ : 0 < ρ) (hη : 0 < η) (hw : 0 < w)
+    (hcap : ρ / (η * w) ≤ gs) (hg : 0 ≤ g) : gEffInf ρ η w g < gs :=
+  (gEffInf_lt_cap hρ hη hw hg).trans_le hcap
+
+/-- Fenêtre initiale : l'excès transmis est strictement positif si `q₀ > q∞` et `g > 0`.
+Sous `q₀ ≤ 1`, l'hypothèse `q₀ > q∞` entraîne déjà `g > 0` (arbitrage E0 : PD-E-g retirée ;
+E1 dérivera `g > 0`). -/
+theorem excess_pos {ρ η g w q₀ t : ℝ} (hρ : 0 < ρ) (hη : 0 ≤ η) (hg : 0 < g) (hw : 0 ≤ w)
+    (hq : qInf ρ η g w < q₀) :
+    0 < g * qSol ρ η g w q₀ t - g * qInf ρ η g w := by
+  unfold qSol
+  have : 0 < (q₀ - qInf ρ η g w) * exp (-(aR ρ η g w) * t) :=
+    mul_pos (sub_pos.2 hq) (exp_pos _)
+  nlinarith
+
+/-! ## R2 : écriture événementielle (modèle réduit au repos) -/
+
+/-- `χ(t) = χ∞ + (χ₀ - χ∞) e^{-λ_χ t}`. -/
+noncomputable def chiSol (lc χinf χ₀ t : ℝ) : ℝ := χinf + (χ₀ - χinf) * exp (-lc * t)
+
+/-- Forme explicite de la pression entre deux événements (cas `κ₃ ≠ λ_χ`). -/
+noncomputable def pSol (k3 lc cχ χinf χ₀ p₀ t : ℝ) : ℝ :=
+  p₀ * exp (-k3 * t) + cχ * χinf / k3 * (1 - exp (-k3 * t))
+    + cχ * (χ₀ - χinf) * (exp (-lc * t) - exp (-k3 * t)) / (k3 - lc)
+
+/-- `p` résout `ṗ + κ₃ p = c_χ χ(t)`. -/
+theorem hasDerivAt_pSol {k3 lc cχ χinf χ₀ p₀ : ℝ} (hk3 : k3 ≠ 0) (hne : k3 ≠ lc) (t : ℝ) :
+    HasDerivAt (pSol k3 lc cχ χinf χ₀ p₀)
+      (cχ * chiSol lc χinf χ₀ t - k3 * pSol k3 lc cχ χinf χ₀ p₀ t) t := by
+  have e : ∀ k : ℝ, HasDerivAt (fun s => exp (-k * s)) (exp (-k * t) * (-k)) t := fun k => by
+    simpa using ((hasDerivAt_id t).const_mul (-k)).exp
+  have h := (((e k3).const_mul p₀).add (((e k3).const_mul (-1)).const_add 1
+    |>.const_mul (cχ * χinf / k3))).add
+    ((((e lc).sub (e k3)).const_mul (cχ * (χ₀ - χinf))).div_const (k3 - lc))
+  convert h using 1
+  · funext s; simp only [Pi.add_apply, Pi.sub_apply, pSol]; ring
+  · have hd : k3 - lc ≠ 0 := sub_ne_zero.2 hne
+    unfold pSol chiSol
+    field_simp
+    ring
+
+/-- Pression asymptotique `p∞ = κ_χ √2 g w / (κ₃ λ_χ)`. -/
+noncomputable def pInf (k3 lc kχ g w : ℝ) : ℝ := kχ * √2 * g * w / (k3 * lc)
+
+/-- Seuil d'activité événementielle `g_K = Θ κ₃ λ_χ / (κ_χ √2 w)`. -/
+noncomputable def gK (Θ k3 lc kχ w : ℝ) : ℝ := Θ * k3 * lc / (kχ * √2 * w)
+
+/-- `p∞ > Θ ⇔ g > g_K` (`annexe-r2-gk`). -/
+theorem lt_pInf_iff {Θ k3 lc kχ g w : ℝ} (hk3 : 0 < k3) (hlc : 0 < lc) (hkχ : 0 < kχ)
+    (hw : 0 < w) : Θ < pInf k3 lc kχ g w ↔ gK Θ k3 lc kχ w < g := by
+  have hs : 0 < √2 := by positivity
+  unfold pInf gK
+  rw [lt_div_iff₀ (by positivity), div_lt_iff₀ (by positivity)]
+  constructor <;> intro h <;> nlinarith
+
+/-- Invariance de `{χ ≤ χ∞}` par le flot (PD-E-χ : domaine de la caractérisation de `g_K`,
+avec la borne de pression établie en E2a). -/
+theorem chiSol_le {lc χinf χ₀ t : ℝ} (h : χ₀ ≤ χinf) : chiSol lc χinf χ₀ t ≤ χinf := by
+  unfold chiSol
+  nlinarith [exp_pos (-lc * t)]
+
+/-- … et par le saut `χ⁺ = (1 - r_χ) χ⁻`. -/
+theorem jump_chi_le {rχ χ χinf : ℝ} (hr0 : 0 ≤ rχ) (hr1 : rχ ≤ 1) (hχ0 : 0 ≤ χ)
+    (hχ : χ ≤ χinf) : (1 - rχ) * χ ≤ χinf := by nlinarith
+
+/-- Valeur pré-événement du cycle fixe `χ*⁻(Δ)`. -/
+noncomputable def chiMinus (rχ lc Δ χinf : ℝ) : ℝ :=
+  χinf * (1 - exp (-lc * Δ)) / (1 - (1 - rχ) * exp (-lc * Δ))
+
+/-- `χ*⁻` est bien le point fixe de la relation de cycle (`annexe-r2-cycle-fixe`). -/
+theorem chiMinus_cycle {rχ lc Δ χinf : ℝ} (hr0 : 0 ≤ rχ) (hr1 : rχ ≤ 1) (hlc : 0 < lc)
+    (hΔ : 0 < Δ) :
+    chiMinus rχ lc Δ χinf
+      = χinf + ((1 - rχ) * chiMinus rχ lc Δ χinf - χinf) * exp (-lc * Δ) := by
+  have hE1 : exp (-lc * Δ) < 1 := exp_neg_mul_lt_one hlc hΔ
+  have hd : 0 < 1 - (1 - rχ) * exp (-lc * Δ) := by nlinarith [exp_pos (-lc * Δ)]
+  unfold chiMinus
+  generalize exp (-lc * Δ) = E at hE1 hd ⊢
+  have hd' : 1 - (1 - rχ) * E ≠ 0 := hd.ne'
+  rw [eq_comm, ← sub_eq_zero]
+  field_simp
+  ring
+
+/-- Point fixe de la carte affine de la trace `θ⁺ ↦ e^{-βΔ} θ⁺ + κ_Q χ*⁻`. -/
+theorem trace_fixed {β Δ κQ χm : ℝ} (hβ : 0 < β) (hΔ : 0 < Δ) :
+    let θp := κQ * χm / (1 - exp (-β * Δ))
+    θp = exp (-β * Δ) * θp + κQ * χm := by
+  intro θp
+  have hE1 : exp (-β * Δ) < 1 := exp_neg_mul_lt_one hβ hΔ
+  have hd : (1 - exp (-β * Δ)) ≠ 0 := by linarith
+  simp only [θp]
+  generalize exp (-β * Δ) = E at hE1 hd ⊢
+  field_simp
+  ring
+
+/-- Intégrale d'un arc de la dent de scie. -/
+theorem integral_arc {β θp Δ : ℝ} (hβ : β ≠ 0) :
+    ∫ t in (0 : ℝ)..Δ, θp * exp (-β * t) = θp * (1 - exp (-β * Δ)) / β := by
+  have hd : ∀ t ∈ uIcc (0 : ℝ) Δ, HasDerivAt (fun s => -(θp / β) * exp (-β * s))
+      (θp * exp (-β * t)) t := by
+    intro t _
+    have h0 : HasDerivAt (fun s => -β * s) (-β) t := by
+      simpa using (hasDerivAt_id t).const_mul (-β)
+    have := h0.exp.const_mul (-(θp / β))
+    convert this using 1
+    field_simp
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd
+    ((continuous_const.mul (continuous_exp.comp (continuous_const.mul continuous_id)))
+      |>.intervalIntegrable _ _)]
+  simp only [mul_zero, Real.exp_zero]
+  field_simp
+  ring
+
+/-- Moyenne temporelle exacte de la trace sur le cycle (`prop:E-trace-moyenne-R2`). -/
+theorem mean_trace {β Δ κQ χm : ℝ} (hβ : 0 < β) (hΔ : 0 < Δ) :
+    (1 / Δ) * ∫ t in (0 : ℝ)..Δ, (κQ * χm / (1 - exp (-β * Δ))) * exp (-β * t)
+      = κQ * χm / (β * Δ) := by
+  have hE1 : exp (-β * Δ) < 1 := exp_neg_mul_lt_one hβ hΔ
+  have hd : (1 - exp (-β * Δ)) ≠ 0 := by linarith
+  rw [integral_arc hβ.ne']
+  generalize exp (-β * Δ) = E at hE1 hd ⊢
+  have hΔ' : Δ ≠ 0 := hΔ.ne'
+  have hβ' : β ≠ 0 := hβ.ne'
+  field_simp
+
+/-! ## Monodromie réduite -/
+
+/-- Matrice du système linéarisé `A = [[0, 1], [ζ - m(r), -Γ(r)]]`, `Γ(r) = γ₀ + γ₁ r`,
+avec `m` = `IWS.AnnexC.mpar` (réutilisation de C). -/
+noncomputable def Amat (lam γ₀ γ₁ ζ r : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+  !![0, 1; ζ - IWS.AnnexC.mpar lam r, -(γ₀ + γ₁ * r)]
+
+lemma trace_Amat (lam γ₀ γ₁ ζ r : ℝ) : (Amat lam γ₀ γ₁ ζ r).trace = -(γ₀ + γ₁ * r) := by
+  simp [Amat, Matrix.trace_fin_two]
+
+/-- Formule de Liouville en dimension deux : si `Φ̇ = A Φ`, alors `(det Φ)' = tr A · det Φ`. -/
+theorem hasDerivAt_det_fin_two {Φ : ℝ → Matrix (Fin 2) (Fin 2) ℝ} {A : Matrix (Fin 2) (Fin 2) ℝ}
+    {t : ℝ} (h : ∀ i j, HasDerivAt (fun s => Φ s i j) ((A * Φ t) i j) t) :
+    HasDerivAt (fun s => (Φ s).det) (A.trace * (Φ t).det) t := by
+  have h' := ((h 0 0).mul (h 1 1)).sub ((h 0 1).mul (h 1 0))
+  simp only [Matrix.det_fin_two]
+  convert h' using 1
+  simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.trace_fin_two]
+  ring
+
+/-- Matrice de saut linéaire `R_V = diag(1, r_V)`. -/
+def RV (rV : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := !![1, 0; 0, rV]
+
+/-- `det (R_V Φ) = r_V det Φ`. -/
+theorem det_monodromy (rV : ℝ) (Φ : Matrix (Fin 2) (Fin 2) ℝ) :
+    (RV rV * Φ).det = rV * Φ.det := by
+  rw [Matrix.det_mul]
+  simp [RV, Matrix.det_fin_two]
+
+/-- Deux multiplicateurs complexes conjugués d'une matrice réelle `2 × 2` ont pour module carré
+`det`. Forme algébrique : si `μ² - tr μ + det = 0` avec `μ` non réel, `‖μ‖² = det`. -/
+theorem normSq_root_of_im_ne {t d : ℝ} {μ : ℂ} (hμ : μ ^ 2 - t * μ + d = 0) (him : μ.im ≠ 0) :
+    Complex.normSq μ = d := by
+  have hre := congrArg Complex.re hμ
+  have him' := congrArg Complex.im hμ
+  simp [pow_two, Complex.mul_re, Complex.mul_im] at hre him'
+  have h2 : 2 * μ.re = t := by
+    have : μ.im * (2 * μ.re - t) = 0 := by linarith
+    rcases mul_eq_zero.1 this with h | h
+    · exact absurd h him
+    · linarith
+  rw [← h2] at hre
+  rw [Complex.normSq_apply]
+  linear_combination -hre
+
+end IWS.AnnexE.Proto
