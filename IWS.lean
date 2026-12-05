@@ -17,6 +17,8 @@ import IWS.Analysis.SymmetricSpectrum
 import IWS.Analysis.Tanh
 import IWS.Analysis.Tanhc
 import IWS.Analysis.TaylorBigO
+import IWS.AnnexB.Constants
+import IWS.AnnexB.Functionals
 import IWS.AnnexC.BranchSlope
 import IWS.AnnexC.Cascade
 import IWS.AnnexC.DeltaExecution
