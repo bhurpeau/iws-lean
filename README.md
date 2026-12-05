@@ -25,6 +25,10 @@ Le **programme H–K** (annexes H, I, J, K ; couche abstraite) : formalisé et v
 jalon (HK1a à HK4) ; certification HK5 validée, tag
 `annex-hijk-abstract-certified-v4.36.0` (posé après les contrôles sur `main`) ; voir la section « Programme H–K ↔ Lean ».
 
+L'**Annexe L** (séparabilité ultramétrique ; couche abstraite) : formalisée et validée jalon par
+jalon (L1 à L3) ; certification L4 validée, tag `annex-l-abstract-certified-v4.36.0` (posé
+après les contrôles sur `main`) ; voir la section « Annexe L ↔ Lean ».
+
 Les tables de correspondance ci-dessous relient chaque section du manuscrit aux fichiers et
 théorèmes Lean. Elles distinguent les résultats démontrés des résultats numériques
 (`[PROP-NUM]`), qui ne sont pas certifiés.
@@ -412,6 +416,36 @@ théorèmes selon le critère de l'audit global. Axiomes `{propext, Classical.ch
 seulement, aucun `sorryAx`, aucune déclaration `axiom`. Aucun module antérieur au programme
 n'importe un module H–K. Attribution des lemmes d'équation : `scripts/AuditHKAttribution.lean`.
 
+## Annexe L ↔ Lean
+
+Statut : L1 à L3 validés ; certification L4 validée (tag `annex-l-abstract-certified-v4.36.0`).
+Dossier : `docs/AnnexL/L4_certification.md` ; correspondance exhaustive :
+`docs/AnnexL/L4_correspondance.md` ; propositions consolidées : `docs/AnnexL/L4_propositions.md` ;
+conception : `docs/AnnexL/L0_conception.md` ; rapports d'étape `L1_rapport.md` à `L3_rapport.md`.
+
+| Jalon | Fichier | Objet |
+|---|---|---|
+| L1 | `AnnexL/Depth.lean` | Inégalité forte sans infimum atteint, budgets stricts, seuil de séparation, filtration, cas discret (CN-L-arbre) |
+| L2 | `AnnexL/Geometry.lean` | Jauges, pseudo-ultramétrique `φ ∘ ℓ`, quotient métrique ultramétrique, boules = classes, dichotomie des boules, témoin de jauge à saut |
+| L3 | `AnnexL/Invariance.lean`, `AnnexL/Toy.lean` | Invariance par conservation des réponses (injection isométrique), corollaire K **conditionnel**, résumés, monotonie, regraduation, critères déclarés ; témoins |
+
+**Portée.** Couche abstraite, sous hypothèses déclarées. Le corollaire K est conditionnel à
+`ExecCorrespond` et `ObsByExec` ; K3, OI-K1, OI-K2 et R-G0-17 restent ouverts. La géométrie est
+canonique **relativement aux données déclarées** (PR-L-can) : le quotient dépend de `(𝔅, 𝔯)`, la
+profondeur et la filtration aussi de `c`, la structure ultramétrique aussi de `φ` ; aucune
+géométrie intrinsèque n'est revendiquée. Le triplet de l'exemple est reconstitué (PD-L-ex). Ne
+sont revendiqués ni complétude, ni compacité, ni dimension, ni stratification, ni modération, ni
+compatibilité avec les topologies de I et J, ni identification à un quotient de Nerode (S1, N5).
+Exclus : G10b, l'instanciation hybride canonique, le volume II, la profondeur événementielle,
+les arbres numériques, les réserves de recherche.
+
+**Audit (L4).** `scripts/AuditLCertification.lean`, sortie dans
+`audits/AuditLCertification-lean-4.36.0.txt` : 157 déclarations écrites (aucune privée) et
+65 constantes engendrées, soit 222 constantes ; 189 selon le critère des audits ciblés ; 150
+théorèmes selon le critère de l'audit global. Axiomes `{propext, Classical.choice, Quot.sound}`
+seulement, aucun `sorryAx`, aucune déclaration `axiom`. Aucun module de G, de H–K ou des annexes
+antérieures n'importe L.
+
 ## Dépendances logiques du théorème final
 
 Vérifié le 26 novembre 2026 (Lean `v4.36.0`, mathlib `v4.36.0`), avec `lake build` réussi.
@@ -435,6 +469,9 @@ même script audite 1620 théorèmes : les 1320 précédents, inchangés, et 300
 H–K (HK1a 25, HK1b 60, HK2 75, HK3a 51, HK3b 57, HK4 32, attribution effective ; même critère).
 Axiomes inchangés, aucun `sorryAx`. Le décompte par déclaration écrite (314) est donné par
 `scripts/AuditHKCertification.lean`.
+*Annexe L (5 décembre 2026, certification L4)* : après build intégral propre (6750 tâches), le
+même script audite 1770 théorèmes : les 1620 précédents, inchangés, et 150 dans les quatre
+modules de L (L1 30, L2 49, L3 71). Axiomes inchangés, aucun `sorryAx`.
 La version certifiée précédente (Lean `v4.33.1`) est conservée sous le tag
 `annex-a-certified-v4.33.1`, avec le même résultat d'audit (438 théorèmes).
 

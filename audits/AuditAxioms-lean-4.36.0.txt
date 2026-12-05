@@ -67,3 +67,17 @@
 --   aucun module IWS antérieur au programme n'importe un module H–K (hors point d'entrée IWS).
 -- Attribution : scripts/AuditHKAttribution.lean (audits/AuditHKAttribution-lean-4.36.0.txt) ; sigOpen.eq_1, respFront.eq_1 et
 --   traceModel.eq_1 sont attribués à un module autre que celui de leur définition, sans changement d'énoncé ni d'axiomes.
+
+-- Annexe L (dossier de certification L4, 5 décembre 2026 ; branche annexe-l/l4, contenu 5fd4798 ; section validée)
+-- Rejeu de scripts/AuditAxioms.lean après build intégral propre (suppression de .lake/build, 6750 tâches) :
+1770 théorèmes IWS audités; axiomes utilisés: [Quot.sound, Classical.choice, propext]; avec sorryAx: []
+--   dont 1620 hors annexe L (inchangé : 905 historiques, 226 cadre abstrait G, 189 instanciation scalaire, 300 H–K)
+--   et 150 dans les 4 modules de L (critère du script ; L1 30, L2 49, L3 71).
+--   Les 25 lignes d'audit ciblé ci-dessus ont été rejouées à l'identique ; scripts/AuditLeanForControl.lean : identique (515 théorèmes) ;
+--   AuditScalarInstance, AuditHK1a à AuditHK4, AuditHKAttribution, AuditHKEquations identiques ; AuditScalarCertification et
+--   AuditAnnexG identiques en contenu (écarts de format connus) ; AuditHKCertification : 497 constantes identiques, un écart de
+--   contexte attendu sur la ligne CIRC (import de IWS.AnnexK.Presentations par IWS.AnnexL.Invariance), voir audits/CompareL4-lean-4.36.0.txt.
+-- Audit exhaustif L : scripts/AuditLCertification.lean, sortie dans audits/AuditLCertification-lean-4.36.0.txt :
+--   222 constantes = 157 déclarations écrites (aucune privée) + 65 engendrées ; 189 selon le critère des audits ciblés ;
+--   aucune déclaration `axiom` ; aucun axiome hors {propext, Classical.choice, Quot.sound} ; aucun sorryAx ;
+--   aucun module IWS hors de L n'importe un module L (hors point d'entrée IWS) ; aucun glissement d'attribution.
