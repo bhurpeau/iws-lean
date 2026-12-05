@@ -1,0 +1,278 @@
+Comparaisons normalisées et reconstitutions historiques de l'annexe B (B4)
+État courant : branche annexe-b/b4, contenu f9467ef plus les scripts B4 ; build intégral propre (suppression de .lake/build, 6760 tâches).
+Outils : scripts/compare_audit_inventory.py (archive, rejeu, IWS.lean) ; scripts/compare_abstract_audit.py (AuditAnnexG) ; cmp pour l'identité octet pour octet.
+
+## 1. Rejeux de tous les scripts d'audit sur l'état courant
+== AuditAnnexG : compare_abstract_audit.py
+Archivé (G11a) : 353 constantes (242 source, 111 engendrées)
+Rejeu (G11b)   : 353 constantes (242 source, 111 engendrées)
+Différences de FORMAT (F1, F2), même constante : 4
+  archive : ('Executions', 'structure', 'ExecModel', False, ('Quot.sound', 'propext'))
+  rejeu   : ('Executions', 'inductive', 'ExecModel', False, ('Quot.sound', 'propext'))
+  archive : ('Executions', 'structure', 'SplitExec', False, ('Quot.sound', 'propext'))
+  rejeu   : ('Executions', 'inductive', 'SplitExec', False, ('Quot.sound', 'propext'))
+  archive : ('InverseSystem', 'structure', 'ObsLevel', False, ())
+  rejeu   : ('InverseSystem', 'inductive', 'ObsLevel', False, ())
+  archive : ('SeparationDepth', 'theorem', 'exResp.eq_1', True, ())
+  rejeu   : ('SeparationDepth', 'theorem', 'exResp.eq_1 [private]', True, ())
+Différences de CONTENU, seulement dans l'archive : 0
+Différences de CONTENU, seulement dans le rejeu : 0
+Résumés du rejeu :
+   TOTAL constantes AnnexG : 353 ; non engendrées : 242 ; engendrées : 111
+   Déclarations `axiom` dans AnnexG : [] ; axiomes non autorisés : []
+   Couche réponse : 141 constantes vérifiées ; dépendances dynamiques : []
+VERDICT : inventaires identiques en contenu
+== AuditAxioms : compare_audit_inventory.py
+Archive : 25 lignes de données ; rejeu : 1
+Différences d'ATTRIBUTION (même constante, module d'attribution différent) : 0
+Différences de CONTENU, seulement dans l'archive : 24
+  - 'IWS.AnnexC.eq_zero_of_isStructuralEquilibrium' depends on axioms: [Classical.choice, Quot.sound, propext]
+  - 'IWS.AnnexC.eq_zero_of_isStructuralEquilibrium_of_mul_le_one' depends on axioms: [Classical.choice, Quot.sound, propext]
+  - 'IWS.AnnexC.tendsto_hv_zero' depends on axioms: [Classical.choice, Quot.sound, propext]
+  - 'IWS.AnnexC.tendsto_hv_zero_of_zeta_lt_one' depends on axioms: [Classical.choice, Quot.sound, propext]
+  - 'IWS.AnnexC.tendsto_zero_of_lam_zero' depends on axioms: [Classical.choice, Quot.sound, propext]
+  - 'IWS.AnnexC.tendsto_zero_of_lam_zero_of_zeta_lt_one' depends on axioms: [Classical.choice, Quot.sound, propext]
+  - 'IWS.AnnexC.tendsto_zero_of_network' depends on axioms: [Classical.choice, Quot.sound, propext]
+  - 'IWS.AnnexC.tendsto_zero_of_network_of_zeta_lt_one' depends on axioms: [Classical.choice, Quot.sound, propext]
+  - 'IWS.AnnexD.charCoeffs_pos_of_resistant' depends on axioms: [Classical.choice, Quot.sound, propext]
+  - 'IWS.AnnexD.eq_restState_of_isTrajectoryOn' depends on axioms: [Classical.choice, Quot.sound, propext]
+  - 'IWS.AnnexD.eventually_equilibrium_iff' depends on axioms: [Classical.choice, Quot.sound, propext]
+  - 'IWS.AnnexD.exists_amplitude_iff' depends on axioms: [Classical.choice, Quot.sound, propext]
+  - 'IWS.AnnexD.hasDerivAt_deriv_xRes' depends on axioms: [Classical.choice, Quot.sound, propext]
+  - 'IWS.AnnexD.hasDerivAt_xRes' depends on axioms: [Classical.choice, Quot.sound, propext]
+  - 'IWS.AnnexD.isBigO_xRes' depends on axioms: [Classical.choice, Quot.sound, propext]
+  - 'IWS.AnnexD.isLittleO_xRes' depends on axioms: [Classical.choice, Quot.sound, propext]
+  - 'IWS.AnnexD.isTrajectoryOn_antipodal' depends on axioms: [Classical.choice, Quot.sound, propext]
+  - 'IWS.AnnexD.locallyExponentiallyStable_rest_of_lt_gc' depends on axioms: [Classical.choice, Quot.sound, propext]
+  - 'IWS.AnnexD.marginality_expansion' depends on axioms: [Classical.choice, Quot.sound, propext]
+  - 'IWS.AnnexD.minExposure_eq_top' depends on axioms: [Classical.choice, Quot.sound, propext]
+  - 'IWS.AnnexD.transcritical_bifurcation' depends on axioms: [Classical.choice, Quot.sound, propext]
+  - 'IWS.AnnexD.unstable_rest_of_gc_lt' depends on axioms: [Classical.choice, Quot.sound, propext]
+  - 'IWS.hopf_spectral_condition' depends on axioms: [Classical.choice, Quot.sound, propext]
+  - 'Real.isBigO_tanhc' depends on axioms: [Classical.choice, Quot.sound, propext]
+Différences de CONTENU, seulement dans le rejeu : 0
+Résumés : archive / rejeu
+  A 905 théorèmes IWS audités; axiomes utilisés: [Classical.choice, Quot.sound, propext]; avec sorryAx: []
+  A 1131 théorèmes IWS audités; axiomes utilisés: [Classical.choice, Quot.sound, propext]; avec sorryAx: []
+  A 1320 théorèmes IWS audités; axiomes utilisés: [Classical.choice, Quot.sound, propext]; avec sorryAx: []
+  A 1620 théorèmes IWS audités; axiomes utilisés: [Classical.choice, Quot.sound, propext]; avec sorryAx: []
+  A 1770 théorèmes IWS audités; axiomes utilisés: [Classical.choice, Quot.sound, propext]; avec sorryAx: []
+  R 2019 théorèmes IWS audités; axiomes utilisés: [Classical.choice, Quot.sound, propext]; avec sorryAx: []
+VERDICT : DIFFÉRENCES DE CONTENU
+== AuditB1 : identique octet pour octet
+== AuditB2 : identique octet pour octet
+== AuditB3a : identique octet pour octet
+== AuditB3b : identique octet pour octet
+NOUVEAU AuditBCertification
+NOUVEAU AuditBEquations
+== AuditHK1a : identique octet pour octet
+== AuditHK1b : identique octet pour octet
+== AuditHK2 : compare_audit_inventory.py
+Archive : 130 lignes de données ; rejeu : 130
+Différences d'ATTRIBUTION (même constante, module d'attribution différent) : 0
+Différences de CONTENU, seulement dans l'archive : 0
+Différences de CONTENU, seulement dans le rejeu : 0
+Résumés identiques (1 lignes)
+VERDICT : inventaires identiques en contenu
+== AuditHK3a : compare_audit_inventory.py
+Archive : 64 lignes de données ; rejeu : 64
+Différences d'ATTRIBUTION (même constante, module d'attribution différent) : 0
+Différences de CONTENU, seulement dans l'archive : 0
+Différences de CONTENU, seulement dans le rejeu : 0
+Résumés identiques (1 lignes)
+VERDICT : inventaires identiques en contenu
+== AuditHK3b : compare_audit_inventory.py
+Archive : 71 lignes de données ; rejeu : 71
+Différences d'ATTRIBUTION (même constante, module d'attribution différent) : 0
+Différences de CONTENU, seulement dans l'archive : 0
+Différences de CONTENU, seulement dans le rejeu : 0
+Résumés identiques (1 lignes)
+VERDICT : inventaires identiques en contenu
+== AuditHK4 : compare_audit_inventory.py
+Archive : 44 lignes de données ; rejeu : 44
+Différences d'ATTRIBUTION (même constante, module d'attribution différent) : 0
+Différences de CONTENU, seulement dans l'archive : 0
+Différences de CONTENU, seulement dans le rejeu : 0
+Résumés identiques (1 lignes)
+VERDICT : inventaires identiques en contenu
+== AuditHKAttribution : compare_audit_inventory.py
+Archive : 10 lignes de données ; rejeu : 10
+Différences d'ATTRIBUTION (même constante, module d'attribution différent) : 0
+Différences de CONTENU, seulement dans l'archive : 0
+Différences de CONTENU, seulement dans le rejeu : 0
+Résumés identiques (0 lignes)
+VERDICT : inventaires identiques en contenu
+== AuditHKCertification : compare_audit_inventory.py
+Archive : 500 lignes de données ; rejeu : 500
+Différences d'ATTRIBUTION (même constante, module d'attribution différent) : 0
+Différences de CONTENU, seulement dans l'archive : 1
+  - CIRC | modules IWS extérieurs au programme important un module H–K : []
+Différences de CONTENU, seulement dans le rejeu : 1
+  + CIRC | modules IWS extérieurs au programme important un module H–K : [(IWS.AnnexL.Invariance, IWS.AnnexK.Presentations)]
+Résumés identiques (34 lignes)
+VERDICT : DIFFÉRENCES DE CONTENU
+== AuditHKEquations : compare_audit_inventory.py
+Archive : 4 lignes de données ; rejeu : 4
+Différences d'ATTRIBUTION (même constante, module d'attribution différent) : 0
+Différences de CONTENU, seulement dans l'archive : 0
+Différences de CONTENU, seulement dans le rejeu : 0
+Résumés identiques (0 lignes)
+VERDICT : inventaires identiques en contenu
+== AuditL1 : identique octet pour octet
+== AuditL2 : identique octet pour octet
+== AuditL3 : identique octet pour octet
+== AuditLCertification : compare_audit_inventory.py
+Archive : 230 lignes de données ; rejeu : 230
+Différences d'ATTRIBUTION (même constante, module d'attribution différent) : 0
+Différences de CONTENU, seulement dans l'archive : 0
+Différences de CONTENU, seulement dans le rejeu : 0
+Résumés identiques (12 lignes)
+VERDICT : inventaires identiques en contenu
+== AuditLeanForControl : identique octet pour octet
+== AuditScalarCertification : compare_audit_inventory.py
+Archive : 312 lignes de données ; rejeu : 312
+Différences d'ATTRIBUTION (même constante, module d'attribution différent) : 0
+Différences de CONTENU, seulement dans l'archive : 1
+  - CHOICE (écrites) | 177 déclarations écrites sur 178 (toutes sauf IWS.Analysis.unit_curve_nonempty_iff [private]) ; liste intégrale ci-dessous :
+Différences de CONTENU, seulement dans le rejeu : 1
+  + CHOICE (écrites) | 177 | [IWS.Analysis.IsIntegralCurveOn.comp_add_const_of_mapsTo, IWS.Analysis.abs_clampR_le, IWS.Analysis.abs_clampR_le_abs, IWS.Analysis.abs_clampR_sub_le, IWS.Analysis.abs_coordClamp_apply_le, IWS.Analysis.clampR, IWS.Analysis.clampR_eq_self, IWS.Analysis.coordClamp, IWS.Analysis.coordClamp_apply, IWS.Analysis.coordClamp_eq_self, IWS.Analysis.eqOn_Icc_min_of_isIntegralCurveOn, IWS.Analysis.eqOn_Ici_of_isIntegralCurveOn_of_locallyLipschitz, IWS.Analysis.exists_isIntegralCurveOn_Icc_of_lipschitzWith, IWS.Analysis.exists_isIntegralCurveOn_Ici_of_forall_Icc, IWS.Analysis.exists_lipschitzWith_comp_of_locallyLipschitz, IWS.Analysis.gronwallBound_mono, IWS.Analysis.gronwallBound_nonneg, IWS.Analysis.isIntegralCurveOn_Icc_self, IWS.Analysis.lipschitzWith_coordClamp, IWS.Analysis.mem_omegaLimit_curve_iff, IWS.Analysis.norm_coordClamp_le, IWS.Analysis.norm_le_of_hasDerivWithinAt_Icc, IWS.Analysis.norm_le_sum_abs, IWS.Analysis.omegaLimit_curve_comp_add, IWS.Analysis.omegaLimit_curve_congr, IWS.Analysis.omegaLimit_curve_congr_of_eqOn_Ici, IWS.Analysis.omegaLimit_curve_eq_singleton_of_tendsto, IWS.AnnexG.ScalarInstance.Episode, IWS.AnnexG.ScalarInstance.Episode.act_ne_delay, IWS.AnnexG.ScalarInstance.Episode.dur, IWS.AnnexG.ScalarInstance.Episode.dur_act, IWS.AnnexG.ScalarInstance.Episode.dur_delay, IWS.AnnexG.ScalarInstance.Episode.of_ne_one, IWS.AnnexG.ScalarInstance.HasAutonomousOmega.unique, IWS.AnnexG.ScalarInstance.IsChain, IWS.AnnexG.ScalarInstance.IsChain.append, IWS.AnnexG.ScalarInstance.IsChain.continuous_path, IWS.AnnexG.ScalarInstance.IsChain.junction, IWS.AnnexG.ScalarInstance.IsChain.path_dur, IWS.AnnexG.ScalarInstance.IsChain.path_zero, IWS.AnnexG.ScalarInstance.Phi, IWS.AnnexG.ScalarInstance.Phi_act_add, IWS.AnnexG.ScalarInstance.Phi_act_zero, IWS.AnnexG.ScalarInstance.Phi_act_zero_dur, IWS.AnnexG.ScalarInstance.Phi_delay_add, IWS.AnnexG.ScalarInstance.Phi_delay_of_field_eq_zero, IWS.AnnexG.ScalarInstance.Phi_delay_one_rest, IWS.AnnexG.ScalarInstance.Phi_delay_zero, IWS.AnnexG.ScalarInstance.Phi_eq, IWS.AnnexG.ScalarInstance.Phi_eq_flow, IWS.AnnexG.ScalarInstance.Phi_mapsTo_restManifold, IWS.AnnexG.ScalarInstance.Phi_mem_restManifold, IWS.AnnexG.ScalarInstance.Phi_of_dur_eq_zero, IWS.AnnexG.ScalarInstance.Phi_rest, IWS.AnnexG.ScalarInstance.Run, IWS.AnnexG.ScalarInstance.RunValid, IWS.AnnexG.ScalarInstance.RunValid.concat, IWS.AnnexG.ScalarInstance.Segment, IWS.AnnexG.ScalarInstance.Solves, IWS.AnnexG.ScalarInstance.Solves.eqOn, IWS.AnnexG.ScalarInstance.abs_apply_le_norm, IWS.AnnexG.ScalarInstance.abs_field_two_le, IWS.AnnexG.ScalarInstance.abs_mul_tanh_le, IWS.AnnexG.ScalarInstance.aprioriBound, IWS.AnnexG.ScalarInstance.aprioriBound_nonneg, IWS.AnnexG.ScalarInstance.autLam, IWS.AnnexG.ScalarInstance.autSystem, IWS.AnnexG.ScalarInstance.basin, IWS.AnnexG.ScalarInstance.basin_Phi_act_zero, IWS.AnnexG.ScalarInstance.basin_Phi_delay, IWS.AnnexG.ScalarInstance.basin_flow, IWS.AnnexG.ScalarInstance.basin_iff, IWS.AnnexG.ScalarInstance.basin_rest, IWS.AnnexG.ScalarInstance.canonicalPath, IWS.AnnexG.ScalarInstance.canonicalPath_act_zero, IWS.AnnexG.ScalarInstance.canonicalPath_dur, IWS.AnnexG.ScalarInstance.canonicalPath_eq_flow, IWS.AnnexG.ScalarInstance.canonicalPath_eq_of_solves, IWS.AnnexG.ScalarInstance.canonicalPath_of_dur_eq_zero, IWS.AnnexG.ScalarInstance.canonicalPath_of_dur_le, IWS.AnnexG.ScalarInstance.canonicalPath_of_mem, IWS.AnnexG.ScalarInstance.canonicalPath_of_nonpos, IWS.AnnexG.ScalarInstance.canonicalPath_solves, IWS.AnnexG.ScalarInstance.canonicalPath_zero, IWS.AnnexG.ScalarInstance.canonicalSegment, IWS.AnnexG.ScalarInstance.canonicalSegment_eq_iff, IWS.AnnexG.ScalarInstance.continuous_canonicalPath, IWS.AnnexG.ScalarInstance.epParams, IWS.AnnexG.ScalarInstance.epParams_act_zero, IWS.AnnexG.ScalarInstance.epParams_delay, IWS.AnnexG.ScalarInstance.epParams_lam, IWS.AnnexG.ScalarInstance.epParams_lam_nonneg, IWS.AnnexG.ScalarInstance.epParams_β, IWS.AnnexG.ScalarInstance.eqOn_Ici_field, IWS.AnnexG.ScalarInstance.eqOn_canonicalPath, IWS.AnnexG.ScalarInstance.execModel, IWS.AnnexG.ScalarInstance.execModel_compat_iff, IWS.AnnexG.ScalarInstance.execModel_exec_segs, IWS.AnnexG.ScalarInstance.execModel_exec_start, IWS.AnnexG.ScalarInstance.execModel_exec_stop, IWS.AnnexG.ScalarInstance.exec_act_split_ne, IWS.AnnexG.ScalarInstance.exec_act_zero_ne_exec_delay, IWS.AnnexG.ScalarInstance.exec_delay_split_ne, IWS.AnnexG.ScalarInstance.exec_of_ne_exec_one, IWS.AnnexG.ScalarInstance.existsUnique_hasAutonomousOmega, IWS.AnnexG.ScalarInstance.existsUnique_isIntegralCurveOn_field, IWS.AnnexG.ScalarInstance.existsUnique_isIntegralCurveOn_field_Ici, IWS.AnnexG.ScalarInstance.exists_autonomousTrajectory, IWS.AnnexG.ScalarInstance.exists_compat_not_runValid, IWS.AnnexG.ScalarInstance.exists_isExposure, IWS.AnnexG.ScalarInstance.exists_isIntegralCurveOn_field, IWS.AnnexG.ScalarInstance.exists_isIntegralCurveOn_field_Icc_zero, IWS.AnnexG.ScalarInstance.exists_isIntegralCurveOn_field_Ici, IWS.AnnexG.ScalarInstance.exists_restTrace_solution, IWS.AnnexG.ScalarInstance.exists_solves, IWS.AnnexG.ScalarInstance.field_rest, IWS.AnnexG.ScalarInstance.flow, IWS.AnnexG.ScalarInstance.flow_add, IWS.AnnexG.ScalarInstance.flow_add_apply, IWS.AnnexG.ScalarInstance.flow_eq_of_Icc, IWS.AnnexG.ScalarInstance.flow_eq_of_Ici, IWS.AnnexG.ScalarInstance.flow_zero, IWS.AnnexG.ScalarInstance.globalSol, IWS.AnnexG.ScalarInstance.globalSol_zero, IWS.AnnexG.ScalarInstance.hasAutonomousOmega_iff_omegaLimit, IWS.AnnexG.ScalarInstance.hasAutonomousOmega_rest, IWS.AnnexG.ScalarInstance.hasDerivAt_rest_of_trace, IWS.AnnexG.ScalarInstance.histMap_act_add, IWS.AnnexG.ScalarInstance.histMap_delay_add, IWS.AnnexG.ScalarInstance.histMap_mapsTo_restManifold, IWS.AnnexG.ScalarInstance.histMap_of_dur_eq_zero, IWS.AnnexG.ScalarInstance.isAppropriated_abrupt_iff, IWS.AnnexG.ScalarInstance.isAppropriated_abrupt_iff_omegaLimit, IWS.AnnexG.ScalarInstance.isAppropriated_abrupt_iff_terminalResponse, IWS.AnnexG.ScalarInstance.isChain_iff, IWS.AnnexG.ScalarInstance.isChain_segments, IWS.AnnexG.ScalarInstance.isExposure_Phi, IWS.AnnexG.ScalarInstance.isExposure_Phi_delay, IWS.AnnexG.ScalarInstance.isExposure_iff_eq_Phi, IWS.AnnexG.ScalarInstance.isExposure_iff_exists_solves, IWS.AnnexG.ScalarInstance.isIntegralCurveOn_comp_add_Icc, IWS.AnnexG.ScalarInstance.isIntegralCurveOn_comp_add_Ici, IWS.AnnexG.ScalarInstance.isIntegralCurveOn_field_Icc_self, IWS.AnnexG.ScalarInstance.isIntegralCurveOn_globalSol, IWS.AnnexG.ScalarInstance.mem_restManifold_iff, IWS.AnnexG.ScalarInstance.mpar_le_one, IWS.AnnexG.ScalarInstance.mpar_nonneg, IWS.AnnexG.ScalarInstance.norm_field_le, IWS.AnnexG.ScalarInstance.norm_le_aprioriBound, IWS.AnnexG.ScalarInstance.norm_le_aprioriBound_field, IWS.AnnexG.ScalarInstance.not_forall_hasAutonomousOmega, IWS.AnnexG.ScalarInstance.not_forall_readout_delay_eq, IWS.AnnexG.ScalarInstance.not_hasAutonomousOmega_of_ne, IWS.AnnexG.ScalarInstance.not_obsEquiv_trace_rest, IWS.AnnexG.ScalarInstance.obsEquiv_basin_rest, IWS.AnnexG.ScalarInstance.of_mul_of_ne_of, IWS.AnnexG.ScalarInstance.omegaLimit_eq_of_isIntegralCurveOn, IWS.AnnexG.ScalarInstance.protocolField_abrupt, IWS.AnnexG.ScalarInstance.readout_Phi_delay_of_equilibrium, IWS.AnnexG.ScalarInstance.restManifold, IWS.AnnexG.ScalarInstance.rest_mem_restManifold, IWS.AnnexG.ScalarInstance.runValid_exec, IWS.AnnexG.ScalarInstance.runValid_iff, IWS.AnnexG.ScalarInstance.runValid_iff_exists, IWS.AnnexG.ScalarInstance.runValid_nil_iff, IWS.AnnexG.ScalarInstance.segments, IWS.AnnexG.ScalarInstance.segments_append, IWS.AnnexG.ScalarInstance.sol, IWS.AnnexG.ScalarInstance.sol_solves, IWS.AnnexG.ScalarInstance.solves_act_zero_iff, IWS.AnnexG.ScalarInstance.tendsto_globalSol_rest, IWS.AnnexG.ScalarInstance.terminalResponse_basin_mul_delay, IWS.AnnexG.ScalarInstance.terminalResponse_basin_rest, IWS.AnnexG.ScalarInstance.terminalResponse_mul_delay_of_equilibrium, IWS.AnnexG.ScalarInstance.thetaBound, IWS.AnnexG.ScalarInstance.thetaBound_nonneg, IWS.AnnexG.ScalarInstance.zero_dur_same_transition_distinct_exec]
+Résumés identiques (15 lignes)
+VERDICT : DIFFÉRENCES DE CONTENU
+== AuditScalarInstance : compare_audit_inventory.py
+Archive : 308 lignes de données ; rejeu : 308
+Différences d'ATTRIBUTION (même constante, module d'attribution différent) : 0
+Différences de CONTENU, seulement dans l'archive : 0
+Différences de CONTENU, seulement dans le rejeu : 0
+Résumés identiques (0 lignes)
+VERDICT : inventaires identiques en contenu
+== 25 lignes historiques : identiques
+
+## 2. Audit global (scripts/AuditAxioms.lean) sur l'état courant
+2019 théorèmes IWS audités; axiomes utilisés: [Quot.sound, Classical.choice, propext]; avec sorryAx: []
+
+## 3. Reconstitutions historiques
+Arbres de travail détachés hors du dépôt (git worktree add --detach), paquets partagés par lien symbolique vers .lake/packages, retirés après usage ; aucune branche ni aucun tag créé.
+Note : le champ version modifié localement de lakefile.toml (0.1.11 -> 0.4.11) a été copié dans les arbres temporaires ; il est sans effet sur l'élaboration.
+Scripts B4 (AuditBCertification, AuditBEquations) lus depuis le dépôt courant ; scripts ciblés de chaque état lus dans cet état.
+
+### État 7fe0ea1
+build : Build completed successfully (6750 jobs). ; rc=0 sec=135
+audit global : 1770 théorèmes IWS audités; axiomes utilisés: [Quot.sound, Classical.choice, propext]; avec sorryAx: []
+AuditBEquations :
+  IWS.F_A_H.eq_1 | hachage 728995451 | attribution (IWS.AnnexC.Homogeneous) | présente dans [IWS.AnnexC.Homogeneous] | axiomes [Classical.choice, Quot.sound, propext]
+  IWS.jumpNode.congr_simp | hachage 2099064685 | attribution (IWS.Core.Hybrid.WellPosedness) | présente dans [IWS.Core.Hybrid.WellPosedness] | axiomes [Classical.choice, Quot.sound, propext]
+  IWS.Mmat_apply.eq_1 | hachage 4026497215 | attribution (IWS.AnnexC.Reduction) | présente dans [IWS.AnnexC.Reduction, IWS.AnnexC.Equilibria] | axiomes [Classical.choice, Quot.sound, propext]
+  IWS.AnnexB.EnergyParams.B.eq_1 | absente
+  IWS.AnnexB.EnergyParams.EpsAdm.eq_1 | absente
+  IWS.AnnexB.EnergyParams.Gbar.eq_1 | absente
+  IWS.AnnexB.EnergyParams.Rinf.eq_1 | absente
+  IWS.AnnexB.EnergyParams.b.eq_1 | absente
+  IWS.AnnexB.EnergyParams.m0.eq_1 | absente
+  IWS.AnnexB.EnergyParams.mu.eq_1 | absente
+  IWS.L_M.eq_1 | absente
+  IWS.fullJumpStep.eq_1 | absente
+  IWS.Mmat.eq_1 | absente
+  IWS.DMmat.eq_1 | absente
+  IWS.AnnexB.DMvec.eq_1 | absente
+  IWS.AnnexB.cross.eq_1 | absente
+  IWS.AnnexB.energyE.eq_1 | absente
+  IWS.AnnexB.lyapL.eq_1 | absente
+
+### État 6b78ec9
+build : Build completed successfully (6754 jobs). ; rc=0 sec=205
+audit global : 1893 théorèmes IWS audités; axiomes utilisés: [Quot.sound, Classical.choice, propext]; avec sorryAx: []
+AuditB1 de l'état : identique octet pour octet à l'archive
+AuditBCertification, état → courant (nom par nom) : historique 259 constantes ; inchangées 259 ; modifiées 0 ; disparues 0 ; nouvelles 191   nouvelles par module : {'IWS.AnnexB.Boundedness': 99, 'IWS.AnnexB.Dwell': 30, 'IWS.AnnexB.FlowEstimate': 62} 
+AuditBEquations :
+  IWS.F_A_H.eq_1 | hachage 728995451 | attribution (IWS.AnnexB.Functionals) | présente dans [IWS.AnnexB.Functionals, IWS.AnnexC.Homogeneous] | axiomes [Classical.choice, Quot.sound, propext]
+  IWS.jumpNode.congr_simp | hachage 2099064685 | attribution (IWS.AnnexB.Functionals) | présente dans [IWS.AnnexB.Functionals, IWS.Core.Hybrid.WellPosedness] | axiomes [Classical.choice, Quot.sound, propext]
+  IWS.Mmat_apply.eq_1 | hachage 4026497215 | attribution (IWS.AnnexC.Reduction) | présente dans [IWS.AnnexC.Reduction, IWS.AnnexC.Equilibria] | axiomes [Classical.choice, Quot.sound, propext]
+  IWS.AnnexB.EnergyParams.B.eq_1 | absente
+  IWS.AnnexB.EnergyParams.EpsAdm.eq_1 | absente
+  IWS.AnnexB.EnergyParams.Gbar.eq_1 | absente
+  IWS.AnnexB.EnergyParams.Rinf.eq_1 | absente
+  IWS.AnnexB.EnergyParams.b.eq_1 | absente
+  IWS.AnnexB.EnergyParams.m0.eq_1 | absente
+  IWS.AnnexB.EnergyParams.mu.eq_1 | absente
+  IWS.L_M.eq_1 | absente
+  IWS.fullJumpStep.eq_1 | hachage 2459148174 | attribution (IWS.AnnexB.Functionals) | présente dans [IWS.AnnexB.Functionals] | axiomes [Classical.choice, Quot.sound, propext]
+  IWS.Mmat.eq_1 | absente
+  IWS.DMmat.eq_1 | absente
+  IWS.AnnexB.DMvec.eq_1 | absente
+  IWS.AnnexB.cross.eq_1 | absente
+  IWS.AnnexB.energyE.eq_1 | absente
+  IWS.AnnexB.lyapL.eq_1 | absente
+
+### État 8bc3826
+build : Build completed successfully (6756 jobs). ; rc=0 sec=477
+audit global : 1928 théorèmes IWS audités; axiomes utilisés: [Quot.sound, Classical.choice, propext]; avec sorryAx: []
+AuditB1 de l'état : identique octet pour octet à l'archive
+AuditB2 de l'état : identique octet pour octet à l'archive
+AuditBCertification, état → courant (nom par nom) : historique 321 constantes ; inchangées 321 ; modifiées 0 ; disparues 0 ; nouvelles 129   nouvelles par module : {'IWS.AnnexB.Boundedness': 99, 'IWS.AnnexB.Dwell': 30} 
+AuditBEquations :
+  IWS.F_A_H.eq_1 | hachage 728995451 | attribution (IWS.AnnexB.Functionals) | présente dans [IWS.AnnexB.Functionals, IWS.AnnexC.Homogeneous] | axiomes [Classical.choice, Quot.sound, propext]
+  IWS.jumpNode.congr_simp | hachage 2099064685 | attribution (IWS.AnnexB.Functionals) | présente dans [IWS.AnnexB.Functionals, IWS.Core.Hybrid.WellPosedness] | axiomes [Classical.choice, Quot.sound, propext]
+  IWS.Mmat_apply.eq_1 | hachage 4026497215 | attribution (IWS.AnnexB.FlowEstimate) | présente dans [IWS.AnnexB.FlowEstimate, IWS.AnnexC.Reduction, IWS.AnnexC.Equilibria] | axiomes [Classical.choice, Quot.sound, propext]
+  IWS.AnnexB.EnergyParams.B.eq_1 | absente
+  IWS.AnnexB.EnergyParams.EpsAdm.eq_1 | absente
+  IWS.AnnexB.EnergyParams.Gbar.eq_1 | absente
+  IWS.AnnexB.EnergyParams.Rinf.eq_1 | absente
+  IWS.AnnexB.EnergyParams.b.eq_1 | absente
+  IWS.AnnexB.EnergyParams.m0.eq_1 | absente
+  IWS.AnnexB.EnergyParams.mu.eq_1 | absente
+  IWS.L_M.eq_1 | absente
+  IWS.fullJumpStep.eq_1 | hachage 2459148174 | attribution (IWS.AnnexB.Functionals) | présente dans [IWS.AnnexB.Functionals] | axiomes [Classical.choice, Quot.sound, propext]
+  IWS.Mmat.eq_1 | hachage 3325796324 | attribution (IWS.AnnexB.FlowEstimate) | présente dans [IWS.AnnexB.FlowEstimate] | axiomes [Classical.choice, Quot.sound, propext]
+  IWS.DMmat.eq_1 | hachage 2826384592 | attribution (IWS.AnnexB.FlowEstimate) | présente dans [IWS.AnnexB.FlowEstimate] | axiomes [Classical.choice, Quot.sound, propext]
+  IWS.AnnexB.DMvec.eq_1 | hachage 1871147197 | attribution (IWS.AnnexB.FlowEstimate) | présente dans [IWS.AnnexB.FlowEstimate] | axiomes [Classical.choice, Quot.sound, propext]
+  IWS.AnnexB.cross.eq_1 | hachage 1068796577 | attribution (IWS.AnnexB.FlowEstimate) | présente dans [IWS.AnnexB.FlowEstimate] | axiomes [Classical.choice, Quot.sound, propext]
+  IWS.AnnexB.energyE.eq_1 | hachage 3744783981 | attribution (IWS.AnnexB.FlowEstimate) | présente dans [IWS.AnnexB.FlowEstimate] | axiomes [Classical.choice, Quot.sound, propext]
+  IWS.AnnexB.lyapL.eq_1 | hachage 498639004 | attribution (IWS.AnnexB.FlowEstimate) | présente dans [IWS.AnnexB.FlowEstimate] | axiomes [Classical.choice, Quot.sound, propext]
+
+### État 70973b4
+build : Build completed successfully (6758 jobs). ; rc=0 sec=142
+audit global : 1954 théorèmes IWS audités; axiomes utilisés: [Quot.sound, Classical.choice, propext]; avec sorryAx: []
+AuditB1 de l'état : identique octet pour octet à l'archive
+AuditB2 de l'état : identique octet pour octet à l'archive
+AuditB3a de l'état : identique octet pour octet à l'archive
+AuditBCertification, état → courant (nom par nom) : historique 351 constantes ; inchangées 351 ; modifiées 0 ; disparues 0 ; nouvelles 99   nouvelles par module : {'IWS.AnnexB.Boundedness': 99} 
+AuditBEquations :
+  IWS.F_A_H.eq_1 | hachage 728995451 | attribution (IWS.AnnexB.Functionals) | présente dans [IWS.AnnexB.Functionals, IWS.AnnexC.Homogeneous] | axiomes [Classical.choice, Quot.sound, propext]
+  IWS.jumpNode.congr_simp | hachage 2099064685 | attribution (IWS.AnnexB.Functionals) | présente dans [IWS.AnnexB.Functionals, IWS.Core.Hybrid.WellPosedness] | axiomes [Classical.choice, Quot.sound, propext]
+  IWS.Mmat_apply.eq_1 | hachage 4026497215 | attribution (IWS.AnnexB.FlowEstimate) | présente dans [IWS.AnnexB.FlowEstimate, IWS.AnnexC.Reduction, IWS.AnnexC.Equilibria] | axiomes [Classical.choice, Quot.sound, propext]
+  IWS.AnnexB.EnergyParams.B.eq_1 | absente
+  IWS.AnnexB.EnergyParams.EpsAdm.eq_1 | absente
+  IWS.AnnexB.EnergyParams.Gbar.eq_1 | absente
+  IWS.AnnexB.EnergyParams.Rinf.eq_1 | absente
+  IWS.AnnexB.EnergyParams.b.eq_1 | absente
+  IWS.AnnexB.EnergyParams.m0.eq_1 | absente
+  IWS.AnnexB.EnergyParams.mu.eq_1 | absente
+  IWS.L_M.eq_1 | absente
+  IWS.fullJumpStep.eq_1 | hachage 2459148174 | attribution (IWS.AnnexB.Functionals) | présente dans [IWS.AnnexB.Functionals] | axiomes [Classical.choice, Quot.sound, propext]
+  IWS.Mmat.eq_1 | hachage 3325796324 | attribution (IWS.AnnexB.FlowEstimate) | présente dans [IWS.AnnexB.FlowEstimate] | axiomes [Classical.choice, Quot.sound, propext]
+  IWS.DMmat.eq_1 | hachage 2826384592 | attribution (IWS.AnnexB.FlowEstimate) | présente dans [IWS.AnnexB.FlowEstimate] | axiomes [Classical.choice, Quot.sound, propext]
+  IWS.AnnexB.DMvec.eq_1 | hachage 1871147197 | attribution (IWS.AnnexB.FlowEstimate) | présente dans [IWS.AnnexB.FlowEstimate] | axiomes [Classical.choice, Quot.sound, propext]
+  IWS.AnnexB.cross.eq_1 | hachage 1068796577 | attribution (IWS.AnnexB.FlowEstimate) | présente dans [IWS.AnnexB.FlowEstimate] | axiomes [Classical.choice, Quot.sound, propext]
+  IWS.AnnexB.energyE.eq_1 | hachage 3744783981 | attribution (IWS.AnnexB.FlowEstimate) | présente dans [IWS.AnnexB.FlowEstimate] | axiomes [Classical.choice, Quot.sound, propext]
+  IWS.AnnexB.lyapL.eq_1 | hachage 498639004 | attribution (IWS.AnnexB.FlowEstimate) | présente dans [IWS.AnnexB.FlowEstimate] | axiomes [Classical.choice, Quot.sound, propext]
+
+### État courant f9467ef
+AuditBEquations :
+  IWS.F_A_H.eq_1 | hachage 728995451 | attribution (IWS.AnnexB.Functionals) | présente dans [IWS.AnnexB.Functionals, IWS.AnnexC.Homogeneous] | axiomes [Classical.choice, Quot.sound, propext]
+  IWS.jumpNode.congr_simp | hachage 2099064685 | attribution (IWS.AnnexB.Functionals) | présente dans [IWS.AnnexB.Functionals, IWS.Core.Hybrid.WellPosedness] | axiomes [Classical.choice, Quot.sound, propext]
+  IWS.Mmat_apply.eq_1 | hachage 4026497215 | attribution (IWS.AnnexB.FlowEstimate) | présente dans [IWS.AnnexB.FlowEstimate, IWS.AnnexC.Reduction, IWS.AnnexC.Equilibria] | axiomes [Classical.choice, Quot.sound, propext]
+  IWS.AnnexB.EnergyParams.B.eq_1 | hachage 2662422592 | attribution (IWS.AnnexB.Boundedness) | présente dans [IWS.AnnexB.Boundedness] | axiomes [Classical.choice, Quot.sound, propext]
+  IWS.AnnexB.EnergyParams.EpsAdm.eq_1 | hachage 1599827242 | attribution (IWS.AnnexB.Boundedness) | présente dans [IWS.AnnexB.Boundedness] | axiomes [Classical.choice, Quot.sound, propext]
+  IWS.AnnexB.EnergyParams.Gbar.eq_1 | hachage 3506343004 | attribution (IWS.AnnexB.Boundedness) | présente dans [IWS.AnnexB.Boundedness] | axiomes [Classical.choice, Quot.sound, propext]
+  IWS.AnnexB.EnergyParams.Rinf.eq_1 | hachage 77759676 | attribution (IWS.AnnexB.Boundedness) | présente dans [IWS.AnnexB.Boundedness] | axiomes [Classical.choice, Quot.sound, propext]
+  IWS.AnnexB.EnergyParams.b.eq_1 | hachage 1213979975 | attribution (IWS.AnnexB.Boundedness) | présente dans [IWS.AnnexB.Boundedness] | axiomes [Classical.choice, Quot.sound, propext]
+  IWS.AnnexB.EnergyParams.m0.eq_1 | hachage 1710154008 | attribution (IWS.AnnexB.Boundedness) | présente dans [IWS.AnnexB.Boundedness] | axiomes [Classical.choice, Quot.sound, propext]
+  IWS.AnnexB.EnergyParams.mu.eq_1 | hachage 3556017791 | attribution (IWS.AnnexB.Boundedness) | présente dans [IWS.AnnexB.Boundedness] | axiomes [Classical.choice, Quot.sound, propext]
+  IWS.L_M.eq_1 | hachage 2897070755 | attribution (IWS.AnnexB.Boundedness) | présente dans [IWS.AnnexB.Boundedness] | axiomes [Classical.choice, Quot.sound, propext]
+  IWS.fullJumpStep.eq_1 | hachage 2459148174 | attribution (IWS.AnnexB.Functionals) | présente dans [IWS.AnnexB.Functionals] | axiomes [Classical.choice, Quot.sound, propext]
+  IWS.Mmat.eq_1 | hachage 3325796324 | attribution (IWS.AnnexB.FlowEstimate) | présente dans [IWS.AnnexB.FlowEstimate] | axiomes [Classical.choice, Quot.sound, propext]
+  IWS.DMmat.eq_1 | hachage 2826384592 | attribution (IWS.AnnexB.FlowEstimate) | présente dans [IWS.AnnexB.FlowEstimate] | axiomes [Classical.choice, Quot.sound, propext]
+  IWS.AnnexB.DMvec.eq_1 | hachage 1871147197 | attribution (IWS.AnnexB.FlowEstimate) | présente dans [IWS.AnnexB.FlowEstimate] | axiomes [Classical.choice, Quot.sound, propext]
+  IWS.AnnexB.cross.eq_1 | hachage 1068796577 | attribution (IWS.AnnexB.FlowEstimate) | présente dans [IWS.AnnexB.FlowEstimate] | axiomes [Classical.choice, Quot.sound, propext]
+  IWS.AnnexB.energyE.eq_1 | hachage 3744783981 | attribution (IWS.AnnexB.FlowEstimate) | présente dans [IWS.AnnexB.FlowEstimate] | axiomes [Classical.choice, Quot.sound, propext]
+  IWS.AnnexB.lyapL.eq_1 | hachage 498639004 | attribution (IWS.AnnexB.FlowEstimate) | présente dans [IWS.AnnexB.FlowEstimate] | axiomes [Classical.choice, Quot.sound, propext]

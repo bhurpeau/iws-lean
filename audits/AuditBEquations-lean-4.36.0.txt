@@ -1,0 +1,47 @@
+Contrôle des constantes engendrées à attribution technique de l'annexe B (B4)
+Script : scripts/AuditBEquations.lean ; commande : lake env lean scripts/AuditBEquations.lean ; état f9467ef (états historiques : audits/CompareB4-lean-4.36.0.txt)
+Mise en forme : préfixes « info: » retirés ; listes repliées recollées.
+
+EQ | IWS.F_A_H.eq_1 | hachage 728995451 | niveaux [] | axiomes [Classical.choice, Quot.sound, propext] | attribution some (IWS.AnnexB.Functionals) | présente dans [IWS.AnnexB.Functionals, IWS.AnnexC.Homogeneous] | mère IWS.F_A_H déclarée dans some (IWS.Core.VectorField)
+  énoncé : ∀ {N d : ℕ} (z : IWS.ContinuousState N d) (i : Fin N), IWS.F_A_H z i = z.V i
+EQ | IWS.jumpNode.congr_simp | hachage 2099064685 | niveaux [] | axiomes [Classical.choice, Quot.sound, propext] | attribution some (IWS.AnnexB.Functionals) | présente dans [IWS.AnnexB.Functionals, IWS.Core.Hybrid.WellPosedness] | mère IWS.jumpNode déclarée dans some (IWS.Core.NonExplosion.JumpMechanics)
+  énoncé : ∀ {N d : ℕ} (z z_1 : IWS.ContinuousState N d) (e_z : z = z_1) (Θ Θ_1 : ℝ) (e_Θ : Θ = Θ_1)
+  (hne : ∃ i, z.P i = Θ), IWS.jumpNode z Θ hne = IWS.jumpNode z_1 Θ_1 ⋯
+EQ | IWS.Mmat_apply.eq_1 | hachage 4026497215 | niveaux [] | axiomes [Classical.choice, Quot.sound, propext] | attribution some (IWS.AnnexB.FlowEstimate) | présente dans [IWS.AnnexB.FlowEstimate, IWS.AnnexC.Reduction, IWS.AnnexC.Equilibria] | mère IWS.Mmat_apply déclarée dans some (IWS.Core.Preconditioner)
+  énoncé : ∀ {d : ℕ} (lam : ℝ) (tau y : IWS.InternalVec d), IWS.Mmat_apply lam tau y = (EuclideanSpace.equiv (Fin d) ℝ).symm ((IWS.Mmat lam tau).mulVec y.ofLp)
+EQ | IWS.AnnexB.EnergyParams.B.eq_1 | hachage 2662422592 | niveaux [] | axiomes [Classical.choice, Quot.sound, propext] | attribution some (IWS.AnnexB.Boundedness) | présente dans [IWS.AnnexB.Boundedness] | mère IWS.AnnexB.EnergyParams.B déclarée dans some (IWS.AnnexB.Constants)
+  énoncé : ∀ {N d : ℕ} (P : IWS.AnnexB.EnergyParams N d), P.B = P.zeta * √↑d + P.umax
+EQ | IWS.AnnexB.EnergyParams.EpsAdm.eq_1 | hachage 1599827242 | niveaux [] | axiomes [Classical.choice, Quot.sound, propext] | attribution some (IWS.AnnexB.Boundedness) | présente dans [IWS.AnnexB.Boundedness] | mère IWS.AnnexB.EnergyParams.EpsAdm déclarée dans some (IWS.AnnexB.Constants)
+  énoncé : ∀ {N d : ℕ} (P : IWS.AnnexB.EnergyParams N d), P.EpsAdm = (2 * P.mu / (3 * P.m0) < P.eps ∧ P.eps < P.gamma0 / (2 * (1 + P.Gbar ^ 2 / P.m0)))
+EQ | IWS.AnnexB.EnergyParams.Gbar.eq_1 | hachage 3506343004 | niveaux [] | axiomes [Classical.choice, Quot.sound, propext] | attribution some (IWS.AnnexB.Boundedness) | présente dans [IWS.AnnexB.Boundedness] | mère IWS.AnnexB.EnergyParams.Gbar déclarée dans some (IWS.AnnexB.Constants)
+  énoncé : ∀ {N d : ℕ} (P : IWS.AnnexB.EnergyParams N d), P.Gbar = P.gamma0 + P.gamma1 * P.taubar
+EQ | IWS.AnnexB.EnergyParams.Rinf.eq_1 | hachage 77759676 | niveaux [] | axiomes [Classical.choice, Quot.sound, propext] | attribution some (IWS.AnnexB.Boundedness) | présente dans [IWS.AnnexB.Boundedness] | mère IWS.AnnexB.EnergyParams.Rinf déclarée dans some (IWS.AnnexB.Constants)
+  énoncé : ∀ {N d : ℕ} (P : IWS.AnnexB.EnergyParams N d), P.Rinf = P.b / (2 * P.a)
+EQ | IWS.AnnexB.EnergyParams.b.eq_1 | hachage 1213979975 | niveaux [] | axiomes [Classical.choice, Quot.sound, propext] | attribution some (IWS.AnnexB.Boundedness) | présente dans [IWS.AnnexB.Boundedness] | mère IWS.AnnexB.EnergyParams.b déclarée dans some (IWS.AnnexB.Constants)
+  énoncé : ∀ {N d : ℕ} (P : IWS.AnnexB.EnergyParams N d), P.b = ↑N * P.B ^ 2 / 2 * (1 / P.AV + P.eps ^ 2 / P.AH)
+EQ | IWS.AnnexB.EnergyParams.m0.eq_1 | hachage 1710154008 | niveaux [] | axiomes [Classical.choice, Quot.sound, propext] | attribution some (IWS.AnnexB.Boundedness) | présente dans [IWS.AnnexB.Boundedness] | mère IWS.AnnexB.EnergyParams.m0 déclarée dans some (IWS.AnnexB.Constants)
+  énoncé : ∀ {N d : ℕ} (P : IWS.AnnexB.EnergyParams N d), P.m0 = 1 / (1 + P.lam)
+EQ | IWS.AnnexB.EnergyParams.mu.eq_1 | hachage 3556017791 | niveaux [] | axiomes [Classical.choice, Quot.sound, propext] | attribution some (IWS.AnnexB.Boundedness) | présente dans [IWS.AnnexB.Boundedness] | mère IWS.AnnexB.EnergyParams.mu déclarée dans some (IWS.AnnexB.Constants)
+  énoncé : ∀ {N d : ℕ} (P : IWS.AnnexB.EnergyParams N d), P.mu = IWS.L_M P.lam * (P.alpha * √↑d + P.beta * P.taubar)
+EQ | IWS.L_M.eq_1 | hachage 2897070755 | niveaux [] | axiomes [Classical.choice, Quot.sound, propext] | attribution some (IWS.AnnexB.Boundedness) | présente dans [IWS.AnnexB.Boundedness] | mère IWS.L_M déclarée dans some (IWS.Core.Preconditioner)
+  énoncé : ∀ (lam : ℝ), IWS.L_M lam = lam / √(1 + lam) * (1 + 3 * √3 / 8)
+EQ | IWS.fullJumpStep.eq_1 | hachage 2459148174 | niveaux [] | axiomes [Classical.choice, Quot.sound, propext] | attribution some (IWS.AnnexB.Functionals) | présente dans [IWS.AnnexB.Functionals] | mère IWS.fullJumpStep déclarée dans some (IWS.Core.NonExplosion.HybridContinuation)
+  énoncé : ∀ {N d : ℕ} (z : IWS.ContinuousState N d) (Θ rP rV : ℝ), IWS.fullJumpStep z Θ rP rV =
+    if h : ∃ i, z.P i = Θ then
+      { H := z.H, V := fun i => if i = IWS.jumpNode z Θ h then rV • z.V i else z.V i, tau := z.tau, P := fun i => if i = IWS.jumpNode z Θ h then rP * Θ else z.P i }
+    else z
+EQ | IWS.Mmat.eq_1 | hachage 3325796324 | niveaux [] | axiomes [Classical.choice, Quot.sound, propext] | attribution some (IWS.AnnexB.FlowEstimate) | présente dans [IWS.AnnexB.FlowEstimate] | mère IWS.Mmat déclarée dans some (IWS.Core.Preconditioner)
+  énoncé : ∀ {d : ℕ} (lam : ℝ) (tau : IWS.InternalVec d), IWS.Mmat lam tau = 1 - (lam / (1 + (1 + lam) * ‖tau‖ ^ 2)) • Matrix.of fun i j => tau.ofLp i * tau.ofLp j
+EQ | IWS.DMmat.eq_1 | hachage 2826384592 | niveaux [] | axiomes [Classical.choice, Quot.sound, propext] | attribution some (IWS.AnnexB.FlowEstimate) | présente dans [IWS.AnnexB.FlowEstimate] | mère IWS.DMmat déclarée dans some (IWS.Core.Preconditioner)
+  énoncé : ∀ {d : ℕ} (lam : ℝ) (tau h : IWS.InternalVec d), IWS.DMmat lam tau h =
+    (((2 * lam * (1 + lam) * ∑ k, tau.ofLp k * h.ofLp k) / (1 + (1 + lam) * ‖tau‖ ^ 2) ^ 2) •
+        Matrix.of fun i j => tau.ofLp i * tau.ofLp j) -
+      (lam / (1 + (1 + lam) * ‖tau‖ ^ 2)) • Matrix.of fun i j => h.ofLp i * tau.ofLp j + tau.ofLp i * h.ofLp j
+EQ | IWS.AnnexB.DMvec.eq_1 | hachage 1871147197 | niveaux [] | axiomes [Classical.choice, Quot.sound, propext] | attribution some (IWS.AnnexB.FlowEstimate) | présente dans [IWS.AnnexB.FlowEstimate] | mère IWS.AnnexB.DMvec déclarée dans some (IWS.AnnexB.Functionals)
+  énoncé : ∀ {d : ℕ} (lam : ℝ) (tau h y : IWS.InternalVec d), IWS.AnnexB.DMvec lam tau h y = (EuclideanSpace.equiv (Fin d) ℝ).symm ((IWS.DMmat lam tau h).mulVec y.ofLp)
+EQ | IWS.AnnexB.cross.eq_1 | hachage 1068796577 | niveaux [] | axiomes [Classical.choice, Quot.sound, propext] | attribution some (IWS.AnnexB.FlowEstimate) | présente dans [IWS.AnnexB.FlowEstimate] | mère IWS.AnnexB.cross déclarée dans some (IWS.AnnexB.Functionals)
+  énoncé : ∀ {N d : ℕ} (z : IWS.ContinuousState N d), IWS.AnnexB.cross z = ∑ i, inner ℝ (z.H i) (z.V i)
+EQ | IWS.AnnexB.energyE.eq_1 | hachage 3744783981 | niveaux [] | axiomes [Classical.choice, Quot.sound, propext] | attribution some (IWS.AnnexB.FlowEstimate) | présente dans [IWS.AnnexB.FlowEstimate] | mère IWS.AnnexB.energyE déclarée dans some (IWS.AnnexB.Functionals)
+  énoncé : ∀ {N d : ℕ} (lam : ℝ) (z : IWS.ContinuousState N d), IWS.AnnexB.energyE lam z = ∑ i, (1 / 2 * ‖z.V i‖ ^ 2 + 1 / 2 * inner ℝ (z.H i) (IWS.Mmat_apply lam (z.tau i) (z.H i)))
+EQ | IWS.AnnexB.lyapL.eq_1 | hachage 498639004 | niveaux [] | axiomes [Classical.choice, Quot.sound, propext] | attribution some (IWS.AnnexB.FlowEstimate) | présente dans [IWS.AnnexB.FlowEstimate] | mère IWS.AnnexB.lyapL déclarée dans some (IWS.AnnexB.Functionals)
+  énoncé : ∀ {N d : ℕ} (lam eps : ℝ) (z : IWS.ContinuousState N d), IWS.AnnexB.lyapL lam eps z = IWS.AnnexB.energyE lam z + eps * IWS.AnnexB.cross z

@@ -29,6 +29,10 @@ L'**Annexe L** (séparabilité ultramétrique ; couche abstraite) : formalisée 
 jalon (L1 à L3) ; certification L4 validée, tag `annex-l-abstract-certified-v4.36.0` (posé
 après les contrôles sur `main`) ; voir la section « Annexe L ↔ Lean ».
 
+L'**Annexe B** (bornitude énergétique conditionnelle) : formalisée et validée jalon par jalon
+(B1 à B3b) ; certification B4 validée, tag `annex-b-certified-v4.36.0` (posé après les contrôles
+sur `main`) ; voir la section « Annexe B ↔ Lean ».
+
 Les tables de correspondance ci-dessous relient chaque section du manuscrit aux fichiers et
 théorèmes Lean. Elles distinguent les résultats démontrés des résultats numériques
 (`[PROP-NUM]`), qui ne sont pas certifiés.
@@ -446,6 +450,35 @@ théorèmes selon le critère de l'audit global. Axiomes `{propext, Classical.ch
 seulement, aucun `sorryAx`, aucune déclaration `axiom`. Aucun module de G, de H–K ou des annexes
 antérieures n'importe L.
 
+## Annexe B ↔ Lean
+
+Statut : B1 à B3b validés ; certification B4 validée (tag `annex-b-certified-v4.36.0`).
+Dossier : `docs/AnnexB/B4_certification.md` ; correspondance exhaustive :
+`docs/AnnexB/B4_correspondance.md` ; propositions consolidées : `docs/AnnexB/B4_propositions.md` ;
+conception : `docs/AnnexB/B0_conception.md` ; rapports d'étape `B1_rapport.md` à `B3b_rapport.md`.
+
+| Jalon | Fichier | Objet |
+|---|---|---|
+| B1 | `AnnexB/Constants.lean`, `AnnexB/Functionals.lean` | Constantes, `(S)` ⇔ ε admissible, fonctionnelles `E` et `ℒ`, équivalence, effet exact des sauts, dérivée formelle (CN-B-ζ) |
+| B2 | `AnnexB/FlowEstimate.lean` | Estimation de flot effective sur les segments (entrée mesurable bornée), borne de trace sur le domaine hybride |
+| B3a | `AnnexB/Dwell.lean` | Temps de séjour sans division, comptage conditionnel des sauts (PD-B-ν) |
+| B3b | `AnnexB/Boundedness.lean` | Majorant affine, fenêtres, induction hybride non circulaire (PR-B-franch), `ℒ ≤ R̂` sur tout le domaine hybride (CN-B-ZR), bornes sur `H`, `V`, témoin conjoint |
+
+**Portée.** **Bornitude** conditionnelle seulement, sous `(S)`, `0 ≤ ζ` et `(Z_R^♯)` corrigée
+(ou `ZRwin`) ; ni convergence, ni stabilité asymptotique, ni attracteur. La bornitude dans le
+régime principal `λ = 2` reste une **question ouverte** ; les déficits numériques et les
+simulations ne sont pas formalisés. Témoin de non-vacuité pour `λ = 0` sans forçage seulement ;
+rien pour `B > 0`. Exclus : optimisation des constantes, nouvelle fonctionnelle de Lyapunov, B5,
+G10b, volume II, réserves de recherche.
+
+**Audit (B4).** `scripts/AuditBCertification.lean`, sortie dans
+`audits/AuditBCertification-lean-4.36.0.txt` : 252 déclarations écrites (aucune privée) et
+198 constantes engendrées, soit 450 constantes ; 329 selon le critère des audits ciblés ; 252
+théorèmes attribués à B selon le critère de l'audit global, dont 3 préexistants réattribués
+(`F_A_H.eq_1`, `jumpNode.congr_simp`, `Mmat_apply.eq_1`), soit une contribution nette de 249.
+Axiomes `{propext, Classical.choice, Quot.sound}` seulement, aucun `sorryAx`, aucune déclaration
+`axiom`. Aucun module certifié n'importe B. Attribution : `scripts/AuditBEquations.lean`.
+
 ## Dépendances logiques du théorème final
 
 Vérifié le 26 novembre 2026 (Lean `v4.36.0`, mathlib `v4.36.0`), avec `lake build` réussi.
@@ -472,6 +505,11 @@ Axiomes inchangés, aucun `sorryAx`. Le décompte par déclaration écrite (314)
 *Annexe L (5 décembre 2026, certification L4)* : après build intégral propre (6750 tâches), le
 même script audite 1770 théorèmes : les 1620 précédents, inchangés, et 150 dans les quatre
 modules de L (L1 30, L2 49, L3 71). Axiomes inchangés, aucun `sorryAx`.
+*Annexe B (5 décembre 2026, certification B4)* : après build intégral propre (6760 tâches), le
+même script audite 2019 théorèmes : les 1770 précédents, inchangés en contenu, et 249 nouveaux.
+Trois lemmes engendrés préexistants étant désormais attribués à B, 1767 sont attribués hors de B
+et 252 aux cinq modules de B (B1 125, B2 36, B3a 26, B3b 65). Axiomes inchangés, aucun
+`sorryAx`.
 La version certifiée précédente (Lean `v4.33.1`) est conservée sous le tag
 `annex-a-certified-v4.33.1`, avec le même résultat d'audit (438 théorèmes).
 

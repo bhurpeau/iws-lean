@@ -81,3 +81,23 @@
 --   222 constantes = 157 déclarations écrites (aucune privée) + 65 engendrées ; 189 selon le critère des audits ciblés ;
 --   aucune déclaration `axiom` ; aucun axiome hors {propext, Classical.choice, Quot.sound} ; aucun sorryAx ;
 --   aucun module IWS hors de L n'importe un module L (hors point d'entrée IWS) ; aucun glissement d'attribution.
+
+-- Annexe B (dossier de certification B4, 5 décembre 2026 ; branche annexe-b/b4, contenu f9467ef ; section validée)
+-- Rejeu de scripts/AuditAxioms.lean après build intégral propre (suppression de .lake/build, 6760 tâches) :
+2019 théorèmes IWS audités; axiomes utilisés: [Quot.sound, Classical.choice, propext]; avec sorryAx: []
+--   dont 1767 hors annexe B (les 1770 précédents, inchangés en contenu ; 902 historiques, 226 cadre abstrait G,
+--   189 instanciation scalaire, 300 H–K, 150 L) et 252 attribués aux 5 modules de B (critère du script ;
+--   B1 125, B2 36, B3a 26, B3b 65). Contribution nette de B : 249 (B1 123, B2 35, B3a 26, B3b 65).
+--   Trois lemmes engendrés préexistants, à énoncé et axiomes identiques, sont désormais attribués à B :
+--   IWS.F_A_H.eq_1 (AnnexC.Homogeneous → AnnexB.Functionals), IWS.jumpNode.congr_simp (Core.Hybrid.WellPosedness
+--   → AnnexB.Functionals), IWS.Mmat_apply.eq_1 (AnnexC.Reduction → AnnexB.FlowEstimate) ; voir audits/CompareB4-lean-4.36.0.txt.
+--   Les 25 lignes d'audit ciblé ci-dessus ont été rejouées à l'identique ; AuditLeanForControl, AuditB1 à AuditB3b,
+--   AuditL1 à AuditL3, AuditHK1a, AuditHK1b identiques octet pour octet ; AuditLCertification, AuditScalarInstance,
+--   AuditHK2 à AuditHK4, AuditHKAttribution, AuditHKEquations identiques en contenu ; AuditScalarCertification et AuditAnnexG
+--   identiques en contenu (écarts de format connus) ; AuditHKCertification : 497 constantes identiques, écart de contexte CIRC
+--   déjà validé en L4, inchangé par B.
+-- Audit exhaustif B : scripts/AuditBCertification.lean, sortie dans audits/AuditBCertification-lean-4.36.0.txt :
+--   450 constantes = 252 déclarations écrites (aucune privée) + 198 engendrées (121 internes) ; 329 selon le critère des audits ciblés ;
+--   aucune déclaration `axiom` ; aucun axiome hors {propext, Classical.choice, Quot.sound} ; aucun sorryAx ;
+--   aucun module IWS hors de B n'importe un module B (hors point d'entrée IWS) ; 18 attributions techniques réconciliées
+--   individuellement (scripts/AuditBEquations.lean), dont 3 réattributions héritées de B1 et B2 et aucune introduite par B3a ou B3b.
