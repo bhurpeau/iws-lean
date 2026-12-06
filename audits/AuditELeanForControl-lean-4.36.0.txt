@@ -1,0 +1,35 @@
+Audit complémentaire LeanForControl de l'annexe E (E4)
+Script : scripts/AuditELeanForControl.lean ; commande : lake env lean scripts/AuditELeanForControl.lean
+Lean v4.36.0, mathlib v4.36.0, LeanForControl 21cb162 (inchangé) ; branche annexe-e/e4, contenu 3ef303f plus les scripts E4 ; build intégral propre (6780 tâches)
+Portée : constantes LeanForControl effectivement mobilisées par les 9 modules de E (types et valeurs, fermeture transitive) et théorèmes des modules LeanForControl importés pour la première fois ; ne constitue pas un audit de toute la théorie discrète.
+Mise en forme : préfixes « info: » retirés ; listes repliées recollées sur une ligne.
+
+MODS | modules LeanForControl importés par E hors fermeture historique : 1 | [LeanForControl.LinearSystems.Stability.Discrete.Schur]
+LFC | LeanForControl.Systems.Continuous | inductive | ContinuousSystem [direct] [fermeture historique] | [Classical.choice, Quot.sound, propext]
+LFC | LeanForControl.Systems.Continuous | def | ContinuousSystem.F [direct] [fermeture historique] | [Classical.choice, Quot.sound, propext]
+LFC | LeanForControl.Systems.Continuous | def | ContinuousSystem.IsTrajectoryOn [direct] [fermeture historique] | [Classical.choice, Quot.sound, propext]
+LFC | LeanForControl.Stability.Continuous.Defs | def | ContinuousSystem.LocallyExponentiallyStable [direct] [fermeture historique] | [Classical.choice, Quot.sound, propext]
+LFC | LeanForControl.Stability.Continuous.Defs | def | ContinuousSystem.Stable [fermeture historique] | [Classical.choice, Quot.sound, propext]
+LFC | LeanForControl.Stability.Continuous.Defs | def | ContinuousSystem.Unstable [direct] [fermeture historique] | [Classical.choice, Quot.sound, propext]
+LFC | LeanForControl.Systems.Continuous | def | ContinuousSystem.vectorField [direct] [fermeture historique] | [Classical.choice, Quot.sound, propext]
+LFC | LeanForControl.LinearSystems.Stability.DefsStability | def | LinearSystems.IsHurwitz [direct] [fermeture historique] | [Classical.choice, Quot.sound, propext]
+LFC | LeanForControl.LinearSystems.Stability.DefsStability | def | LinearSystems.IsSchur [direct] [fermeture historique] | [Classical.choice, Quot.sound, propext]
+LFC | LeanForControl.LinearSystems.Stability.Discrete.Schur | theorem | LinearSystems.IsSchur.exists_norm_pow_le [direct] [nouveau périmètre] | [Classical.choice, Quot.sound, propext]
+LFC | LeanForControl.LinearSystems.Stability.Discrete.Schur | theorem | LinearSystems.IsSchur.exists_norm_pow_mulVec_le [direct] [nouveau périmètre] | [Classical.choice, Quot.sound, propext]
+LFC | LeanForControl.LinearSystems.Stability.Discrete.Schur | theorem | LinearSystems.IsSchur.spectralRadius_lt_one [nouveau périmètre] | [Classical.choice, Quot.sound, propext]
+LFC | LeanForControl.MatrixAlgebra.Complexify | def | Matrix.complexify [direct] [fermeture historique] | [Classical.choice, Quot.sound, propext]
+LFC | LeanForControl.MatrixAlgebra.Complexify | theorem | Matrix.complexify_mul [fermeture historique] | [Classical.choice, Quot.sound, propext]
+LFC | LeanForControl.MatrixAlgebra.Complexify | theorem | Matrix.complexify_mulVec_im [direct] [fermeture historique] | [Classical.choice, Quot.sound, propext]
+LFC | LeanForControl.MatrixAlgebra.Complexify | theorem | Matrix.complexify_mulVec_re [direct] [fermeture historique] | [Classical.choice, Quot.sound, propext]
+LFC | LeanForControl.MatrixAlgebra.Complexify | theorem | Matrix.complexify_one [fermeture historique] | [Classical.choice, Quot.sound, propext]
+LFC | LeanForControl.MatrixAlgebra.Complexify | theorem | Matrix.complexify_pow [direct] [fermeture historique] | [Classical.choice, Quot.sound, propext]
+LFC | LeanForControl.MatrixAlgebra.Complexify | theorem | Matrix.linfty_opNorm_complexify [fermeture historique] | [Classical.choice, Quot.sound, propext]
+LFC | LeanForControl.MatrixAlgebra.Spectrum | theorem | Matrix.mem_spectrum_iff_exists_eigenpair [fermeture historique] | [Classical.choice, Quot.sound, propext]
+LFC | LeanForControl.MatrixAlgebra.Spectrum | theorem | Matrix.pow_mulVec_of_mulVec_eq_smul [direct] [fermeture historique] | [Classical.choice, Quot.sound, propext]
+LFC | LeanForControl.MatrixAlgebra.Spectrum | def | Matrix.pow_mulVec_of_mulVec_eq_smul._f [fermeture historique] [interne] | [Classical.choice, Quot.sound, propext]
+LFC | LeanForControl.MatrixAlgebra.Spectrum | def | Matrix.pow_mulVec_of_mulVec_eq_smul.match_1_1 [fermeture historique] | []
+LFC | LeanForControl.LinearSystems.Stability.Discrete.Schur | theorem | _private.LeanForControl.LinearSystems.Stability.Discrete.Schur.0.LinearSystems.IsSchur.exists_pow_norm_lt_one [nouveau périmètre] [interne] | [Classical.choice, Quot.sound, propext]
+LFC | LeanForControl.Analysis.SpectralRadius | theorem | exists_pow_norm_lt_one_of_spectralRadius_lt_one [fermeture historique] | [Classical.choice, Quot.sound, propext]
+TOTAL | 25 constantes LeanForControl mobilisées (15 directes) ; objets theorem 13 ; dans des modules de la fermeture historique 21 ; dans le nouveau périmètre 4
+NEG | déclarations axiom : [] ; axiomes non autorisés : [] ; sorryAx : []
+MODS-AX | 7 théorèmes (non internes) des 1 modules du nouveau périmètre ; axiomes : [Classical.choice, Quot.sound, propext] ; hors autorisés : []

@@ -101,3 +101,22 @@
 --   aucune déclaration `axiom` ; aucun axiome hors {propext, Classical.choice, Quot.sound} ; aucun sorryAx ;
 --   aucun module IWS hors de B n'importe un module B (hors point d'entrée IWS) ; 18 attributions techniques réconciliées
 --   individuellement (scripts/AuditBEquations.lean), dont 3 réattributions héritées de B1 et B2 et aucune introduite par B3a ou B3b.
+
+-- Annexe E (dossier de certification E4, 6 décembre 2026 ; branche annexe-e/e4, contenu 3ef303f ; section validée)
+-- Rejeu de scripts/AuditAxioms.lean après build intégral propre (suppression de .lake/build, 6780 tâches) :
+2337 théorèmes IWS audités; axiomes utilisés: [Quot.sound, Classical.choice, propext]; avec sorryAx: []
+--   dont 2019 hors annexe E (inchangés en contenu et en attribution : 902 historiques, 226 cadre abstrait G,
+--   189 instanciation scalaire, 300 H–K, 150 L, 252 B) et 318 attribués aux 9 modules de E (critère du script ;
+--   E1 59, E1b 36, E2a 65, E2b 55, E2c 15, E3a.1 33, E3a.2 10, E3b 45). Aucune constante préexistante réattribuée.
+--   Les 25 lignes d'audit ciblé ci-dessus ont été rejouées à l'identique ; AuditLeanForControl, AuditB1 à AuditB3b,
+--   AuditE1 à AuditE3b, AuditL1 à AuditL3, AuditHK1a, AuditHK1b identiques octet pour octet ; AuditAnnexG,
+--   AuditBCertification, AuditBEquations, AuditHK2 à AuditHK4, AuditHKAttribution, AuditHKEquations, AuditLCertification,
+--   AuditScalarInstance identiques en contenu ; AuditHKCertification : écart de contexte CIRC déjà validé en L4 ;
+--   AuditScalarCertification : écart de format CHOICE (B4) et écart CIRC [(IWS.Analysis.LinearImpulsive,
+--   IWS.Analysis.ODEExistence)] validé en E3a.1 ; voir audits/CompareE4-lean-4.36.0.txt.
+-- Audit exhaustif E : scripts/AuditECertification.lean, sortie dans audits/AuditECertification-lean-4.36.0.txt :
+--   561 constantes = 346 déclarations écrites (22 privées) + 215 engendrées (122 internes) ; 417 selon le critère des
+--   audits ciblés ; aucune déclaration `axiom` ; aucun axiome hors {propext, Classical.choice, Quot.sound} ; aucun sorryAx ;
+--   aucun module IWS hors de E n'importe un module E (hors point d'entrée IWS) ; 3 attributions techniques
+--   (gEffInf.eq_1, monodromy.congr_simp, segment.congr_simp), toutes premières matérialisations, sans déplacement
+--   (scripts/AuditEEquations.lean). LeanForControl : scripts/AuditELeanForControl.lean (module Discrete.Schur, 25 constantes).

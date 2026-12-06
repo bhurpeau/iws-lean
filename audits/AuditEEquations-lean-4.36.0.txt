@@ -1,0 +1,52 @@
+Contrôle des constantes engendrées à attribution technique de l'annexe E (E4)
+Script : scripts/AuditEEquations.lean ; commande : lake env lean scripts/AuditEEquations.lean ; état 3ef303f (états historiques : audits/CompareE4-lean-4.36.0.txt)
+Mise en forme : préfixes « info: » retirés ; listes d'axiomes repliées recollées ; énoncés imprimés conservés sur plusieurs lignes.
+
+EQ | IWS.AnnexE.R1Params.gEffInf.eq_1 | hachage 2081665085 | niveaux [] | axiomes [Classical.choice, Quot.sound, propext] | attribution some (IWS.AnnexE.R1Coupled) | présente dans [IWS.AnnexE.R1Coupled] | mère IWS.AnnexE.R1Params.gEffInf déclarée dans some (IWS.AnnexE.Permeability)
+  énoncé : ∀ (P : IWS.AnnexE.R1Params) (g : ℝ), P.gEffInf g = g * P.qInf g
+EQ | IWS.Analysis.LinearImpulsive.fundamental.congr_simp | hachage 4146233898 | niveaux [u_1] | axiomes [Classical.choice, Quot.sound, propext] | attribution some (IWS.Analysis.LinearImpulsive) | présente dans [IWS.Analysis.LinearImpulsive] | mère IWS.Analysis.LinearImpulsive.fundamental déclarée dans some (IWS.Analysis.LinearImpulsive)
+  énoncé : ∀ {n : Type u_1} [inst : Fintype n] {inst_1 : DecidableEq n} [inst_2 : DecidableEq n]
+  (A A_1 : ℝ → Matrix n n ℝ),
+  A = A_1 →
+    ∀ (Δ Δ_1 : ℝ),
+      Δ = Δ_1 →
+        ∀ (t t_1 : ℝ),
+          t = t_1 →
+            ∀ (a a_1 : n),
+              a = a_1 →
+                ∀ (a_2 a_3 : n),
+                  a_2 = a_3 →
+                    IWS.Analysis.LinearImpulsive.fundamental A Δ t a a_2 =
+                      IWS.Analysis.LinearImpulsive.fundamental A_1 Δ_1 t_1 a_1 a_3
+EQ | IWS.Analysis.LinearImpulsive.monodromy.congr_simp | hachage 4051017650 | niveaux [u_1] | axiomes [Classical.choice, Quot.sound, propext] | attribution some (IWS.AnnexE.Monodromy) | présente dans [IWS.AnnexE.Monodromy] | mère IWS.Analysis.LinearImpulsive.monodromy déclarée dans some (IWS.Analysis.LinearImpulsive)
+  énoncé : ∀ {n : Type u_1} [inst : Fintype n] {inst_1 : DecidableEq n} [inst_2 : DecidableEq n]
+  (A A_1 : ℝ → Matrix n n ℝ),
+  A = A_1 →
+    ∀ (Δ Δ_1 : ℝ),
+      Δ = Δ_1 →
+        ∀ (R R_1 : Matrix n n ℝ),
+          R = R_1 →
+            ∀ (a a_1 : n),
+              a = a_1 →
+                ∀ (a_2 a_3 : n),
+                  a_2 = a_3 →
+                    IWS.Analysis.LinearImpulsive.monodromy A Δ R a a_2 =
+                      IWS.Analysis.LinearImpulsive.monodromy A_1 Δ_1 R_1 a_1 a_3
+EQ | IWS.Analysis.LinearImpulsive.segment.congr_simp | hachage 2807779321 | niveaux [u_1] | axiomes [Classical.choice, Quot.sound, propext] | attribution some (IWS.AnnexE.Monodromy) | présente dans [IWS.AnnexE.Monodromy] | mère IWS.Analysis.LinearImpulsive.segment déclarée dans some (IWS.Analysis.LinearImpulsive)
+  énoncé : ∀ {n : Type u_1} [inst : Fintype n] {inst_1 : DecidableEq n} [inst_2 : DecidableEq n]
+  (A A_1 : ℝ → Matrix n n ℝ),
+  A = A_1 →
+    ∀ (Δ Δ_1 : ℝ),
+      Δ = Δ_1 →
+        ∀ (R R_1 : Matrix n n ℝ),
+          R = R_1 →
+            ∀ (z₀ z₀_1 : n → ℝ),
+              z₀ = z₀_1 →
+                ∀ (k k_1 : ℕ),
+                  k = k_1 →
+                    ∀ (s s_1 : ℝ),
+                      s = s_1 →
+                        ∀ (a a_1 : n),
+                          a = a_1 →
+                            IWS.Analysis.LinearImpulsive.segment A Δ R z₀ k s a =
+                              IWS.Analysis.LinearImpulsive.segment A_1 Δ_1 R_1 z₀_1 k_1 s_1 a_1

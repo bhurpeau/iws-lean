@@ -33,6 +33,10 @@ L'**Annexe B** (bornitude énergétique conditionnelle) : formalisée et validé
 (B1 à B3b) ; certification B4 validée, tag `annex-b-certified-v4.36.0` (posé après les contrôles
 sur `main`) ; voir la section « Annexe B ↔ Lean ».
 
+L'**Annexe E** (interfaces réduites R1 et R2) : formalisée et validée jalon par jalon (E1 à
+E3b) ; certification E4 validée, tag `annex-e-reduced-interfaces-certified-v4.36.0` (posé
+après les contrôles sur `main`) ; voir la section « Annexe E ↔ Lean ».
+
 Les tables de correspondance ci-dessous relient chaque section du manuscrit aux fichiers et
 théorèmes Lean. Elles distinguent les résultats démontrés des résultats numériques
 (`[PROP-NUM]`), qui ne sont pas certifiés.
@@ -479,6 +483,46 @@ théorèmes attribués à B selon le critère de l'audit global, dont 3 préexis
 Axiomes `{propext, Classical.choice, Quot.sound}` seulement, aucun `sorryAx`, aucune déclaration
 `axiom`. Aucun module certifié n'importe B. Attribution : `scripts/AuditBEquations.lean`.
 
+## Annexe E ↔ Lean
+
+Statut : E1 à E3b validés ; certification E4 validée (tag
+`annex-e-reduced-interfaces-certified-v4.36.0`). Dossier : `docs/AnnexE/E4_certification.md` ;
+correspondance exhaustive : `docs/AnnexE/E4_correspondance.md` ; propositions consolidées :
+`docs/AnnexE/E4_propositions.md` ; conception : `docs/AnnexE/E0_conception.md` ; rapports
+d'étape `E1_rapport.md` à `E3b_rapport.md`.
+
+| Jalon | Fichier | Objet |
+|---|---|---|
+| E1 | `AnnexE/Permeability.lean` | R1 : solution exacte, convergence, couplage effectif, transport quasi-statique du seuil et inaccessibilité stricte, fenêtre initiale, absence d'hystérésis propre |
+| E1b | `AnnexE/R1Coupled.lean`, `Analysis/BlockTriangular.lean` | Transport dynamique local de `g_c` (E-E-R1dyn) et transport spectral de Hopf ; spectre des matrices triangulaires par blocs |
+| E2a | `AnnexE/EventInterface.lean` | R2 au repos : solutions explicites, premier passage (`Δ` éventuellement absent), `g_K`, temps de séjour, application de retour, suite d'événements (E-E-seq) |
+| E2b | `AnnexE/Cycle.lean` | Cycle à période donnée, carte de trace contractante, trace moyenne sous un cycle (`prop:E-trace-moyenne-R2`), bilan |
+| E2c | `AnnexE/CycleExistence.lean` | Existence d'un cycle pour `g > g_K` (E-E-cyc), caractérisation exacte de `g_K` |
+| E3a.1 | `Analysis/LinearImpulsive.lean` | Matrice fondamentale non autonome, Liouville, composition impulsive |
+| E3a.2 | `Analysis/Schur2.lean` | Critère de Schur–Jury en dimension deux, décroissance (Gelfand), instabilité |
+| E3b | `AnnexE/Monodromy.lean` | Monodromie du repos périodique réduit, déterminant (E-E-det, E-E-det-exact), Floquet, multiplicateurs critiques |
+
+**Portée.** Existence du cycle de l'interface, sans unicité ni attractivité démontrées
+(l'éventuelle multiplicité des cycles n'est pas exclue par les résultats démontrés) ; stabilité
+de Floquet **linéaire** du repos périodique réduit, pour un cycle donné ; ni stabilité non
+linéaire, ni saltation du noyau complet, ni franchissement spectral en `g`, ni monotonie du
+rayon spectral, ni appropriation, ni ordre analytique des seuils. La contraction du
+déterminant n'est pas une preuve de stabilité ; les multiplicateurs critiques ne constituent
+pas un théorème de bifurcation. Valeurs numériques (`g_K = 0,03608`, `g_F = 0,0763`, …) non
+formalisées ; l'approximation quasi-statique de `g_F` (`annexe-r2-quasi-statique`) est hors
+périmètre, l'identité `θ_ign = τ_ign/√2` n'étant qu'un changement de variable exact.
+
+**Audit (E4).** `scripts/AuditECertification.lean`, sortie dans
+`audits/AuditECertification-lean-4.36.0.txt` : 346 déclarations écrites (dont 22 privées) et
+215 constantes engendrées (122 internes), soit 561 constantes ; 417 selon le critère des
+audits ciblés ; 318 théorèmes attribués à E selon le critère de l'audit global, sans
+réattribution. Axiomes `{propext, Classical.choice, Quot.sound}` seulement, aucun `sorryAx`,
+aucune déclaration `axiom`. Aucun module certifié n'importe E. Réutilisation générique
+autorisée de `ODEExistence` (G10a) par `LinearImpulsive`, sans cycle ni dépendance inverse et
+sans usage des constructions spécifiques de G (aucune constante `IWS.AnnexG.*`). LeanForControl :
+audit complémentaire du module `Discrete.Schur`, nouvellement importé
+(`scripts/AuditELeanForControl.lean`).
+
 ## Dépendances logiques du théorème final
 
 Vérifié le 26 novembre 2026 (Lean `v4.36.0`, mathlib `v4.36.0`), avec `lake build` réussi.
@@ -510,6 +554,10 @@ même script audite 2019 théorèmes : les 1770 précédents, inchangés en cont
 Trois lemmes engendrés préexistants étant désormais attribués à B, 1767 sont attribués hors de B
 et 252 aux cinq modules de B (B1 125, B2 36, B3a 26, B3b 65). Axiomes inchangés, aucun
 `sorryAx`.
+*Annexe E (6 décembre 2026, certification E4)* : après build intégral propre (6780 tâches),
+le même script audite 2337 théorèmes : les 2019 précédents, inchangés en contenu et en
+attribution, et 318 nouveaux, attribués aux neuf modules de E (E1 59, E1b 36, E2a 65, E2b 55,
+E2c 15, E3a.1 33, E3a.2 10, E3b 45). Axiomes inchangés, aucun `sorryAx`.
 La version certifiée précédente (Lean `v4.33.1`) est conservée sous le tag
 `annex-a-certified-v4.33.1`, avec le même résultat d'audit (438 théorèmes).
 
