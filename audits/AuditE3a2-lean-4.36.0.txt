@@ -1,0 +1,12 @@
+IWS.Analysis.Schur2 | def | IWS.Analysis.Schur2.Jury | [Classical.choice, Quot.sound, propext]
+IWS.Analysis.Schur2 | theorem | IWS.Analysis.Schur2.charpoly_complexify | [Classical.choice, Quot.sound, propext]
+IWS.Analysis.Schur2 | theorem | IWS.Analysis.Schur2.exists_eigenpair_iff | [Classical.choice, Quot.sound, propext]
+IWS.Analysis.Schur2 | theorem | IWS.Analysis.Schur2.exists_norm_pow_le_of_jury | [Classical.choice, Quot.sound, propext]
+IWS.Analysis.Schur2 | theorem | IWS.Analysis.Schur2.exists_norm_pow_mulVec_le_of_jury | [Classical.choice, Quot.sound, propext]
+IWS.Analysis.Schur2 | theorem | IWS.Analysis.Schur2.exists_not_bddAbove_of_eigenpair | [Classical.choice, Quot.sound, propext]
+IWS.Analysis.Schur2 | theorem | IWS.Analysis.Schur2.exists_not_bddAbove_of_root | [Classical.choice, Quot.sound, propext]
+IWS.Analysis.Schur2 | theorem | IWS.Analysis.Schur2.isSchur_iff_abs | [Classical.choice, Quot.sound, propext]
+IWS.Analysis.Schur2 | theorem | IWS.Analysis.Schur2.isSchur_iff_jury | [Classical.choice, Quot.sound, propext]
+IWS.Analysis.Schur2 | theorem | IWS.Analysis.Schur2.jury_iff | [Classical.choice, Quot.sound, propext]
+IWS.Analysis.Schur2 | theorem | IWS.Analysis.Schur2.roots_norm_lt_one_iff_jury | [Classical.choice, Quot.sound, propext]
+E3a2 : 11 constantes, dont 10 théorèmes et 1 définitions

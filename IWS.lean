@@ -4,6 +4,7 @@ import IWS.Analysis.Companion2
 import IWS.Analysis.FactorThroughProj
 import IWS.Analysis.HopfSpectral
 import IWS.Analysis.LinearImpulsive
+import IWS.Analysis.Schur2
 import IWS.Analysis.LocalChetaev
 import IWS.Analysis.LocalLinearization
 import IWS.Analysis.ODEExistence
