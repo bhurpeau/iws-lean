@@ -56,6 +56,7 @@ import IWS.AnnexD.RestInvariance
 import IWS.AnnexD.RestStability
 import IWS.AnnexE.Cycle
 import IWS.AnnexE.CycleExistence
+import IWS.AnnexE.Monodromy
 import IWS.AnnexE.EventInterface
 import IWS.AnnexE.Permeability
 import IWS.AnnexE.R1Coupled
